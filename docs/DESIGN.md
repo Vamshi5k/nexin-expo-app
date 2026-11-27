@@ -95,11 +95,11 @@ the driver find, start, watch or pay for a charge.
   soft surface-to-clear diagonal gradient, a surface ring, a filled bolt and a short pointer,
   all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
   33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
-- Nearby station cards on the map: one surface with a soft vertical gradient of the station's
-  status colour fading to white (`CardGradient`, an exception to the no-gradient rule chosen
-  for this card), dark text, a white status pill and a "⚡ 60 kW" pill, the name (up to two
-  lines) and address, `ChargerArt` (a flat charger in theme colours with a status-colour glow),
-  and a footer that blends in: "59 km · 1h 58m", the rate per kWh and a dark "Go" pill.
+- Nearby stations on the map: a sheet above the tab bar, collapsed to its header ("Nearby
+  stations", "5 stations around you", View all) and dragged up to half or full height (under the
+  search bar) to list the stations as the Stations tab's cards, hearts included. Tapping a pin
+  collapses the sheet and floats that station's card (the status-gradient `StationCard`, or the
+  small peek card for a pin outside the nearby list) above it.
 - Tab bar: a floating glass capsule inset 16 from the screen edges, above the home indicator.
   Labels always visible; the active tab sits in an accentSoft pill with accentText icon and
   label. Scan is an accent circle with an onAccent icon in the middle of the capsule. Tab

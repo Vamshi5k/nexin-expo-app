@@ -2,23 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import type { TextInput } from 'react-native';
 
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
-import { getErrorMessage } from '@/core/api';
 import { brand } from '@/core/config';
 import { useRequest } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
 import { openStationDirections } from './useDirections';
+import { useFavouriteToggle } from './useFavouriteToggle';
 import { useUserLocation } from './useUserLocation';
 import { stationsApi } from '../api/stations.api';
-import {
-  DETAILS_COPY,
-  LIST_COPY,
-  SEARCH_DEBOUNCE_MS,
-  STATIONS_PAGE_SIZE,
-} from '../constants/stations.constants';
+import { LIST_COPY, SEARCH_DEBOUNCE_MS, STATIONS_PAGE_SIZE } from '../constants/stations.constants';
 import type { Coordinates, NearbyStation } from '../types/stations.types';
 import { appendPage, hasMorePages } from '../utils/list';
 
@@ -122,38 +117,7 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     }
   };
 
-  // Favourites: the server's list, with taps applied on top until the next sync.
-  const favourites = useRequest(stationsApi.getFavouriteIds);
-  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
-  const [saving, setSaving] = useState<string | null>(null);
-  const { refetch: refetchFavourites } = favourites;
-
-  // Back from Station Details (or anywhere a heart changed): pick up the server's list again.
-  useFocusEffect(
-    useCallback(() => {
-      void refetchFavourites().then(() => setOverrides({}));
-    }, [refetchFavourites]),
-  );
-
-  const isFavourite = (stationId: string) =>
-    overrides[stationId] ?? favourites.data?.includes(stationId) ?? false;
-
-  const toggleFavourite = async (stationId: string) => {
-    if (saving) return;
-
-    const next = !isFavourite(stationId);
-    setOverrides(prev => ({ ...prev, [stationId]: next }));
-    setSaving(stationId);
-    try {
-      await stationsApi.setFavourite(stationId, next);
-      toast.success(next ? DETAILS_COPY.added : DETAILS_COPY.removed);
-    } catch (error) {
-      setOverrides(prev => ({ ...prev, [stationId]: !next }));
-      toast.error(getErrorMessage(error));
-    } finally {
-      setSaving(null);
-    }
-  };
+  const favourites = useFavouriteToggle();
 
   const refresh = async () => {
     if (refreshing || !key) return;
@@ -161,8 +125,7 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     setRefreshing(true);
     try {
       setMore(null);
-      await Promise.all([first.refetch(), refetchFavourites()]);
-      setOverrides({});
+      await Promise.all([first.refetch(), favourites.sync()]);
     } finally {
       setRefreshing(false);
     }
@@ -182,8 +145,8 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     retry: () => void first.refetch(),
     refresh,
     enableLocation: locate,
-    isFavourite,
-    toggleFavourite,
+    isFavourite: favourites.isFavourite,
+    toggleFavourite: favourites.toggleFavourite,
     openDirections: openStationDirections,
     openStation: (stationId: string) =>
       router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } }),

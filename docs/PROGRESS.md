@@ -784,6 +784,10 @@ filled heart and Directions, then removed it with the heart (dev data left as it
   never steps under it. The amount field now sizes to its digits (a TextInput kept its first
   width, so typed digits scrolled out of sight).
 
+- Map: the nearby carousel is replaced by a draggable sheet listing nearby stations (Stations
+  tab cards with hearts and Directions); a picked pin floats its card above the collapsed sheet.
+  Favourites moved into `useFavouriteToggle`, shared by the Map and the Stations tab.
+
 **Deviations**: Start doesn't start a session yet (#31); that, the socket, the Preparing sheet
 and Active Charging are phase 6b.
 

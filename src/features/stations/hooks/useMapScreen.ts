@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FlatList } from 'react-native';
 
 import { router } from 'expo-router';
 import type MapView from 'react-native-maps';
@@ -9,18 +8,13 @@ import { brand } from '@/core/config';
 import { haptics } from '@/shared/utils/haptics';
 
 import { openStationDirections } from './useDirections';
+import { useFavouriteToggle } from './useFavouriteToggle';
 import { useMapClusters } from './useMapClusters';
 import { useMapStations } from './useMapStations';
 import { useStationFilters } from './useStationFilters';
 import { useUserLocation } from './useUserLocation';
 import { MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
-import type {
-  Coordinates,
-  MapRegion,
-  NearbyStation,
-  StationFilters,
-  StationPin,
-} from '../types/stations.types';
+import type { Coordinates, MapRegion, StationFilters, StationPin } from '../types/stations.types';
 import { countActiveFilters } from '../utils/filters';
 import { regionAround } from '../utils/geo';
 
@@ -37,7 +31,6 @@ const PAN_DURATION_MS = 350;
 
 export const useMapScreen = () => {
   const mapRef = useRef<MapView>(null);
-  const carouselRef = useRef<FlatList<NearbyStation>>(null);
   const latestRegion = useRef(DEFAULT_REGION);
   const centeredOnUser = useRef(false);
 
@@ -49,6 +42,7 @@ export const useMapScreen = () => {
   const center: Coordinates = location ?? DEFAULT_REGION;
 
   const stations = useMapStations(center, filters);
+  const favourites = useFavouriteToggle();
   const clusters = useMapClusters(stations.pins, DEFAULT_REGION);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -79,15 +73,7 @@ export const useMapScreen = () => {
   const onPinPress = (pin: StationPin) => {
     haptics.selection();
     setSelectedId(pin.id);
-
-    const index = stations.nearby.findIndex(station => station.id === pin.id);
-    if (index === -1) {
-      setPeekPin(pin);
-      return;
-    }
-
-    setPeekPin(null);
-    carouselRef.current?.scrollToIndex({ index, animated: true });
+    setPeekPin(stations.nearby.some(station => station.id === pin.id) ? null : pin);
   };
 
   const onClusterPress = (clusterId: number, coordinate: Coordinates) => {
@@ -101,16 +87,6 @@ export const useMapScreen = () => {
     if (event.nativeEvent.action === 'marker-press') return;
     setPeekPin(null);
     setSelectedId(null);
-  };
-
-  const onCardFocus = (index: number) => {
-    const station = stations.nearby[index];
-    if (!station || station.id === selectedId) return;
-
-    haptics.selection();
-    setSelectedId(station.id);
-    setPeekPin(null);
-    panTo(station);
   };
 
   const onLocate = async () => {
@@ -130,7 +106,6 @@ export const useMapScreen = () => {
 
   return {
     mapRef,
-    carouselRef,
     initialRegion: DEFAULT_REGION,
     mapItems: clusters.items,
     nearby: stations.nearby,
@@ -138,7 +113,14 @@ export const useMapScreen = () => {
     failed: stations.failed,
     retry: stations.retry,
     selectedId,
+    selectedStation: stations.nearby.find(station => station.id === selectedId) ?? null,
     peekPin,
+    clearSelection: () => {
+      setSelectedId(null);
+      setPeekPin(null);
+    },
+    isFavourite: favourites.isFavourite,
+    toggleFavourite: (stationId: string) => void favourites.toggleFavourite(stationId),
     locating,
     showUserDot: location !== null,
     filters,
@@ -149,7 +131,6 @@ export const useMapScreen = () => {
     onPinPress,
     onClusterPress,
     onMapPress,
-    onCardFocus,
     onLocate,
     openFilters: () => setFiltersOpen(true),
     closeFilters: () => setFiltersOpen(false),

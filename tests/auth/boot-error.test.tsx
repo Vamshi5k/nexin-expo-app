@@ -21,6 +21,11 @@ jest.mock('@react-native-community/netinfo', () => ({
   useNetInfo: () => ({ isConnected: true }),
 }));
 jest.mock('@/core/log');
+// The Map tab's nearby sheet can't run on Reanimated's test mock.
+jest.mock('@gorhom/bottom-sheet', () => ({
+  __esModule: true,
+  ...jest.requireActual('@gorhom/bottom-sheet/mock'),
+}));
 jest.mock('@/shared/theme/fonts', () => ({ useBrandFonts: () => ({ loaded: true, error: null }) }));
 jest.mock('@/features/client-config/api/clientConfig.api', () => {
   const actual = jest.requireActual('@/features/client-config/api/clientConfig.api');
@@ -36,7 +41,11 @@ jest.mock('@/features/client-config/api/clientConfig.api', () => {
 });
 jest.mock('@/features/stations/api/stations.api', () => ({
   ...jest.requireActual('@/features/stations/api/stations.api'),
-  stationsApi: { getLocations: jest.fn(async () => []), getNearby: jest.fn(async () => []) },
+  stationsApi: {
+    getLocations: jest.fn(async () => []),
+    getNearby: jest.fn(async () => []),
+    getFavouriteIds: jest.fn(async () => []),
+  },
 }));
 jest.mock('@/features/auth/api/auth.api', () => {
   const actual = jest.requireActual('@/features/auth/api/auth.api');
