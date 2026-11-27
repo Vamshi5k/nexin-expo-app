@@ -7,7 +7,6 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { StatusBar } from 'expo-status-bar';
 import { PlugZap } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,6 +32,7 @@ import { getErrorMessage } from '@/core/api';
 import { riseIn } from '@/shared/utils/motion';
 
 import { DETAILS_COPY, pad2, type DetailsTab } from '../constants/stations.constants';
+import { useFocusedStatusBar } from '../hooks/useFocusedStatusBar';
 import { useHeaderReveal } from '../hooks/useHeaderReveal';
 import { useHeroImages } from '../hooks/useHeroImages';
 import { useHeroParallax } from '../hooks/useHeroParallax';
@@ -72,6 +72,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   );
   const hero = useHeroImages(station?.imageUrls ?? []);
   const overPhoto = hero.images.length > 0 && !header.revealed;
+  useFocusedStatusBar(overPhoto);
 
   const onTabsLayout = (event: LayoutChangeEvent) => {
     const { y } = event.nativeEvent.layout;
@@ -153,8 +154,6 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <StatusBar style={overPhoto || t.scheme === 'dark' ? 'light' : 'dark'} />
-
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={header.onScroll}
