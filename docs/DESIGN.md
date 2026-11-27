@@ -124,7 +124,7 @@ the driver find, start, watch or pay for a charge.
   tiles, Stop as a full-width danger-outline button.
 - Charge setup (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
-  the connector colour, a sunken four-cell Type / Power / Plug / Rate strip and the plug-in
+  the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in
   hint. Then the vehicle row, "How much to charge?" (tabs, the value large between − and +
   with what it buys below, outlined quick picks), and "You'll get" (kWh, battery gain, or
   start → end on the Battery % tab, ~minutes as white tiles, each with a soft wash and an icon circle in its own colour: accent, success, warning; then the total, breakdown

@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { PlugZap } from 'lucide-react-native';
+import { Gauge, PlugZap, Tag, Zap } from 'lucide-react-native';
 
-import { AppText } from '@/shared/components';
+import { AppConnectorIcon, AppText } from '@/shared/components';
 
 import { useTheme, withAlpha } from '@/shared/theme';
 
@@ -16,8 +16,8 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
-// The station with its live status pill, charger and connector, the specs in a four-cell strip,
-// and what to do next, on a white card.
+// The station with its live status pill, charger and connector, the specs as four small tiles
+// (icon, value, label), and what to do next, on a white card.
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const t = useTheme();
   const ink = t.colors.textPrimary;
@@ -25,16 +25,23 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const status = t.colors.status.connector[charger.connectorState].main;
   // A readable shade on white: the soft colours (green, amber) are too light for text.
   const statusInk = startable ? t.colors.successText : t.colors.textSecondary;
+  const iconProps = { color: t.colors.accentText, size: 14, strokeWidth: 2 };
   const cells = [
-    { label: CHARGING_COPY.type, value: charger.powerType },
+    { label: CHARGING_COPY.type, value: charger.powerType, icon: <Zap {...iconProps} /> },
     {
       label: CHARGING_COPY.power,
       value: charger.capacityKw !== null ? `${charger.capacityKw} kW` : null,
+      icon: <Gauge {...iconProps} />,
     },
-    { label: CHARGING_COPY.plug, value: charger.portType },
+    {
+      label: CHARGING_COPY.plug,
+      value: charger.portType,
+      icon: <AppConnectorIcon type={charger.portType ?? ''} size={16} available />,
+    },
     {
       label: CHARGING_COPY.rate,
       value: charger.ratePaise ? formatRate(charger.ratePaise) : null,
+      icon: <Tag {...iconProps} />,
     },
   ];
 
@@ -96,16 +103,8 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
         </View>
       </View>
 
-      <View
-        style={[
-          styles.row,
-          {
-            borderRadius: t.radius.control,
-            backgroundColor: t.colors.surfaceSunken,
-          },
-        ]}
-      >
-        {cells.map((cell, index) => (
+      <View style={[styles.row, { gap: t.space[2] }]}>
+        {cells.map(cell => (
           <View
             key={cell.label}
             accessible
@@ -113,26 +112,41 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
             style={[
               styles.grow,
               {
-                gap: t.space[1] / 2,
-                paddingHorizontal: t.space[3],
+                gap: t.space[2],
+                paddingHorizontal: t.space[2] + t.space[1] / 2,
                 paddingVertical: t.space[3],
-                borderLeftWidth: index ? 1 : 0,
-                borderLeftColor: t.colors.border,
+                borderRadius: t.radius.control,
+                backgroundColor: t.colors.surfaceSunken,
               },
             ]}
           >
-            <AppText variant="caption" style={{ color: muted }}>
-              {cell.label}
-            </AppText>
-            <AppText
-              variant="subhead"
-              tabular
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ color: ink, fontFamily: t.type.headline.fontFamily }}
+            <View
+              style={[
+                styles.center,
+                {
+                  width: t.space[6] + t.space[1],
+                  height: t.space[6] + t.space[1],
+                  borderRadius: t.radius.pill,
+                  backgroundColor: t.colors.surfaceRaised,
+                },
+              ]}
             >
-              {cell.value ?? '–'}
-            </AppText>
+              {cell.icon}
+            </View>
+            <View style={{ gap: t.space[1] / 2 }}>
+              <AppText
+                variant="subhead"
+                tabular
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ color: ink, fontFamily: t.type.headline.fontFamily }}
+              >
+                {cell.value ?? '–'}
+              </AppText>
+              <AppText variant="caption" numberOfLines={1} style={{ color: muted }}>
+                {cell.label}
+              </AppText>
+            </View>
           </View>
         ))}
       </View>
@@ -164,5 +178,9 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  center: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
