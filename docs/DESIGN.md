@@ -109,13 +109,24 @@ the driver find, start, watch or pay for a charge.
   all times and only changes its colour, so nothing shifts on select.
 - Status chips: soft tinted background + coloured dot + text label. Colour is never the
   only signal.
+- Choice pills come in two kinds. `AppChip`: a white pill with a hairline edge that turns
+  dark (textPrimary) when selected, with an optional quiet count, for filters that scroll
+  sideways (Notifications). `AppQuickPicks`: equal grey (surfaceSunken) pills filling one row
+  for preset values, the matching one dark (Add Money amounts; Charging Summary amounts, kWh
+  and battery targets).
+- `AppRangeSlider`: two white thumbs with an accent ring on a sunken track, the range between
+  them in the accent, snapping to a step; drag anywhere to move the nearer thumb. Each thumb
+  is adjustable for screen readers.
 
 ## Key screens
 - Live charging: one hero ring (thick stroke, rounded caps, accent with a soft gradient),
   big tabular % or kWh in the centre, elapsed time under it, a 2x3 grid of quiet stat
   tiles, Stop as a full-width danger-outline button.
 - Charging summary: the total to pay is the most prominent number on screen; amount
-  inputs are large chips; the price breakdown is collapsed by default.
+  inputs are large chips; the price breakdown is collapsed by default. Cards top to bottom:
+  charger (plug on a soft status circle, specs as sunken pills, live status), vehicle row,
+  how much (tabs + one field + quick picks), estimate with the total; Start and the wallet
+  balance are pinned in the footer.
 - Wallet: the balance card is the hero (large tabular number) on surfaceRaised with a soft
   accent wash and glow, never a dark ink slab, so it follows light and dark mode. Add Money
   looks like the Wallet tab: the brand wash at the top (`AppScreen wash`), a filled back

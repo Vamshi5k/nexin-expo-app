@@ -741,3 +741,42 @@ filled heart and Directions, then removed it with the heart (dev data left as it
   count, open marks read, empty category, empty, error + Retry, paging, auto-fetch).
 
 **Open**: mark as read, type filter and unread count on the server (#29).
+
+## Phase 6a: Charging Summary (branch `feat/charging-summary`, 2026-11-27)
+
+**Done**
+
+- Charging Summary (C2, `/(app)/charging-summary`), opened from a free connector in Station
+  Details. New `charging` feature: `chargingApi.getCharger` (`GET /station/charger/:id?connectorId`)
+  with `toChargerSummary`, `useChargingSummary`, `useChargeInput`, `useChargingVehicle`.
+- Cards: the charger (station, charger and connector, DC / kW / plug / rate pills, live
+  connector status and what to do next), the vehicle (primary first, a picker sheet, or Add a
+  vehicle), how much (Amount / kWh / Battery tabs, Battery on DC only, quick picks from the
+  brand's `quickChargeRupees` and `quickChargeKwh`, battery targets 50 / 60 / 80 / 100 %), and
+  the estimate (battery gain, kWh, total to pay, breakdown with CGST / SGST or one GST line by
+  `brand.taxModel`). Start and the wallet balance are pinned at the bottom.
+- `utils/pricing.ts`: the old app's maths kept exactly, in paise, numbers never parsed back
+  from formatted strings. Fixes: no made-up battery gain without a vehicle, the slider reaches
+  100 % (the old 100 % chip couldn't), Start disabled at zero and for a busy connector.
+- Too little balance: the Insufficient Balance sheet (balance, cost, amount needed) with a
+  top-up rounded up to whole rupees and never under the brand's minimum, to Add Money with the
+  amount filled in. The balance reloads every time the screen comes into view.
+- States: skeleton, "Couldn't load charger" + Retry, an incomplete link (no ids) with Find a
+  station instead of the old crash.
+- Shared kit: `AppChip` (Notifications filters now use it), `AppQuickPicks` (moved from Add
+  Money's `AmountChips`, now used by both screens), `AppRangeSlider` (two thumbs on
+  gesture-handler, no new dependency).
+- Fix: Station Details sent the charger's display id; the charger endpoint needs its database
+  id (#30).
+- Tests: pricing (all three tabs, junk input, tax split, top-up, slider snapping), the mapper,
+  and flows (charger and vehicle, quick amount with breakdown, kWh and Battery tabs, slider
+  accessibility, AC without Battery, switching vehicle, no vehicle, insufficient balance to Add
+  Money, start not wired yet, busy connector, error + Retry, incomplete link).
+
+**Deviations**: Start doesn't start a session yet (#31); that, the socket, the Preparing sheet
+and Active Charging are phase 6b.
+
+**Verified**: tsc, expo lint, jest (68 suites, 530 tests); Android emulator against the dev
+backend: Demo Charging Station → Connector 1 → the real charger (DC 60 kW CCS2, ₹18.99/kWh),
+₹500 → ₹423.73 + ₹38.13 + ₹38.14, Battery 25 → 80 % on the primary vehicle, both slider thumbs
+dragged, the Insufficient Balance sheet and Add Money prefilled. Not yet seen on iOS.

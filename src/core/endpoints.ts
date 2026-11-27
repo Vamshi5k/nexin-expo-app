@@ -23,6 +23,7 @@ export const ENDPOINTS = {
     DETAILS: (stationId: string) => `/station/${stationId}`,
     FAVOURITES: '/station/favourites/all',
     FAVOURITE: (stationId: string) => `/station/favourites/${stationId}`,
+    CHARGER: (chargerId: string) => `/station/charger/${encodeURIComponent(chargerId)}`,
   },
   PROFILE: {
     GET: '/profile',
