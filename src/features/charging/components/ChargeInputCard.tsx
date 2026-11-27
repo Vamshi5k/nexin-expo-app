@@ -77,6 +77,7 @@ const ChargeInputCard = ({
           />
           <AppQuickPicks
             look="outline"
+            compact
             options={brand.quickChargeKwh.map(value => ({
               value,
               label: `${value} ${CHARGING_COPY.kwh}`,
@@ -102,6 +103,7 @@ const ChargeInputCard = ({
         />
         <AppQuickPicks
           look="outline"
+          compact
           options={brand.quickChargeRupees.map(value => ({
             value,
             label: formatPaise(value * 100),
@@ -114,8 +116,12 @@ const ChargeInputCard = ({
   };
 
   return (
-    <AppCard elevation="elevated" style={{ gap: t.space[4], padding: t.space[4] }}>
-      <AppText variant="headline" accessibilityRole="header">
+    <AppCard elevation="elevated" style={{ gap: t.space[3], padding: t.space[4] }}>
+      <AppText
+        variant="subhead"
+        accessibilityRole="header"
+        style={{ fontFamily: t.type.headline.fontFamily }}
+      >
         {CHARGING_COPY.howMuch}
       </AppText>
       {modes.length > 1 ? (

@@ -52,8 +52,8 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
         style={[
           styles.center,
           {
-            width: t.space[12],
-            height: t.space[12],
+            width: t.space[10],
+            height: t.space[10],
             borderRadius: t.radius.control,
             backgroundColor: t.colors.accentSoft,
           },

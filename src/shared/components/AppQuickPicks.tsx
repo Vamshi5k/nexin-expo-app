@@ -17,6 +17,8 @@ export type AppQuickPicksProps<T extends string | number> = {
   onPick: (value: T) => void;
   // Grey pills (Add Money) or white pills with a hairline edge (Charging Summary).
   look?: 'sunken' | 'outline';
+  // Smaller text and height, for dense screens.
+  compact?: boolean;
 };
 
 // Preset values as equal grey pills in one row; the one matching the field turns dark, like
@@ -26,6 +28,7 @@ const AppQuickPicks = <T extends string | number>({
   selected,
   onPick,
   look = 'sunken',
+  compact = false,
 }: AppQuickPicksProps<T>) => {
   const t = useTheme();
   const rest =
@@ -49,7 +52,7 @@ const AppQuickPicks = <T extends string | number>({
               styles.pick,
               {
                 paddingHorizontal: t.space[1],
-                paddingVertical: t.space[2],
+                paddingVertical: compact ? t.space[1] + t.space[1] / 2 : t.space[2],
                 borderRadius: t.radius.pill,
                 borderWidth: t.layout.hairline,
                 ...(on
@@ -59,7 +62,7 @@ const AppQuickPicks = <T extends string | number>({
             ]}
           >
             <AppText
-              variant="subhead"
+              variant={compact ? 'caption' : 'subhead'}
               tabular
               numberOfLines={1}
               adjustsFontSizeToFit

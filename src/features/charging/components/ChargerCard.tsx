@@ -25,7 +25,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const status = t.colors.status.connector[charger.connectorState].main;
   // A readable shade on white: the soft colours (green, amber) are too light for text.
   const statusInk = startable ? t.colors.successText : t.colors.textSecondary;
-  const iconProps = { color: t.colors.accentText, size: 14, strokeWidth: 2 };
+  const iconProps = { color: t.colors.accentText, size: 12, strokeWidth: 2 };
   const cells = [
     { label: CHARGING_COPY.type, value: charger.powerType, icon: <Zap {...iconProps} /> },
     {
@@ -36,7 +36,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
     {
       label: CHARGING_COPY.plug,
       value: charger.portType,
-      icon: <AppConnectorIcon type={charger.portType ?? ''} size={16} available />,
+      icon: <AppConnectorIcon type={charger.portType ?? ''} size={14} available />,
     },
     {
       label: CHARGING_COPY.rate,
@@ -48,9 +48,9 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   return (
     <View
       style={{
-        gap: t.space[4],
-        padding: t.space[5],
-        borderRadius: t.radius.sheet,
+        gap: t.space[3],
+        padding: t.space[4],
+        borderRadius: t.radius.card,
         borderWidth: t.layout.hairline,
         borderColor: t.colors.borderStrong,
         backgroundColor: t.colors.surfaceRaised,
@@ -58,7 +58,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
     >
       <View style={[styles.top, { gap: t.space[3] }]}>
         <View style={[styles.grow, { gap: t.space[1] }]}>
-          <AppText variant="title3" numberOfLines={2} style={{ color: ink }}>
+          <AppText variant="headline" numberOfLines={2} style={{ color: ink }}>
             {charger.stationName || charger.chargerId}
           </AppText>
           <AppText variant="caption" numberOfLines={1} style={{ color: muted }}>
@@ -113,8 +113,8 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
               styles.grow,
               {
                 gap: t.space[2],
-                paddingHorizontal: t.space[2] + t.space[1] / 2,
-                paddingVertical: t.space[3],
+                paddingHorizontal: t.space[2],
+                paddingVertical: t.space[2] + t.space[1] / 2,
                 borderRadius: t.radius.control,
                 backgroundColor: t.colors.surfaceSunken,
               },
@@ -124,8 +124,8 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
               style={[
                 styles.center,
                 {
-                  width: t.space[6] + t.space[1],
-                  height: t.space[6] + t.space[1],
+                  width: t.space[6],
+                  height: t.space[6],
                   borderRadius: t.radius.pill,
                   backgroundColor: t.colors.surfaceRaised,
                 },
@@ -135,7 +135,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
             </View>
             <View style={{ gap: t.space[1] / 2 }}>
               <AppText
-                variant="subhead"
+                variant="caption"
                 tabular
                 numberOfLines={1}
                 adjustsFontSizeToFit

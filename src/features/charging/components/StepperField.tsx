@@ -19,7 +19,7 @@ type StepperFieldProps = {
   increaseLabel: string;
 };
 
-const ROUND = 48;
+const ROUND = 40;
 
 type StepButtonProps = { icon: LucideIcon; label: string; onPress: () => void };
 
@@ -42,7 +42,7 @@ const StepButton = ({ icon: Icon, label, onPress }: StepButtonProps) => {
         },
       ]}
     >
-      <Icon color={t.colors.textPrimary} size={t.icon.control} strokeWidth={t.icon.stroke} />
+      <Icon color={t.colors.textPrimary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
     </AppPressable>
   );
 };
@@ -70,7 +70,7 @@ const StepperField = ({
         <StepButton icon={Minus} label={decreaseLabel} onPress={() => onStep(-1)} />
         <View style={[styles.row, styles.middle, { gap: t.space[1] }]}>
           {prefix ? (
-            <AppText variant="title2" tone={typed ? 'secondary' : 'tertiary'}>
+            <AppText variant="title3" tone={typed ? 'secondary' : 'tertiary'}>
               {prefix}
             </AppText>
           ) : null}
@@ -85,7 +85,7 @@ const StepperField = ({
             accessibilityLabel={label}
             maxFontSizeMultiplier={t.layout.maxFontScale}
             style={[
-              t.type.display,
+              t.type.title1,
               t.tabularNums,
               styles.input,
               { lineHeight: undefined, color: t.colors.textPrimary },

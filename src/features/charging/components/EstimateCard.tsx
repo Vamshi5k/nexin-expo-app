@@ -47,8 +47,8 @@ const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
         styles.grow,
         styles.clip,
         {
-          gap: t.space[3],
-          padding: t.space[3],
+          gap: t.space[2],
+          padding: t.space[2] + t.space[1] / 2,
           borderRadius: t.radius.control,
           borderWidth: t.layout.hairline,
           borderColor: t.colors.borderStrong,
@@ -63,17 +63,23 @@ const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
         style={[
           styles.center,
           {
-            width: t.space[8],
-            height: t.space[8],
+            width: t.space[6],
+            height: t.space[6],
             borderRadius: t.radius.pill,
             backgroundColor: withAlpha(fill, SOFT),
           },
         ]}
       >
-        <Icon color={ink} size={t.icon.meta} strokeWidth={2} />
+        <Icon color={ink} size={12} strokeWidth={2} />
       </View>
       <View style={{ gap: t.space[1] / 2 }}>
-        <AppText variant="headline" tabular numberOfLines={1} adjustsFontSizeToFit>
+        <AppText
+          variant="subhead"
+          tabular
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={{ fontFamily: t.type.headline.fontFamily }}
+        >
           {value}
         </AppText>
         <AppText variant="caption" tone="secondary" numberOfLines={1}>
@@ -107,8 +113,12 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
   ];
 
   return (
-    <AppCard elevation="elevated" style={{ gap: t.space[4], padding: t.space[4] }}>
-      <AppText variant="headline" accessibilityRole="header">
+    <AppCard elevation="elevated" style={{ gap: t.space[3], padding: t.space[4] }}>
+      <AppText
+        variant="subhead"
+        accessibilityRole="header"
+        style={{ fontFamily: t.type.headline.fontFamily }}
+      >
         {CHARGING_COPY.youGet}
       </AppText>
       <View style={[styles.row, { gap: t.space[2] }]}>
@@ -165,7 +175,7 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
           accessibilityLabel={`${CHARGING_COPY.total}, ${formatPaise(estimate.totalPaise)}`}
           accessibilityHint={open ? CHARGING_COPY.hideBreakdown : CHARGING_COPY.showBreakdown}
           accessibilityState={{ expanded: open }}
-          style={[styles.row, styles.between, { minHeight: t.layout.minTouch }]}
+          style={[styles.row, styles.between, { minHeight: t.layout.minTouch - t.space[1] }]}
         >
           <View style={[styles.row, { gap: t.space[1] }]}>
             <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
@@ -178,7 +188,7 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
               style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
             />
           </View>
-          <AppText variant="title2" tabular>
+          <AppText variant="title3" tabular>
             {formatPaise(estimate.totalPaise)}
           </AppText>
         </AppPressable>
