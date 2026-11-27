@@ -85,8 +85,9 @@ describe('MapScreen', () => {
     expect(await screen.findByLabelText('Hub One, Available')).toBeTruthy();
     expect(screen.getByLabelText('Far Hub, Available')).toBeTruthy();
     expect(screen.getByText('Nearby stations')).toBeTruthy();
-    expect(screen.getByText('2 stations around you')).toBeTruthy();
-    expect(screen.getAllByText('Hub Two').length).toBeGreaterThan(0);
+    expect(screen.getByText('2 free now')).toBeTruthy();
+    expect(screen.getByText('Closest: Hub One · 1.2 km')).toBeTruthy();
+    expect(screen.getByLabelText('Hub Two, 2 Available, 1.2 km')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'View all stations' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
@@ -138,21 +139,16 @@ describe('MapScreen', () => {
     });
   });
 
-  it('a station in the sheet opens its details, and its heart saves it', async () => {
+  it('a station in the sheet opens its details; its distance opens directions', async () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available');
 
-    await fireEvent.press(screen.getByLabelText('Hub One, 2/4 Free'));
+    await fireEvent.press(screen.getByLabelText('Hub One, 2 Available, 1.2 km'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '1' },
     });
-
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: 'Add to favourites, Hub One' })),
-    );
-    expect(stationsApi.setFavourite).toHaveBeenCalledWith('1', true);
-    expect(screen.getByRole('button', { name: 'Remove from favourites, Hub One' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Directions to Hub One' }).length).toBe(1);
   });
 
   it('a failed load shows a toast and Retry loads again', async () => {

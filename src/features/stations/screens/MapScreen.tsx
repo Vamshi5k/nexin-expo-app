@@ -134,10 +134,8 @@ const MapScreen = () => {
         collapsed={map.selectedId !== null}
         topInset={top}
         bottomInset={tabBarHeight}
-        isFavourite={map.isFavourite}
         onExpand={map.clearSelection}
         onPressStation={map.openStation}
-        onToggleFavourite={map.toggleFavourite}
         onDirections={map.openDirections}
         onViewAll={map.openStationList}
         onClearFilters={map.onClearFilters}

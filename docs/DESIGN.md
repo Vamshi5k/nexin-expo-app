@@ -95,11 +95,11 @@ the driver find, start, watch or pay for a charge.
   soft surface-to-clear diagonal gradient, a surface ring, a filled bolt and a short pointer,
   all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
   33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
-- Nearby stations on the map: a sheet above the tab bar, collapsed to its header ("Nearby
-  stations", "5 stations around you", View all) and dragged up to half or full height (under the
-  search bar) to list the stations as the Stations tab's cards, hearts included. Tapping a pin
-  collapses the sheet and floats that station's card (the status-gradient `StationCard`, or the
-  small peek card for a pin outside the nearby list) above it.
+- Nearby stations on the map: a glass sheet (`AppGlass`: Liquid Glass on iOS 26) above the tab
+  bar. Collapsed it shows "Nearby stations" with a live pill (glowing dot, "1 free now"), the
+  closest station and a round View all arrow; dragged up it lists compact rows: a status tile
+  with free / total and a glowing corner dot, name, address, status with power and price, and a
+  dark distance pill for directions. Tapping a pin collapses it and floats that station's card.
 - Tab bar: a floating glass capsule inset 16 from the screen edges, above the home indicator.
   Labels always visible; the active tab sits in an accentSoft pill with accentText icon and
   label. Scan is an accent circle with an onAccent icon in the middle of the capsule. Tab
