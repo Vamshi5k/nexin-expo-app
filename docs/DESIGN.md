@@ -122,7 +122,7 @@ the driver find, start, watch or pay for a charge.
 - Live charging: one hero ring (thick stroke, rounded caps, accent with a soft gradient),
   big tabular % or kWh in the centre, elapsed time under it, a 2x3 grid of quiet stat
   tiles, Stop as a full-width danger-outline button.
-- Charge setup (Charging Summary): a centred title between round Back and Help buttons. The
+- Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
   the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in
   hint. Then the vehicle row, "How much to charge?" (tabs, the value large between − and +

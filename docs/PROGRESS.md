@@ -773,7 +773,7 @@ filled heart and Directions, then removed it with the heart (dev data left as it
   accessibility, AC without Battery, switching vehicle, no vehicle, insufficient balance to Add
   Money, start not wired yet, busy connector, error + Retry, incomplete link).
 
-- Redesigned to the client's "Charge setup" reference: a white charger card with a spec strip,
+- Redesigned to the client's "Charge setup" reference (titled "Charger Details"): a white charger card with a spec strip,
   a − / + stepper (₹50 / 1 kWh steps) with the estimate under
   it, "You'll get" tiles (kWh, battery gain or start → end on the Battery % tab, ~minutes at the charger's
   power), Help (the

@@ -29,7 +29,7 @@ export const MODE_LABEL: Record<ChargeMode, string> = {
 };
 
 export const CHARGING_COPY = {
-  title: 'Charge setup',
+  title: 'Charger Details',
   help: 'Help',
   modesLabel: 'Charge by',
   connector: (id: string) => `Connector ${id}`,
