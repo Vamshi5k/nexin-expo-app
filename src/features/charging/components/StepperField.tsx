@@ -15,15 +15,13 @@ type StepperFieldProps = {
   prefix?: string;
   suffix?: string;
   hint?: string | null;
-  // A problem with the value (e.g. under the minimum), shown in red in place of the hint.
   error?: string | null;
   decreaseLabel: string;
   increaseLabel: string;
 };
 
 const ROUND = 40;
-// Tabular digits are all one width, about 0.62 of the font size in Inter; a little slack covers
-// the decimal point and the caret.
+// Tabular digits are one width (~0.62 em in Inter); the slack covers the point and caret.
 const DIGIT_WIDTH = 0.62;
 const SLACK = 12;
 
@@ -53,8 +51,6 @@ const StepButton = ({ icon: Icon, label, onPress }: StepButtonProps) => {
   );
 };
 
-// The value large in the middle, typed or nudged with − and + either side, and the estimate it
-// buys in a quiet line below.
 const StepperField = ({
   label,
   value,
@@ -70,8 +66,7 @@ const StepperField = ({
 }: StepperFieldProps) => {
   const t = useTheme();
   const typed = value.length > 0;
-  // A TextInput keeps the width it first laid out at, so typed digits scrolled out of sight;
-  // it is sized to its text instead, which keeps the number centred too.
+  // A TextInput keeps its first width, so typed digits scrolled out of view.
   const width =
     Math.max(1, (value || placeholder).length) * TYPE_SCALE.title1.size * DIGIT_WIDTH + SLACK;
 

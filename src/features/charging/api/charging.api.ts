@@ -16,8 +16,7 @@ const num = (v: number | string | null | undefined) => {
   return typeof n === 'number' && Number.isFinite(n) ? n : null;
 };
 
-// The API answers with the asked connector first; fall back to the requested ids so a charger
-// that leaves one out still renders.
+// Fall back to the requested ids when the charger leaves the connector out.
 export const toChargerSummary = (
   dto: ChargerSummaryDto,
   requested: { chargerId: string; connectorId: string },

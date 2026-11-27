@@ -17,8 +17,7 @@ import { batteryAfter, formatGain, formatKwh, minutesFor, taxLines } from '../ut
 type EstimateCardProps = {
   estimate: Estimate;
   gstPercent: number;
-  // On the Battery % tab the driver set where they start, so the tile shows start → end;
-  // elsewhere only the gain is known.
+  // Only the Battery % tab knows where the battery starts.
   range: { start: number; end: number } | null;
   powerKw: number | null;
 };
@@ -28,15 +27,12 @@ type TileProps = {
   icon: LucideIcon;
   value: string;
   label: string;
-  // The tile's own colour: the soft wash and icon circle use `fill`, the icon `ink`.
   fill: string;
   ink: string;
 };
 
 const SOFT = 0.14;
 
-// A white tile with a hairline edge, a soft wash of its colour from the top, and its icon in a
-// tinted circle over the value and label.
 const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
   const t = useTheme();
   return (
@@ -90,8 +86,6 @@ const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
   );
 };
 
-// "You'll get": energy, battery from → to and a rough time as three tiles, then the total to
-// pay with the price breakdown under a toggle.
 const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProps) => {
   const t = useTheme();
   const [open, setOpen] = useState(false);

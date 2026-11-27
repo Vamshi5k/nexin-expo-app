@@ -16,8 +16,6 @@ type VehicleRowProps = {
   onPress: () => void;
 };
 
-// The vehicle being charged: its name over the plate and battery size, tapping opens the
-// picker. Without one it offers to add one.
 const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
   const t = useTheme();
   const Icon = vehicle || loading ? Car : Plus;

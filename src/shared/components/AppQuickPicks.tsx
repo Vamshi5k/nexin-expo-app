@@ -15,14 +15,10 @@ export type AppQuickPicksProps<T extends string | number> = {
   options: QuickPick<T>[];
   selected: T | null;
   onPick: (value: T) => void;
-  // Grey pills (Add Money) or white pills with a hairline edge (Charging Summary).
   look?: 'sunken' | 'outline';
-  // Smaller text and height, for dense screens.
   compact?: boolean;
 };
 
-// Preset values as equal grey pills in one row; the one matching the field turns dark, like
-// the selected tab. Add Money's amounts and Charging Summary's amounts, kWh and targets.
 const AppQuickPicks = <T extends string | number>({
   options,
   selected,

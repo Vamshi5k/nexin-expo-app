@@ -5,7 +5,6 @@ const toNumber = (text: string) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-// Digits and one decimal point, at most two decimals: "1,2a0.555" -> "120.55".
 export function cleanDecimal(text: string, maxLength: number): string {
   const digits = text.replace(/[^\d.]/g, '');
   const [whole = '', ...rest] = digits.split('.');
@@ -18,15 +17,13 @@ type EstimateInput = {
   inputs: ChargeInputs;
   ratePaise: number;
   gstPercent: number;
-  // The selected vehicle's battery, for battery % estimates.
   capacityKwh: number | null;
 };
 
 const withTax = (basePaise: number, gstPercent: number) =>
   Math.round((basePaise * (100 + gstPercent)) / 100);
 
-// The old app's maths, kept exactly, in paise. Amount is what the driver pays including GST, so
-// the charging cost is worked back from it; kWh and Battery work forward from the units.
+// The old app's maths in paise. Amount includes GST, so the cost is worked back from it.
 export function estimate({
   mode,
   inputs,
@@ -58,7 +55,7 @@ export function estimate({
     totalPaise = withTax(basePaise, gstPercent);
   }
 
-  // The old app divided by 1 without a vehicle, which showed a made-up gain; leave it out.
+  // The old app showed a made-up gain without a vehicle.
   let batteryGain: number | null = null;
   if (mode === 'battery') batteryGain = capacity ? gain : null;
   else if (capacity) batteryGain = kwh / (capacity / 100);
@@ -77,7 +74,7 @@ export type TaxLine = { kind: 'cgst' | 'sgst' | 'gst'; rate: string; paise: numb
 
 const rateText = (n: number) => String(Math.round(n * 100) / 100);
 
-// GST split in half as CGST and SGST (paise rounding goes to SGST), or one GST line.
+// The odd paisa goes to SGST.
 export function taxLines(
   taxPaise: number,
   gstPercent: number,
@@ -92,13 +89,11 @@ export function taxLines(
   ];
 }
 
-// What to suggest topping up: the shortfall rounded up to whole rupees, never under the
-// brand's minimum top-up, so the Add Money screen accepts it.
+// Never under the brand's minimum top-up, or Add Money would reject it.
 export function topUpFor(shortfallPaise: number, minTopUpPaise: number): number {
   return Math.max(Math.ceil(Math.max(0, shortfallPaise) / 100) * 100, minTopUpPaise);
 }
 
-// Keeps a dragged range on the step grid, inside 0..max and at least one step wide.
 export function snapRange(range: BatteryRange, step: number, max: number): BatteryRange {
   const snap = (n: number) => Math.min(max, Math.max(0, Math.round(n / step) * step));
   const start = Math.min(snap(range.start), max - step);
@@ -109,19 +104,18 @@ export const formatKwh = (kwh: number) => `${kwh.toFixed(kwh >= 100 ? 1 : 2)}`;
 
 export const formatGain = (gain: number) => `+${gain.toFixed(gain >= 10 ? 0 : 1)}%`;
 
-// Where the battery ends up: the start plus the gain, never past full.
 export function batteryAfter(start: number, gain: number | null): number | null {
   if (gain === null) return null;
   return Math.min(100, Math.round(start + gain));
 }
 
-// A rough time at the charger's rated power; the vehicle may draw less.
+// At the charger's rated power; the vehicle may draw less.
 export function minutesFor(kwh: number, powerKw: number | null): number | null {
   if (!powerKw || powerKw <= 0 || kwh <= 0) return null;
   return Math.max(1, Math.round((kwh / powerKw) * 60));
 }
 
-// One − or + on a typed value: never below zero, and no float noise ("2.5" + 1 -> "3.5").
+// Rounded so 2.5 + 1 stays 3.5, not 3.5000000001.
 export function stepValue(text: string, step: number, direction: 1 | -1): string {
   const current = Number(text);
   const base = Number.isFinite(current) ? current : 0;
@@ -129,7 +123,7 @@ export function stepValue(text: string, step: number, direction: 1 | -1): string
   return next ? String(next) : '';
 }
 
-// − / + on the amount: + from below the minimum jumps to it, − never goes under it.
+// + from below the minimum jumps to it; − stops at it.
 export function stepAmount(text: string, step: number, min: number, direction: 1 | -1): string {
   const current = Number(text);
   const base = Number.isFinite(current) && current > 0 ? current : 0;
@@ -138,6 +132,5 @@ export function stepAmount(text: string, step: number, min: number, direction: 1
   return String(Math.max(min, Math.round((base - step) * 100) / 100));
 }
 
-// A total under the brand's minimum can't start; zero means nothing chosen yet.
 export const belowMinimum = (totalPaise: number, minPaise: number) =>
   totalPaise > 0 && totalPaise < minPaise;

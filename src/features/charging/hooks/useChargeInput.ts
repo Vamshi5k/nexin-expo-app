@@ -21,8 +21,6 @@ type ChargeInputOptions = {
   capacityKwh: number | null;
 };
 
-// How much to charge: by amount, by kWh or (DC only) by battery %. Each tab keeps its own value
-// when you switch, and the estimate follows the open tab.
 export const useChargeInput = ({
   isDc,
   ratePaise,
@@ -52,7 +50,6 @@ export const useChargeInput = ({
     setEnergy: (text: string) =>
       setInputs(current => ({ ...current, energy: cleanDecimal(text, ENERGY_MAX_LENGTH) })),
     setBattery,
-    // − / + on the open tab's value (Battery uses its slider instead).
     step: (direction: 1 | -1) =>
       setInputs(current =>
         mode === 'energy'

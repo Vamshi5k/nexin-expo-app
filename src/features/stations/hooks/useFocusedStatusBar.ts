@@ -5,8 +5,7 @@ import { setStatusBarStyle } from 'expo-status-bar';
 
 import { useTheme } from '@/shared/theme';
 
-// White status bar text over the hero photo, the theme's own elsewhere. Only while this screen
-// is in front: a <StatusBar> here stayed in force under the screens pushed on top of it.
+// A <StatusBar> here stayed in force under the screens pushed on top, so it is set on focus.
 export const useFocusedStatusBar = (overPhoto: boolean) => {
   const t = useTheme();
   const page = t.scheme === 'dark' ? 'light' : 'dark';

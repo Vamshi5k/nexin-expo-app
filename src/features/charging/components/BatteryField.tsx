@@ -16,14 +16,11 @@ type BatteryFieldProps = {
   range: BatteryRange;
   onChange: (range: BatteryRange) => void;
   onPickTarget: (end: number) => void;
-  // Battery % needs the vehicle's battery size.
   enabled: boolean;
 };
 
 const percent = (n: number) => `${n}%`;
 
-// Current → target battery on a two-thumb slider (5 % steps up to 100), the gain in a pill
-// between them, and quick targets below.
 const BatteryField = ({ range, onChange, onPickTarget, enabled }: BatteryFieldProps) => {
   const t = useTheme();
 

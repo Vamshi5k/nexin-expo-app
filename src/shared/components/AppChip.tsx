@@ -7,14 +7,11 @@ export type AppChipProps = {
   label: string;
   selected?: boolean;
   onPress: () => void;
-  // A quiet number after the label, e.g. how many items a filter holds.
   count?: number;
   role?: 'button' | 'tab';
   accessibilityLabel?: string;
 };
 
-// A pill to pick one value: white with a hairline edge, dark when selected (like the
-// segmented control's thumb). Used for filters and quick picks.
 const AppChip = ({
   label,
   selected = false,

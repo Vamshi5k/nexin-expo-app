@@ -11,8 +11,6 @@ import { CHARGING_COPY } from '../constants/charging.constants';
 
 const loadVehicles = async () => sortVehicles(await vehiclesApi.getVehicles());
 
-// The vehicle being charged, which sizes the battery estimates: the primary one until the
-// driver picks another. Reloads when the screen comes back (e.g. after adding a vehicle).
 export const useChargingVehicle = () => {
   const request = useRequest(loadVehicles);
   const [pickedId, setPickedId] = useState<string | null>(null);

@@ -17,7 +17,6 @@ export type ChargerSummaryDto = {
     | null;
 };
 
-// The charger and the one connector the driver picked, as Charging Summary needs them.
 export type ChargerSummary = {
   chargerId: string;
   connectorId: string;
@@ -47,8 +46,7 @@ export type Estimate = {
   taxPaise: number;
   totalPaise: number;
   kwh: number;
-  // Percentage points of battery added; null without a vehicle's battery size.
+  // Null without the vehicle's battery size.
   batteryGain: number | null;
-  // The battery % to stop at, sent to the charger on the Battery tab.
   targetPercent: number | null;
 };

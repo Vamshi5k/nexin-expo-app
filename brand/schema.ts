@@ -159,7 +159,7 @@ const BrandObjectSchema = z.object({
   /** Android adaptive icon. The foreground image is brand/assets/adaptive-icon.png. */
   adaptiveIcon: z.object({ backgroundColor: hex }).default({ backgroundColor: '#FFFFFF' }),
 
-  /** Splash screen (expo-splash-screen). The image is brand/assets/splash.png (usually the logo). */
+  /** Splash screen; the image is brand/assets/splash.png (usually the logo). */
   splash: z
     .object({
       /** Rendered width of the splash image in dp. */
@@ -202,7 +202,7 @@ const BrandObjectSchema = z.object({
   /** GST_SPLIT = CGST + SGST shown separately; SINGLE = one tax line. */
   taxModel: z.enum(['GST_SPLIT', 'SINGLE']).default('GST_SPLIT'),
 
-  /** Money in whole rupees (the unit is in the field name). Convert to paise in src before any arithmetic. */
+  /** Whole rupees; convert to paise in src before any arithmetic. */
   minTopUpRupees: z.number().int().positive(),
   /** The least a charging session may cost; Start stays off below it. */
   minChargeRupees: z.number().int().positive().default(100),

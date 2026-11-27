@@ -21,8 +21,6 @@ import { belowMinimum, topUpFor } from '../utils/pricing';
 
 type ChargingSummaryParams = { chargerId?: string; connectorId?: string };
 
-// Charging Summary (BLUEPRINT C2): the charger and connector, the vehicle, how much to charge,
-// the estimate with GST, and Start, which checks the wallet first.
 export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryParams) => {
   const { user, loadUser } = useAuth();
   const supportUrl = useClientConfig().links.support;
@@ -43,7 +41,7 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   const firstFocus = useRef(true);
   const { refetch } = charger;
 
-  // A fresh balance on every visit; back from Add Money the connector may have changed too.
+  // Fresh balance on every visit, e.g. back from Add Money.
   useFocusEffect(
     useCallback(() => {
       void loadUser().catch(() => undefined);
@@ -93,7 +91,6 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     topUpPaise,
     closeShortfall: () => setShortfallOpen(false),
     help: supportUrl ? () => void openLegal(supportUrl) : undefined,
-    // Add money from the footer: the missing amount when there is one, else an empty form.
     addMoney: () =>
       router.push(
         shortfallPaise > 0

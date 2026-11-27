@@ -20,7 +20,6 @@ type ChargeInputCardProps = {
   estimate: Estimate;
   gstPercent: number;
   batteryEnabled: boolean;
-  // "Minimum amount is ₹100" when the total is under the brand's minimum.
   minError: string | null;
   onAmount: (text: string) => void;
   onEnergy: (text: string) => void;
@@ -29,8 +28,6 @@ type ChargeInputCardProps = {
   onPickTarget: (end: number) => void;
 };
 
-// "How much to charge?": the tabs, then the open tab's stepper (or the battery slider) with
-// what it buys, and the brand's quick picks.
 const ChargeInputCard = ({
   mode,
   modes,

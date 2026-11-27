@@ -9,13 +9,11 @@ import { useTheme } from '@/shared/theme';
 import { CHARGING_COPY, CHARGING_HREF } from '../constants/charging.constants';
 
 type SetupHeaderProps = {
-  // Opens the brand's support page; the button is left out when there is none.
   onHelp?: () => void;
 };
 
 const BUTTON = 40;
 
-// Back, the title centred, and Help, as two matching round buttons either side.
 const SetupHeader = ({ onHelp }: SetupHeaderProps) => {
   const t = useTheme();
 

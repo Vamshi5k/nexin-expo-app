@@ -18,8 +18,6 @@ type StartFooterProps = {
   onAddMoney: () => void;
 };
 
-// Pinned under the scroll: the wallet balance (red when it won't cover the total) with Add money,
-// and Pay & start with the amount.
 const StartFooter = ({
   balancePaise,
   totalPaise,

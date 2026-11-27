@@ -18,7 +18,6 @@ export type AppRangeSliderProps = {
   accessibilityLabel: string;
   startLabel: string;
   endLabel: string;
-  // How a value reads aloud, e.g. "25%".
   format?: (n: number) => string;
 };
 
@@ -27,8 +26,6 @@ const TRACK = 6;
 
 type Handle = 'start' | 'end';
 
-// Two thumbs on one track, snapping to `step`. Dragging anywhere moves the nearer thumb; they
-// never cross and stay a step apart. Each thumb is adjustable for screen readers.
 const AppRangeSlider = ({
   value,
   onChange,
@@ -85,6 +82,7 @@ const AppRangeSlider = ({
   const thumb = (handle: Handle) => {
     const n = value[handle];
     const label = handle === 'start' ? startLabel : endLabel;
+    const held = active === handle;
     const onAction = (e: AccessibilityActionEvent) =>
       move(handle, n + (e.nativeEvent.actionName === 'increment' ? step : -step));
 
@@ -104,8 +102,8 @@ const AppRangeSlider = ({
             borderRadius: t.radius.pill,
             borderColor: t.colors.accent,
             backgroundColor: t.colors.surface,
-            boxShadow: `0 2px 8px ${withAlpha(t.colors.textPrimary, active === handle ? 0.28 : 0.16)}`,
-            transform: [{ scale: active === handle ? 1.12 : 1 }],
+            boxShadow: `0 2px 8px ${withAlpha(t.colors.textPrimary, held ? 0.28 : 0.16)}`,
+            transform: [{ scale: held ? 1.12 : 1 }],
           },
         ]}
       />

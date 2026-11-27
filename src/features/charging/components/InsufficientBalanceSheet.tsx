@@ -20,8 +20,6 @@ type InsufficientBalanceSheetProps = {
   onClose: () => void;
 };
 
-// Not enough in the wallet: balance, cost and what's missing, then a top-up rounded up to whole
-// rupees (and the brand's minimum) so the wallet isn't left at zero.
 const InsufficientBalanceSheet = ({
   open,
   balancePaise,

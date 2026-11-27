@@ -11,7 +11,7 @@ import { useTheme } from '@/shared/theme';
 export type AppScreenProps = {
   children: ReactNode;
   scroll?: boolean;
-  // Stays pinned above the scroll (e.g. a back / title / action bar).
+  // Pinned above the scroll.
   header?: ReactNode;
   footer?: ReactNode;
   padded?: boolean;

@@ -16,14 +16,12 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
-// The station with its live status pill, charger and connector, the specs as four small tiles
-// (icon, value, label), and what to do next, on a white card.
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const t = useTheme();
   const ink = t.colors.textPrimary;
   const muted = t.colors.textSecondary;
   const status = t.colors.status.connector[charger.connectorState].main;
-  // A readable shade on white: the soft colours (green, amber) are too light for text.
+  // Status colours are too light for text on white.
   const statusInk = startable ? t.colors.successText : t.colors.textSecondary;
   const iconProps = { color: t.colors.accentText, size: 12, strokeWidth: 2 };
   const cells = [

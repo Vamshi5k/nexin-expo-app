@@ -28,8 +28,6 @@ type ChargingSummaryScreenProps = {
   connectorId?: string;
 };
 
-// Charging Summary (BLUEPRINT C2): the charger, the vehicle, how much to charge and what it
-// costs, with Start and the wallet balance pinned at the bottom.
 const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreenProps) => {
   const t = useTheme();
   const summary = useChargingSummary({ chargerId, connectorId });

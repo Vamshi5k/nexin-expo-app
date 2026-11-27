@@ -5,21 +5,19 @@ export const CHARGING_HREF = {
   addVehicle: '/(app)/vehicles/add',
 } as const;
 
-// The old app started at 25 → 80 %; the slider moves in 5 % steps up to a full battery.
+// The old app's default range.
 export const BATTERY_DEFAULT: BatteryRange = { start: 25, end: 80 };
 export const BATTERY_STEP = 5;
 export const BATTERY_MAX = 100;
 export const BATTERY_TARGETS = [50, 60, 80, 100];
 
-// What − and + add or take away on the Amount and Energy tabs.
 export const AMOUNT_STEP_RUPEES = 50;
 export const ENERGY_STEP_KWH = 1;
 
 export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
 
-// TODO(phase-6b): POST /ocpp/start, the socket and the Preparing sheet come next. Until then a
-// driver with enough balance is told so instead of starting a real charger.
+// TODO(phase-6b): turn on with POST /ocpp/start, the socket and the Preparing sheet.
 export const START_CHARGING_ENABLED = false;
 
 export const MODE_LABEL: Record<ChargeMode, string> = {

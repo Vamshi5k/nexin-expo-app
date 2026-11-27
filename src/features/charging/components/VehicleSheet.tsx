@@ -27,8 +27,6 @@ type VehicleOptionProps = {
 
 const RADIO = 22;
 
-// One vehicle: the car on a soft tile, its name (with Primary) over the plate and battery, and a
-// radio on the right that fills with a check when picked.
 const VehicleOption = ({ vehicle, selected, onPress }: VehicleOptionProps) => {
   const t = useTheme();
   const title = vehicleTitle(vehicle, vehicle.regNo);
@@ -108,7 +106,6 @@ const VehicleOption = ({ vehicle, selected, onPress }: VehicleOptionProps) => {
   );
 };
 
-// Pick the vehicle being charged, with a dashed row at the end to add another.
 const VehicleSheet = ({
   open,
   vehicles,
