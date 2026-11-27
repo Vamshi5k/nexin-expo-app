@@ -17,6 +17,7 @@ import VehicleSheet from '../components/VehicleSheet';
 
 import { useTheme } from '@/shared/theme';
 
+import { formatPaise } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
 import { CHARGING_COPY, CHARGING_HREF } from '../constants/charging.constants';
@@ -88,6 +89,7 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
         estimate={summary.estimate}
         gstPercent={charger.gstPercent}
         batteryEnabled={!!vehicle.vehicle?.capacityKwh}
+        minError={summary.tooLittle ? CHARGING_COPY.minimum(formatPaise(summary.minPaise)) : null}
         onAmount={summary.setAmount}
         onEnergy={summary.setEnergy}
         onStep={summary.step}

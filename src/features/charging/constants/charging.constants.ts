@@ -43,6 +43,7 @@ export const CHARGING_COPY = {
   decrease: 'Decrease',
   approxKwh: (kwh: string, gst: string) => `≈ ${kwh} kWh incl. ${gst}% GST`,
   approxAmount: (amount: string, gst: string) => `≈ ${amount} incl. ${gst}% GST`,
+  minimum: (amount: string) => `Minimum amount is ${amount}`,
   youGet: "You'll get",
   minutes: 'minutes',
   batteryTile: 'Battery',

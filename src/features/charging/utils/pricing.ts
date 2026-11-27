@@ -128,3 +128,16 @@ export function stepValue(text: string, step: number, direction: 1 | -1): string
   const next = Math.max(0, Math.round((base + step * direction) * 100) / 100);
   return next ? String(next) : '';
 }
+
+// − / + on the amount: + from below the minimum jumps to it, − never goes under it.
+export function stepAmount(text: string, step: number, min: number, direction: 1 | -1): string {
+  const current = Number(text);
+  const base = Number.isFinite(current) && current > 0 ? current : 0;
+  if (direction > 0) return String(base < min ? min : Math.round((base + step) * 100) / 100);
+  if (!base) return '';
+  return String(Math.max(min, Math.round((base - step) * 100) / 100));
+}
+
+// A total under the brand's minimum can't start; zero means nothing chosen yet.
+export const belowMinimum = (totalPaise: number, minPaise: number) =>
+  totalPaise > 0 && totalPaise < minPaise;

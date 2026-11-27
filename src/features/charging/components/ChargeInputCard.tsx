@@ -20,6 +20,8 @@ type ChargeInputCardProps = {
   estimate: Estimate;
   gstPercent: number;
   batteryEnabled: boolean;
+  // "Minimum amount is ₹100" when the total is under the brand's minimum.
+  minError: string | null;
   onAmount: (text: string) => void;
   onEnergy: (text: string) => void;
   onStep: (direction: 1 | -1) => void;
@@ -37,6 +39,7 @@ const ChargeInputCard = ({
   estimate,
   gstPercent,
   batteryEnabled,
+  minError,
   onAmount,
   onEnergy,
   onStep,
@@ -49,12 +52,24 @@ const ChargeInputCard = ({
   const body = () => {
     if (mode === 'battery') {
       return (
-        <BatteryField
-          range={inputs.battery}
-          onChange={onBattery}
-          onPickTarget={onPickTarget}
-          enabled={batteryEnabled}
-        />
+        <>
+          <BatteryField
+            range={inputs.battery}
+            onChange={onBattery}
+            onPickTarget={onPickTarget}
+            enabled={batteryEnabled}
+          />
+          {minError ? (
+            <AppText
+              variant="caption"
+              align="center"
+              accessibilityLiveRegion="polite"
+              style={{ color: t.colors.dangerText }}
+            >
+              {minError}
+            </AppText>
+          ) : null}
+        </>
       );
     }
     if (mode === 'energy') {
@@ -72,6 +87,7 @@ const ChargeInputCard = ({
                 ? CHARGING_COPY.approxAmount(formatPaise(estimate.totalPaise), gst)
                 : null
             }
+            error={minError}
             decreaseLabel={CHARGING_COPY.decrease}
             increaseLabel={CHARGING_COPY.increase}
           />
@@ -98,6 +114,7 @@ const ChargeInputCard = ({
           placeholder={CHARGING_COPY.amountPlaceholder}
           prefix={brand.currency.symbol}
           hint={estimate.kwh ? CHARGING_COPY.approxKwh(formatKwh(estimate.kwh), gst) : null}
+          error={minError}
           decreaseLabel={CHARGING_COPY.decrease}
           increaseLabel={CHARGING_COPY.increase}
         />

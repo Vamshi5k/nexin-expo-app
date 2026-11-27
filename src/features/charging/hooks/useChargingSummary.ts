@@ -17,7 +17,7 @@ import { useChargeInput } from './useChargeInput';
 import { useChargingVehicle } from './useChargingVehicle';
 import { chargingApi } from '../api/charging.api';
 import { CHARGING_COPY, START_CHARGING_ENABLED } from '../constants/charging.constants';
-import { topUpFor } from '../utils/pricing';
+import { belowMinimum, topUpFor } from '../utils/pricing';
 
 type ChargingSummaryParams = { chargerId?: string; connectorId?: string };
 
@@ -59,9 +59,11 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   const totalPaise = input.estimate.totalPaise;
   const startable = !!charger.data && canStartCharging(charger.data.connectorState);
   const shortfallPaise = Math.max(0, totalPaise - balancePaise);
+  const minPaise = rupeesToPaise(brand.minChargeRupees);
+  const tooLittle = belowMinimum(totalPaise, minPaise);
 
   const start = () => {
-    if (!startable || totalPaise <= 0) return;
+    if (!startable || totalPaise <= 0 || tooLittle) return;
     if (shortfallPaise > 0) {
       setShortfallOpen(true);
       return;
@@ -82,7 +84,9 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     vehicle,
     balancePaise,
     startable,
-    canStart: startable && totalPaise > 0,
+    canStart: startable && totalPaise > 0 && !tooLittle,
+    minPaise,
+    tooLittle,
     start,
     shortfallOpen,
     shortfallPaise,

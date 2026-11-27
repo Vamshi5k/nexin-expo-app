@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { brand } from '@/core/config';
+
 import {
   AMOUNT_MAX_LENGTH,
   AMOUNT_STEP_RUPEES,
@@ -10,7 +12,7 @@ import {
   ENERGY_STEP_KWH,
 } from '../constants/charging.constants';
 import type { BatteryRange, ChargeInputs, ChargeMode } from '../types/charging.types';
-import { cleanDecimal, estimate, snapRange, stepValue } from '../utils/pricing';
+import { cleanDecimal, estimate, snapRange, stepAmount, stepValue } from '../utils/pricing';
 
 type ChargeInputOptions = {
   isDc: boolean;
@@ -55,7 +57,15 @@ export const useChargeInput = ({
       setInputs(current =>
         mode === 'energy'
           ? { ...current, energy: stepValue(current.energy, ENERGY_STEP_KWH, direction) }
-          : { ...current, amount: stepValue(current.amount, AMOUNT_STEP_RUPEES, direction) },
+          : {
+              ...current,
+              amount: stepAmount(
+                current.amount,
+                AMOUNT_STEP_RUPEES,
+                brand.minChargeRupees,
+                direction,
+              ),
+            },
       ),
     pickTarget: (end: number) =>
       setBattery({ start: Math.min(inputs.battery.start, end - BATTERY_STEP), end }),

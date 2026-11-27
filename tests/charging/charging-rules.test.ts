@@ -6,7 +6,9 @@ import {
   cleanDecimal,
   estimate,
   minutesFor,
+  belowMinimum,
   snapRange,
+  stepAmount,
   stepValue,
   taxLines,
   topUpFor,
@@ -143,6 +145,21 @@ describe('tiles and stepper', () => {
     expect(minutesFor(0.1, 60)).toBe(1);
     expect(minutesFor(10, null)).toBeNull();
     expect(minutesFor(0, 60)).toBeNull();
+  });
+
+  it('stepAmount starts at the minimum and never steps under it', () => {
+    expect(stepAmount('', 50, 100, 1)).toBe('100');
+    expect(stepAmount('40', 50, 100, 1)).toBe('100');
+    expect(stepAmount('100', 50, 100, 1)).toBe('150');
+    expect(stepAmount('120', 50, 100, -1)).toBe('100');
+    expect(stepAmount('100', 50, 100, -1)).toBe('100');
+    expect(stepAmount('', 50, 100, -1)).toBe('');
+  });
+
+  it('belowMinimum ignores an empty total', () => {
+    expect(belowMinimum(0, 10000)).toBe(false);
+    expect(belowMinimum(5000, 10000)).toBe(true);
+    expect(belowMinimum(10000, 10000)).toBe(false);
   });
 
   it('stepValue adds or takes a step without going under zero', () => {

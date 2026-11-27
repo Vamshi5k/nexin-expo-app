@@ -161,22 +161,36 @@ describe('Charging Summary', () => {
     expect(screen.getAllByText('+70%').length).toBeGreaterThan(0);
   });
 
-  it('− and + step the amount and the energy, never below zero', async () => {
+  it('+ starts at the minimum, − never goes under it; energy steps by 1 kWh', async () => {
     await open();
     await screen.findByText('Demo Charging Station');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     expect(screen.getByDisplayValue('100')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
+    expect(screen.getByDisplayValue('150')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
-    expect(screen.queryByDisplayValue('0')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Pay & start' })).toBeDisabled();
+    expect(screen.getByDisplayValue('100')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pay ₹100 & start' })).toBeEnabled();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Energy' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     expect(screen.getByDisplayValue('1')).toBeTruthy();
+  });
+
+  it('under the minimum amount: a red hint and Pay is off', async () => {
+    await open();
+    await screen.findByText('Demo Charging Station');
+
+    await fireEvent.changeText(screen.getByLabelText('Enter Amount'), '50');
+    expect(screen.getByText('Minimum amount is ₹100')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pay ₹50 & start' })).toBeDisabled();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Energy' }));
+    await fireEvent.press(screen.getByRole('button', { name: '5 kWh' }));
+    expect(screen.queryByText('Minimum amount is ₹100')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pay ₹112.04 & start' })).toBeEnabled();
   });
 
   it('Add money in the footer opens Add Money', async () => {

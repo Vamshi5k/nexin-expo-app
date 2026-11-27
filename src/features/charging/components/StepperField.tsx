@@ -4,7 +4,7 @@ import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { TYPE_SCALE, useTheme } from '@/shared/theme';
 
 type StepperFieldProps = {
   label: string;
@@ -15,11 +15,17 @@ type StepperFieldProps = {
   prefix?: string;
   suffix?: string;
   hint?: string | null;
+  // A problem with the value (e.g. under the minimum), shown in red in place of the hint.
+  error?: string | null;
   decreaseLabel: string;
   increaseLabel: string;
 };
 
 const ROUND = 40;
+// Tabular digits are all one width, about 0.62 of the font size in Inter; a little slack covers
+// the decimal point and the caret.
+const DIGIT_WIDTH = 0.62;
+const SLACK = 12;
 
 type StepButtonProps = { icon: LucideIcon; label: string; onPress: () => void };
 
@@ -58,11 +64,16 @@ const StepperField = ({
   prefix,
   suffix,
   hint,
+  error,
   decreaseLabel,
   increaseLabel,
 }: StepperFieldProps) => {
   const t = useTheme();
   const typed = value.length > 0;
+  // A TextInput keeps the width it first laid out at, so typed digits scrolled out of sight;
+  // it is sized to its text instead, which keeps the number centred too.
+  const width =
+    Math.max(1, (value || placeholder).length) * TYPE_SCALE.title1.size * DIGIT_WIDTH + SLACK;
 
   return (
     <View style={{ gap: t.space[2] }}>
@@ -88,7 +99,7 @@ const StepperField = ({
               t.type.title1,
               t.tabularNums,
               styles.input,
-              { lineHeight: undefined, color: t.colors.textPrimary },
+              { width, lineHeight: undefined, color: t.colors.textPrimary },
             ]}
           />
           {suffix ? (
@@ -99,9 +110,16 @@ const StepperField = ({
         </View>
         <StepButton icon={Plus} label={increaseLabel} onPress={() => onStep(1)} />
       </View>
-      {hint ? (
-        <AppText variant="caption" tone="secondary" align="center" tabular>
-          {hint}
+      {error || hint ? (
+        <AppText
+          variant="caption"
+          tone={error ? undefined : 'secondary'}
+          align="center"
+          tabular
+          accessibilityLiveRegion={error ? 'polite' : undefined}
+          style={error ? { color: t.colors.dangerText } : undefined}
+        >
+          {error ?? hint}
         </AppText>
       ) : null}
     </View>
@@ -120,7 +138,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
-    minWidth: 40,
     padding: 0,
     textAlign: 'center',
   },

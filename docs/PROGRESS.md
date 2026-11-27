@@ -779,6 +779,11 @@ filled heart and Directions, then removed it with the heart (dev data left as it
   power), Help (the
   brand's support link, hidden without one) and Add money in the footer.
 
+- Minimum charge: `brand.minChargeRupees` (default ₹100). Under it the field shows "Minimum
+  amount is ₹100" in red and Pay & start stays off; + from empty jumps to the minimum and −
+  never steps under it. The amount field now sizes to its digits (a TextInput kept its first
+  width, so typed digits scrolled out of sight).
+
 **Deviations**: Start doesn't start a session yet (#31); that, the socket, the Preparing sheet
 and Active Charging are phase 6b.
 
