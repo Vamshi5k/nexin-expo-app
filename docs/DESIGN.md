@@ -99,7 +99,7 @@ the driver find, start, watch or pay for a charge.
   Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
   quick filters (Available, AC, DC; they narrow the loaded list only). Stations use the
   Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
-  station's initial until the API sends a logo), and a soft `CardGradient` in the status colour
+  station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)
   (green free, red unavailable, amber maintenance). Tapping a pin collapses the sheet and floats that station's card.
 - Tab bar: a floating glass capsule inset 16 from the screen edges, above the home indicator.
   Labels always visible; the active tab sits in an accentSoft pill with accentText icon and

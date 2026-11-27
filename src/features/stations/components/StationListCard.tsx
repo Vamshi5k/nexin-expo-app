@@ -126,7 +126,12 @@ const StationListCard = ({
       ]}
     >
       {compact ? (
-        <CardGradient color={tone.dot} id={`nearby-card-${station.id}`} strength={0.45} />
+        <CardGradient
+          color={tone.dot}
+          id={`nearby-card-${station.id}`}
+          strength={0.7}
+          direction="corner"
+        />
       ) : null}
       <View style={[styles.top, { gap: t.space[3] }]}>
         <View style={[styles.grow, { gap: compact ? t.space[1] + t.space[1] / 2 : t.space[2] }]}>
