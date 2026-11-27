@@ -1,5 +1,5 @@
 import type { NearbyStation } from '@/features/stations/types/stations.types';
-import { isDc, matchesNearby, NO_NEARBY_FILTER } from '@/features/stations/utils/nearby';
+import { initial, isDc, matchesNearby, NO_NEARBY_FILTER } from '@/features/stations/utils/nearby';
 
 const station = (over: Partial<NearbyStation>): NearbyStation => ({
   id: '1',
@@ -36,4 +36,10 @@ describe('nearby chips', () => {
     expect(matchesNearby(ac, { ...NO_NEARBY_FILTER, ac: true, dc: true })).toBe(true);
     expect(matchesNearby(ac, { available: true, ac: true, dc: false })).toBe(false);
   });
+});
+
+it('the logo placeholder is the first letter or digit', () => {
+  expect(initial('Demo Charging Station')).toBe('D');
+  expect(initial('  (4e8a75) Laxmi')).toBe('4');
+  expect(initial('')).toBe('');
 });

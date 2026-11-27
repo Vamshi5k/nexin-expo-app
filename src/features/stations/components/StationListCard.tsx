@@ -4,6 +4,8 @@ import { ArrowUpRight, Heart, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
+import CardGradient from './CardGradient';
+
 import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
@@ -13,13 +15,15 @@ import { CARD_COPY, LIST_COPY, moreCells } from '../constants/stations.constants
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 import { listAvailability } from '../utils/list';
+import { initial } from '../utils/nearby';
 import type { Availability } from '../utils/status';
 
 type StationListCardProps = {
   station: NearbyStation;
-  favourite: boolean;
+  favourite?: boolean;
   onPress: (stationId: string) => void;
-  onToggleFavourite: (stationId: string) => void;
+  // Without it the card shows the operator logo slot instead of the heart.
+  onToggleFavourite?: (stationId: string) => void;
   onDirections: (station: NearbyStation) => void;
   // Smaller, for the map's nearby sheet.
   compact?: boolean;
@@ -34,6 +38,7 @@ const SOFT = 0.12;
 // More connectors than this collapse into a "+N" after the cells.
 const MAX_CELLS = 8;
 const CELL = 10;
+const LOGO = 40;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
@@ -84,7 +89,7 @@ const SpecToken = ({ label, bolt }: SpecTokenProps) => {
 // with a clear edge, so it stands out on the page.
 const StationListCard = ({
   station,
-  favourite,
+  favourite = false,
   onPress,
   onToggleFavourite,
   onDirections,
@@ -120,6 +125,9 @@ const StationListCard = ({
         },
       ]}
     >
+      {compact ? (
+        <CardGradient color={tone.dot} id={`nearby-card-${station.id}`} strength={0.45} />
+      ) : null}
       <View style={[styles.top, { gap: t.space[3] }]}>
         <View style={[styles.grow, { gap: compact ? t.space[1] + t.space[1] / 2 : t.space[2] }]}>
           <View>
@@ -148,32 +156,53 @@ const StationListCard = ({
           ) : null}
         </View>
 
-        <AppPressable
-          onPress={() => onToggleFavourite(station.id)}
-          haptic="light"
-          accessibilityRole="button"
-          accessibilityLabel={`${favourite ? LIST_COPY.removeFavourite : LIST_COPY.addFavourite}, ${station.name}`}
-          accessibilityState={{ selected: favourite }}
-          hitSlop={t.space[2]}
-          style={[
-            styles.center,
-            {
-              width: round,
-              height: round,
-              borderRadius: t.radius.pill,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-              backgroundColor: favourite ? withAlpha(t.colors.danger, SOFT) : t.colors.surface,
-            },
-          ]}
-        >
-          <Heart
-            color={heartColor}
-            fill={favourite ? heartColor : 'transparent'}
-            size={t.icon.meta}
-            strokeWidth={t.icon.stroke}
-          />
-        </AppPressable>
+        {onToggleFavourite ? (
+          <AppPressable
+            onPress={() => onToggleFavourite(station.id)}
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel={`${favourite ? LIST_COPY.removeFavourite : LIST_COPY.addFavourite}, ${station.name}`}
+            accessibilityState={{ selected: favourite }}
+            hitSlop={t.space[2]}
+            style={[
+              styles.center,
+              {
+                width: round,
+                height: round,
+                borderRadius: t.radius.pill,
+                borderWidth: t.layout.hairline,
+                borderColor: t.colors.border,
+                backgroundColor: favourite ? withAlpha(t.colors.danger, SOFT) : t.colors.surface,
+              },
+            ]}
+          >
+            <Heart
+              color={heartColor}
+              fill={favourite ? heartColor : 'transparent'}
+              size={t.icon.meta}
+              strokeWidth={t.icon.stroke}
+            />
+          </AppPressable>
+        ) : (
+          // TODO(backend): operator logo; the station's initial until the API sends one.
+          <View
+            style={[
+              styles.center,
+              {
+                width: LOGO,
+                height: LOGO,
+                borderRadius: t.radius.control,
+                borderWidth: t.layout.hairline,
+                borderColor: t.colors.border,
+                backgroundColor: t.colors.surfaceRaised,
+              },
+            ]}
+          >
+            <AppText variant="headline" style={{ color: t.colors.accentText }}>
+              {initial(station.name)}
+            </AppText>
+          </View>
+        )}
       </View>
 
       <View style={[styles.row, { gap: t.space[3] }]}>

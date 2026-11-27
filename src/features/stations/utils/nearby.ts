@@ -20,3 +20,5 @@ export function matchesNearby(station: NearbyStation, filter: NearbyFilter): boo
 
   return station.connectorTypes.some(type => (isDc(type) ? filter.dc : filter.ac));
 }
+
+export const initial = (name: string) => (name.trim().match(/[a-z0-9]/i)?.[0] ?? '').toUpperCase();

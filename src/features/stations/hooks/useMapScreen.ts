@@ -8,7 +8,6 @@ import { brand } from '@/core/config';
 import { haptics } from '@/shared/utils/haptics';
 
 import { openStationDirections } from './useDirections';
-import { useFavouriteToggle } from './useFavouriteToggle';
 import { useMapClusters } from './useMapClusters';
 import { useMapStations } from './useMapStations';
 import { useStationFilters } from './useStationFilters';
@@ -42,7 +41,6 @@ export const useMapScreen = () => {
   const center: Coordinates = location ?? DEFAULT_REGION;
 
   const stations = useMapStations(center, filters);
-  const favourites = useFavouriteToggle();
   const clusters = useMapClusters(stations.pins, DEFAULT_REGION);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -115,8 +113,6 @@ export const useMapScreen = () => {
     selectedId,
     selectedStation: stations.nearby.find(station => station.id === selectedId) ?? null,
     peekPin,
-    isFavourite: favourites.isFavourite,
-    toggleFavourite: (stationId: string) => void favourites.toggleFavourite(stationId),
     clearSelection: () => {
       setSelectedId(null);
       setPeekPin(null);

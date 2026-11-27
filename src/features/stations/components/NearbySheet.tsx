@@ -35,9 +35,7 @@ type NearbySheetProps = {
   topInset: number;
   bottomInset: number;
   onExpand: () => void;
-  isFavourite: (stationId: string) => boolean;
   onPressStation: (stationId: string) => void;
-  onToggleFavourite: (stationId: string) => void;
   onDirections: (station: NearbyStation) => void;
   onViewAll: () => void;
   onClearFilters: () => void;
@@ -81,9 +79,7 @@ const NearbySheet = ({
   topInset,
   bottomInset,
   onExpand,
-  isFavourite,
   onPressStation,
-  onToggleFavourite,
   onDirections,
   onViewAll,
   onClearFilters,
@@ -200,9 +196,7 @@ const NearbySheet = ({
           <StationListCard
             station={item}
             compact
-            favourite={isFavourite(item.id)}
             onPress={onPressStation}
-            onToggleFavourite={onToggleFavourite}
             onDirections={onDirections}
           />
         )}
