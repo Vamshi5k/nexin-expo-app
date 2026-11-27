@@ -88,14 +88,14 @@ describe('MapScreen', () => {
     await screen.findByLabelText('Hub One, Available');
 
     await fireEvent.press(screen.getByRole('button', { name: 'AC' }));
-    expect(screen.queryByLabelText(/^Hub One, 2 Available/)).toBeNull();
-    expect(screen.getByLabelText(/^Hub Two, Unavailable/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Directions to Hub One' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Available' }));
     expect(screen.getByText('No stations match these filters')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Show all' }));
-    expect(screen.getByLabelText(/^Hub One, 2 Available/)).toBeTruthy();
-    expect(screen.getByLabelText(/^Hub Two, Unavailable/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Directions to Hub One' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
   });
 
   it('shows pins and the nearby sheet without asking for location', async () => {
@@ -104,7 +104,7 @@ describe('MapScreen', () => {
     expect(await screen.findByLabelText('Hub One, Available')).toBeTruthy();
     expect(screen.getByLabelText('Far Hub, Available')).toBeTruthy();
     expect(screen.getByText('2 charging stations near you')).toBeTruthy();
-    expect(screen.getByLabelText('Hub Two, 2 Available, 1.2 km, 2/4 free')).toBeTruthy();
+    expect(screen.getByLabelText('Hub Two, 2/4 Free')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'View all stations' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
@@ -160,7 +160,7 @@ describe('MapScreen', () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available');
 
-    await fireEvent.press(screen.getByLabelText('Hub One, 2 Available, 1.2 km, 2/4 free'));
+    await fireEvent.press(screen.getByLabelText('Hub One, 2/4 Free'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '1' },

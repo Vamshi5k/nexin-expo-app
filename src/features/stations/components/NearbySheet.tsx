@@ -17,7 +17,7 @@ import {
   AppText,
 } from '@/shared/components';
 
-import NearbyRow from './NearbyRow';
+import StationListCard from './StationListCard';
 
 import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 
@@ -35,7 +35,10 @@ type NearbySheetProps = {
   topInset: number;
   bottomInset: number;
   onExpand: () => void;
+  isFavourite: (stationId: string) => boolean;
   onPressStation: (stationId: string) => void;
+  onToggleFavourite: (stationId: string) => void;
+  onDirections: (station: NearbyStation) => void;
   onViewAll: () => void;
   onClearFilters: () => void;
 };
@@ -78,7 +81,10 @@ const NearbySheet = ({
   topInset,
   bottomInset,
   onExpand,
+  isFavourite,
   onPressStation,
+  onToggleFavourite,
+  onDirections,
   onViewAll,
   onClearFilters,
 }: NearbySheetProps) => {
@@ -191,12 +197,19 @@ const NearbySheet = ({
         data={chips.shown}
         keyExtractor={(station: NearbyStation) => station.id}
         renderItem={({ item }: { item: NearbyStation }) => (
-          <NearbyRow station={item} onPress={onPressStation} />
+          <StationListCard
+            station={item}
+            compact
+            favourite={isFavourite(item.id)}
+            onPress={onPressStation}
+            onToggleFavourite={onToggleFavourite}
+            onDirections={onDirections}
+          />
         )}
         ListEmptyComponent={empty()}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          gap: t.space[3],
+          gap: t.space[2] + t.space[1] / 2,
           paddingTop: t.space[1],
           paddingHorizontal: t.layout.screenPadding,
           // The sheet runs behind the floating tab bar.

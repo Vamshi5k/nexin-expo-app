@@ -20,6 +20,3 @@ export function matchesNearby(station: NearbyStation, filter: NearbyFilter): boo
 
   return station.connectorTypes.some(type => (isDc(type) ? filter.dc : filter.ac));
 }
-
-// One letter: two could read as a plug type ("Demo Charging" -> "DC").
-export const initial = (name: string) => (name.trim().match(/[a-z0-9]/i)?.[0] ?? '').toUpperCase();
