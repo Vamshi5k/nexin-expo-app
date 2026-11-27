@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppCard, AppConnectorIcon, AppText } from '@/shared/components';
+import { PlugZap } from 'lucide-react-native';
 
-import { StatusLabel } from '@/features/stations';
+import { AppText } from '@/shared/components';
 
 import { useTheme, withAlpha } from '@/shared/theme';
 
@@ -16,46 +16,41 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
-const SOFT = 0.14;
-
-// The picked plug on a soft status circle, the station and connector, the specs as small
-// sunken pills, then the live connector status with what to do next.
+// The dark hero: the station with its live status pill, charger and connector, the specs in a
+// four-cell strip, and what to do next. Ink and surface swap, so it follows dark mode too.
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const t = useTheme();
-  const main = t.colors.status.connector[charger.connectorState].main;
-  const type = charger.portType ?? '';
-  const specs = [
-    charger.powerType,
-    charger.capacityKw !== null ? `${charger.capacityKw} kW` : null,
-    charger.portType,
-    charger.ratePaise ? `${formatRate(charger.ratePaise)}/${CHARGING_COPY.kwh}` : null,
-  ].filter((spec): spec is string => !!spec);
+  const ink = t.colors.surface;
+  const muted = withAlpha(ink, 0.62);
+  const status = t.colors.status.connector[charger.connectorState].main;
+  const cells = [
+    { label: CHARGING_COPY.type, value: charger.powerType },
+    {
+      label: CHARGING_COPY.power,
+      value: charger.capacityKw !== null ? `${charger.capacityKw} kW` : null,
+    },
+    { label: CHARGING_COPY.plug, value: charger.portType },
+    {
+      label: CHARGING_COPY.rate,
+      value: charger.ratePaise ? formatRate(charger.ratePaise) : null,
+    },
+  ];
 
   return (
-    <AppCard elevation="elevated" style={{ gap: t.space[3], padding: t.space[4] }}>
-      <View style={[styles.row, { gap: t.space[3] }]}>
-        <View
-          style={[
-            styles.center,
-            {
-              width: t.space[12],
-              height: t.space[12],
-              borderRadius: t.radius.pill,
-              backgroundColor: withAlpha(main, SOFT),
-            },
-          ]}
-        >
-          <AppConnectorIcon type={type} size={t.space[8] - t.space[1]} available={startable} />
-        </View>
-        <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-          <AppText
-            variant="subhead"
-            numberOfLines={2}
-            style={{ fontFamily: t.type.headline.fontFamily }}
-          >
+    <View
+      style={{
+        gap: t.space[4],
+        padding: t.space[5],
+        borderRadius: t.radius.sheet,
+        backgroundColor: t.colors.textPrimary,
+      }}
+    >
+      <View style={[styles.top, { gap: t.space[3] }]}>
+        <View style={[styles.grow, { gap: t.space[1] }]}>
+          <AppText variant="title3" numberOfLines={2} style={{ color: ink }}>
             {charger.stationName || charger.chargerId}
           </AppText>
-          <AppText variant="caption" tone="secondary" numberOfLines={1}>
+          <AppText variant="caption" numberOfLines={1} style={{ color: muted }}>
             {[
               charger.stationName ? charger.chargerId : null,
               CHARGING_COPY.connector(charger.connectorId),
@@ -64,45 +59,91 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
               .join(' · ')}
           </AppText>
         </View>
-      </View>
-
-      {specs.length ? (
-        <View style={[styles.wrap, { gap: t.space[1] + t.space[1] / 2 }]}>
-          {specs.map(spec => (
-            <View
-              key={spec}
-              style={{
-                paddingHorizontal: t.space[2] + t.space[1] / 2,
-                paddingVertical: t.space[1] / 2,
-                borderRadius: t.radius.pill,
-                backgroundColor: t.colors.surfaceSunken,
-              }}
-            >
-              <AppText variant="caption" tabular style={{ color: t.colors.textPrimary }}>
-                {spec}
-              </AppText>
-            </View>
-          ))}
+        <View
+          accessible
+          accessibilityLabel={charger.connectorLabel}
+          style={[
+            styles.row,
+            {
+              gap: t.space[1] + t.space[1] / 2,
+              paddingHorizontal: t.space[2] + t.space[1] / 2,
+              paddingVertical: t.space[1],
+              borderRadius: t.radius.pill,
+              backgroundColor: withAlpha(status, 0.2),
+            },
+          ]}
+        >
+          <View
+            style={{
+              width: t.space[2],
+              height: t.space[2],
+              borderRadius: t.radius.pill,
+              backgroundColor: status,
+              boxShadow: `0 0 6px 1px ${withAlpha(status, 0.7)}`,
+            }}
+          />
+          <AppText
+            variant="caption"
+            numberOfLines={1}
+            style={{ color: status, fontFamily: t.type.headline.fontFamily }}
+          >
+            {charger.connectorLabel}
+          </AppText>
         </View>
-      ) : null}
+      </View>
 
       <View
         style={[
           styles.row,
           {
-            gap: t.space[2],
-            paddingTop: t.space[3],
-            borderTopWidth: t.layout.hairline,
-            borderTopColor: t.colors.border,
+            borderRadius: t.radius.control,
+            backgroundColor: withAlpha(ink, 0.07),
           },
         ]}
       >
-        <StatusLabel label={charger.connectorLabel} state={charger.connectorState} />
-        <AppText variant="caption" tone="tertiary" numberOfLines={1} style={styles.end}>
+        {cells.map((cell, index) => (
+          <View
+            key={cell.label}
+            accessible
+            accessibilityLabel={`${cell.label}, ${cell.value ?? '–'}`}
+            style={[
+              styles.grow,
+              {
+                gap: t.space[1] / 2,
+                paddingHorizontal: t.space[3],
+                paddingVertical: t.space[3],
+                borderLeftWidth: index ? 1 : 0,
+                borderLeftColor: withAlpha(ink, 0.08),
+              },
+            ]}
+          >
+            <AppText variant="caption" style={{ color: muted }}>
+              {cell.label}
+            </AppText>
+            <AppText
+              variant="subhead"
+              tabular
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ color: ink, fontFamily: t.type.headline.fontFamily }}
+            >
+              {cell.value ?? '–'}
+            </AppText>
+          </View>
+        ))}
+      </View>
+
+      <View style={[styles.row, { gap: t.space[2] }]}>
+        <PlugZap
+          color={startable ? t.colors.accent : t.colors.warning}
+          size={t.icon.meta}
+          strokeWidth={t.icon.stroke}
+        />
+        <AppText variant="caption" numberOfLines={1} style={[styles.grow, { color: muted }]}>
           {startable ? CHARGING_COPY.ready : CHARGING_COPY.busy}
         </AppText>
       </View>
-    </AppCard>
+    </View>
   );
 };
 
@@ -113,19 +154,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  wrap: {
+  top: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'flex-start',
   },
   grow: {
     flex: 1,
-  },
-  end: {
-    flex: 1,
-    textAlign: 'right',
   },
 });

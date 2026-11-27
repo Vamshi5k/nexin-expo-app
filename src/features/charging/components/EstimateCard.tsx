@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BatteryCharging, ChevronDown, Zap, type LucideIcon } from 'lucide-react-native';
+import { BatteryCharging, ChevronDown, Timer, Zap, type LucideIcon } from 'lucide-react-native';
 
 import { AppCard, AppPressable, AppText } from '@/shared/components';
 
@@ -12,68 +12,81 @@ import { formatPaise } from '@/shared/utils/money';
 
 import { CHARGING_COPY } from '../constants/charging.constants';
 import type { Estimate } from '../types/charging.types';
-import { formatGain, formatKwh, taxLines } from '../utils/pricing';
+import { batteryAfter, formatKwh, minutesFor, taxLines } from '../utils/pricing';
 
 type EstimateCardProps = {
   estimate: Estimate;
   gstPercent: number;
+  // Battery % now, to show where it ends up.
+  startPercent: number;
+  powerKw: number | null;
 };
 
-type CellProps = { icon: LucideIcon; label: string; value: string };
+type TileProps = { icon: LucideIcon; value: string; label: string };
 
-const Cell = ({ icon: Icon, label, value }: CellProps) => {
+const Tile = ({ icon: Icon, value, label }: TileProps) => {
   const t = useTheme();
   return (
     <View
       accessible
       accessibilityLabel={`${label}, ${value}`}
-      style={[styles.grow, { gap: t.space[1] / 2 }]}
+      style={[
+        styles.grow,
+        {
+          gap: t.space[2],
+          padding: t.space[3],
+          borderRadius: t.radius.control,
+          backgroundColor: t.colors.surfaceSunken,
+        },
+      ]}
     >
-      <View style={[styles.row, { gap: t.space[1] }]}>
-        <Icon color={t.colors.textTertiary} size={14} strokeWidth={t.icon.stroke} />
-        <AppText variant="caption" tone="secondary">
+      <Icon color={t.colors.accentText} size={t.icon.control} strokeWidth={t.icon.stroke} />
+      <View style={{ gap: t.space[1] / 2 }}>
+        <AppText variant="headline" tabular numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </AppText>
+        <AppText variant="caption" tone="secondary" numberOfLines={1}>
           {label}
         </AppText>
       </View>
-      <AppText variant="headline" tabular numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </AppText>
     </View>
   );
 };
 
-// The estimate (battery gain, units, amount) with the price breakdown under a toggle, so the
-// total shows once instead of on two cards as in the old app.
-const EstimateCard = ({ estimate, gstPercent }: EstimateCardProps) => {
+// "You'll get": energy, battery from → to and a rough time as three tiles, then the total to
+// pay with the price breakdown under a toggle.
+const EstimateCard = ({ estimate, gstPercent, startPercent, powerKw }: EstimateCardProps) => {
   const t = useTheme();
   const [open, setOpen] = useState(false);
+  const end = batteryAfter(startPercent, estimate.batteryGain);
+  const minutes = minutesFor(estimate.kwh, powerKw);
   const taxes = taxLines(estimate.taxPaise, gstPercent, brand.taxModel);
-  const taxLabel = (kind: 'cgst' | 'sgst' | 'gst', rate: string) =>
-    kind === 'cgst'
-      ? CHARGING_COPY.cgst(rate)
-      : kind === 'sgst'
-        ? CHARGING_COPY.sgst(rate)
-        : CHARGING_COPY.gst(rate);
+  const taxLabel = (kind: 'cgst' | 'sgst' | 'gst', rate: string) => {
+    if (kind === 'cgst') return CHARGING_COPY.cgst(rate);
+    if (kind === 'sgst') return CHARGING_COPY.sgst(rate);
+    return CHARGING_COPY.gst(rate);
+  };
   const rows = [
     { label: CHARGING_COPY.chargingCost, paise: estimate.basePaise },
     ...taxes.map(line => ({ label: taxLabel(line.kind, line.rate), paise: line.paise })),
   ];
 
   return (
-    <AppCard elevation="elevated" style={{ gap: t.space[3], padding: t.space[4] }}>
-      <AppText variant="caption" tone="secondary" style={styles.overline}>
-        {CHARGING_COPY.estimate}
+    <AppCard elevation="elevated" style={{ gap: t.space[4], padding: t.space[4] }}>
+      <AppText variant="headline" accessibilityRole="header">
+        {CHARGING_COPY.youGet}
       </AppText>
-      <View style={[styles.row, { gap: t.space[3] }]}>
-        <Cell
+      <View style={[styles.row, { gap: t.space[2] }]}>
+        <Tile icon={Zap} value={formatKwh(estimate.kwh)} label={CHARGING_COPY.kwh} />
+        <Tile
           icon={BatteryCharging}
-          label={CHARGING_COPY.estimateBattery}
-          value={estimate.batteryGain !== null ? formatGain(estimate.batteryGain) : '–'}
+          value={end !== null && estimate.kwh > 0 ? `${startPercent}→${end}%` : '–'}
+          label={CHARGING_COPY.batteryTile}
         />
-        <Cell
-          icon={Zap}
-          label={CHARGING_COPY.estimateUnits}
-          value={`${formatKwh(estimate.kwh)} ${CHARGING_COPY.kwh}`}
+        <Tile
+          icon={Timer}
+          value={minutes !== null ? `~${minutes}` : '–'}
+          label={CHARGING_COPY.minutes}
         />
       </View>
 
@@ -104,20 +117,20 @@ const EstimateCard = ({ estimate, gstPercent }: EstimateCardProps) => {
           accessibilityLabel={`${CHARGING_COPY.total}, ${formatPaise(estimate.totalPaise)}`}
           accessibilityHint={open ? CHARGING_COPY.hideBreakdown : CHARGING_COPY.showBreakdown}
           accessibilityState={{ expanded: open }}
-          style={[styles.row, styles.between, { minHeight: t.layout.minTouch - t.space[2] }]}
+          style={[styles.row, styles.between, { minHeight: t.layout.minTouch }]}
         >
           <View style={[styles.row, { gap: t.space[1] }]}>
             <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
               {CHARGING_COPY.total}
             </AppText>
             <ChevronDown
-              color={t.colors.textTertiary}
+              color={t.colors.textSecondary}
               size={t.icon.meta}
               strokeWidth={t.icon.stroke}
               style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
             />
           </View>
-          <AppText variant="title3" tabular>
+          <AppText variant="title2" tabular>
             {formatPaise(estimate.totalPaise)}
           </AppText>
         </AppPressable>
@@ -138,9 +151,5 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
-  },
-  overline: {
-    textTransform: 'uppercase',
-    letterSpacing: 1,
   },
 });

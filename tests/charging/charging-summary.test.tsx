@@ -107,12 +107,13 @@ describe('Charging Summary', () => {
     expect(await screen.findByText('Demo Charging Station')).toBeTruthy();
     expect(getCharger).toHaveBeenCalledWith('13', '1');
     expect(screen.getByText('Kalpa_60KW_01 · Connector 1')).toBeTruthy();
-    expect(screen.getByText('₹18.99/kWh')).toBeTruthy();
-    expect(screen.getByText('Plug in your vehicle, then start')).toBeTruthy();
+    expect(screen.getByLabelText('Rate, ₹18.99')).toBeTruthy();
+    expect(screen.getByLabelText('Available')).toBeTruthy();
+    expect(screen.getByText('Plug in your vehicle, then tap start')).toBeTruthy();
     expect(
-      await screen.findByLabelText('Vehicle, Tata Nexon EV, KA01AB1234 · 40 kWh battery'),
+      await screen.findByLabelText('Vehicle, Tata Nexon EV, KA01AB1234 · 40 kWh, Now 25%'),
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Start Charging/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pay & start' })).toBeDisabled();
   });
 
   it('a quick amount fills the estimate and the GST breakdown', async () => {
@@ -121,10 +122,12 @@ describe('Charging Summary', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: '₹500' }));
     expect(screen.getByDisplayValue('500')).toBeTruthy();
-    expect(screen.getByText('22.31 kWh')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Start Charging · ₹500' })).toBeEnabled();
+    expect(screen.getByText('≈ 22.31 kWh incl. 18% GST')).toBeTruthy();
+    expect(screen.getByLabelText('Battery, 25→81%')).toBeTruthy();
+    expect(screen.getByLabelText('minutes, ~22')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pay ₹500 & start' })).toBeEnabled();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Total to Pay, ₹500' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Total to pay, ₹500' }));
     expect(screen.getByText('₹423.73')).toBeTruthy();
     expect(screen.getByText('CGST (9%)')).toBeTruthy();
     expect(screen.getByText('₹38.13')).toBeTruthy();
@@ -135,12 +138,12 @@ describe('Charging Summary', () => {
     await open();
     await screen.findByLabelText(/^Vehicle, Tata Nexon EV/);
 
-    await fireEvent.press(screen.getByRole('tab', { name: 'kWh' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Energy' }));
     await fireEvent.press(screen.getByRole('button', { name: '10 kWh' }));
-    expect(screen.getByText('1 kWh ≈ ₹18.99 at this station')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Start Charging · ₹224.08' })).toBeTruthy();
+    expect(screen.getByText('≈ ₹224.08 incl. 18% GST')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pay ₹224.08 & start' })).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('tab', { name: 'Battery' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Battery %' }));
     expect(screen.getAllByText('+55%').length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByRole('button', { name: 'Target 100%' }));
     expect(screen.getAllByText('+75%').length).toBeGreaterThan(0);
@@ -158,11 +161,36 @@ describe('Charging Summary', () => {
     expect(screen.getAllByText('+70%').length).toBeGreaterThan(0);
   });
 
+  it('− and + step the amount and the energy, never below zero', async () => {
+    await open();
+    await screen.findByText('Demo Charging Station');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
+    expect(screen.getByDisplayValue('100')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
+    expect(screen.queryByDisplayValue('0')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pay & start' })).toBeDisabled();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Energy' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
+    expect(screen.getByDisplayValue('1')).toBeTruthy();
+  });
+
+  it('Add money in the footer opens Add Money', async () => {
+    await open();
+    await screen.findByText('Demo Charging Station');
+    await fireEvent.press(screen.getByRole('link', { name: 'Add money' }));
+    expect(router.push).toHaveBeenCalledWith('/(app)/wallet/add');
+  });
+
   it('AC chargers have no Battery tab', async () => {
     getCharger.mockResolvedValueOnce({ ...CHARGER, powerType: 'AC', isDc: false });
     await open();
     await screen.findByText('Demo Charging Station');
-    expect(screen.queryByRole('tab', { name: 'Battery' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Battery %' })).toBeNull();
   });
 
   it('picking another vehicle changes the battery estimate', async () => {
@@ -170,7 +198,7 @@ describe('Charging Summary', () => {
     await fireEvent.press(await screen.findByLabelText(/^Vehicle, Tata Nexon EV/));
     await fireEvent.press(screen.getByRole('radio', { name: /^Hyundai Kona/ }));
     expect(
-      await screen.findByLabelText('Vehicle, Hyundai Kona, TS09XY4321 · 64 kWh battery'),
+      await screen.findByLabelText('Vehicle, Hyundai Kona, TS09XY4321 · 64 kWh, Now 25%'),
     ).toBeTruthy();
   });
 
@@ -185,10 +213,10 @@ describe('Charging Summary', () => {
     getUser.mockResolvedValue(user(12000));
     await open();
     await screen.findByText('Demo Charging Station');
-    await waitFor(() => expect(screen.getByLabelText('Wallet ₹120')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Wallet balance ₹120')).toBeTruthy());
 
     await fireEvent.changeText(screen.getByLabelText('Enter Amount'), '450.5');
-    await fireEvent.press(screen.getByRole('button', { name: 'Start Charging · ₹450.50' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pay ₹450.50 & start' }));
     expect(screen.getByText('Insufficient Balance')).toBeTruthy();
     expect(screen.getByText('₹330.50')).toBeTruthy();
 
@@ -203,9 +231,9 @@ describe('Charging Summary', () => {
     const info = jest.spyOn(toast, 'info').mockImplementation(() => '1');
     await open();
     await screen.findByText('Demo Charging Station');
-    await waitFor(() => expect(screen.getByLabelText('Wallet ₹1,000')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Wallet balance ₹1,000')).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: '₹200' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Start Charging · ₹200' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pay ₹200 & start' }));
     expect(info).toHaveBeenCalledWith(
       'Starting a session from the app is coming in the next update.',
     );
@@ -220,7 +248,7 @@ describe('Charging Summary', () => {
     await open();
     expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '₹200' }));
-    expect(screen.getByRole('button', { name: 'Start Charging · ₹200' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pay ₹200 & start' })).toBeDisabled();
   });
 
   it('error with Retry, and an incomplete link', async () => {

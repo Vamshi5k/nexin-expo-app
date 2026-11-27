@@ -2,9 +2,12 @@ import { toChargerSummary } from '@/features/charging/api/charging.api';
 import { BATTERY_DEFAULT } from '@/features/charging/constants/charging.constants';
 import type { ChargeInputs } from '@/features/charging/types/charging.types';
 import {
+  batteryAfter,
   cleanDecimal,
   estimate,
+  minutesFor,
   snapRange,
+  stepValue,
   taxLines,
   topUpFor,
 } from '@/features/charging/utils/pricing';
@@ -125,6 +128,28 @@ describe('helpers', () => {
     expect(snapRange({ start: 60, end: 60 }, 5, 100)).toEqual({ start: 60, end: 65 });
     expect(snapRange({ start: 100, end: 100 }, 5, 100)).toEqual({ start: 95, end: 100 });
     expect(snapRange({ start: -10, end: 120 }, 5, 100)).toEqual({ start: 0, end: 100 });
+  });
+});
+
+describe('tiles and stepper', () => {
+  it('batteryAfter adds the gain, capped at full', () => {
+    expect(batteryAfter(25, 44.6)).toBe(70);
+    expect(batteryAfter(80, 40)).toBe(100);
+    expect(batteryAfter(25, null)).toBeNull();
+  });
+
+  it('minutesFor uses the charger power and never shows zero', () => {
+    expect(minutesFor(44.63, 60)).toBe(45);
+    expect(minutesFor(0.1, 60)).toBe(1);
+    expect(minutesFor(10, null)).toBeNull();
+    expect(minutesFor(0, 60)).toBeNull();
+  });
+
+  it('stepValue adds or takes a step without going under zero', () => {
+    expect(stepValue('', 50, 1)).toBe('50');
+    expect(stepValue('450.5', 50, 1)).toBe('500.5');
+    expect(stepValue('2.5', 1, 1)).toBe('3.5');
+    expect(stepValue('30', 50, -1)).toBe('');
   });
 });
 

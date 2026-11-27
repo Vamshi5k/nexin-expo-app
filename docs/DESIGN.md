@@ -122,11 +122,14 @@ the driver find, start, watch or pay for a charge.
 - Live charging: one hero ring (thick stroke, rounded caps, accent with a soft gradient),
   big tabular % or kWh in the centre, elapsed time under it, a 2x3 grid of quiet stat
   tiles, Stop as a full-width danger-outline button.
-- Charging summary: the total to pay is the most prominent number on screen; amount
-  inputs are large chips; the price breakdown is collapsed by default. Cards top to bottom:
-  charger (plug on a soft status circle, specs as sunken pills, live status), vehicle row,
-  how much (tabs + one field + quick picks), estimate with the total; Start and the wallet
-  balance are pinned in the footer.
+- Charge setup (Charging Summary): a centred title between round Back and Help buttons. The
+  charger is a dark hero card (textPrimary fill, surface ink, so it inverts in dark mode; an
+  exception to the no-ink-slab rule chosen for this screen): the station, a status pill in the
+  connector colour, a four-cell Type / Power / Plug / Rate strip and the plug-in hint. Then the
+  vehicle row with the battery "Now" on the right (amber when low), "How much to charge?"
+  (tabs, the value large between − and + with what it buys below, outlined quick picks), and
+  "You'll get" (kWh, battery from → to, ~minutes as sunken tiles, then the total, breakdown
+  collapsed). The footer holds the wallet balance with Add money and "Pay ₹x & start".
 - Wallet: the balance card is the hero (large tabular number) on surfaceRaised with a soft
   accent wash and glow, never a dark ink slab, so it follows light and dark mode. Add Money
   looks like the Wallet tab: the brand wash at the top (`AppScreen wash`), a filled back

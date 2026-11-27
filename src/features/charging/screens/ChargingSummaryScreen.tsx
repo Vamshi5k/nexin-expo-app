@@ -4,18 +4,13 @@ import { router } from 'expo-router';
 import { Unplug } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import {
-  AppEmptyState,
-  AppErrorState,
-  AppPageHeader,
-  AppScreen,
-  AppSkeleton,
-} from '@/shared/components';
+import { AppEmptyState, AppErrorState, AppScreen, AppSkeleton } from '@/shared/components';
 
 import ChargeInputCard from '../components/ChargeInputCard';
 import ChargerCard from '../components/ChargerCard';
 import EstimateCard from '../components/EstimateCard';
 import InsufficientBalanceSheet from '../components/InsufficientBalanceSheet';
+import SetupHeader from '../components/SetupHeader';
 import StartFooter from '../components/StartFooter';
 import VehicleRow from '../components/VehicleRow';
 import VehicleSheet from '../components/VehicleSheet';
@@ -82,6 +77,7 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
         key="vehicle"
         vehicle={vehicle.vehicle}
         loading={vehicle.loading}
+        nowPercent={summary.inputs.battery.start}
         onPress={vehicle.vehicles.length ? vehicle.openSheet : addVehicle}
       />,
       <ChargeInputCard
@@ -90,14 +86,22 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
         modes={summary.modes}
         onMode={summary.setMode}
         inputs={summary.inputs}
-        ratePaise={charger.ratePaise}
+        estimate={summary.estimate}
+        gstPercent={charger.gstPercent}
         batteryEnabled={!!vehicle.vehicle?.capacityKwh}
         onAmount={summary.setAmount}
         onEnergy={summary.setEnergy}
+        onStep={summary.step}
         onBattery={summary.setBattery}
         onPickTarget={summary.pickTarget}
       />,
-      <EstimateCard key="estimate" estimate={summary.estimate} gstPercent={charger.gstPercent} />,
+      <EstimateCard
+        key="estimate"
+        estimate={summary.estimate}
+        gstPercent={charger.gstPercent}
+        startPercent={summary.inputs.battery.start}
+        powerKw={charger.capacityKw}
+      />,
     ];
     return cards.map((card, index) => (
       <Animated.View key={card.key} entering={riseIn(index + 1)}>
@@ -109,7 +113,6 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
   return (
     <AppScreen
       scroll
-      wash
       contentStyle={{ gap: t.space[3], paddingTop: t.space[2] }}
       footer={
         charger ? (
@@ -118,15 +121,12 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
             totalPaise={summary.estimate.totalPaise}
             enabled={summary.canStart}
             onStart={summary.start}
+            onAddMoney={summary.addMoney}
           />
         ) : null
       }
     >
-      <AppPageHeader
-        title={CHARGING_COPY.title}
-        subtitle={CHARGING_COPY.subtitle}
-        fallbackHref={CHARGING_HREF.map}
-      />
+      <SetupHeader onHelp={summary.help} />
       {body()}
 
       <VehicleSheet

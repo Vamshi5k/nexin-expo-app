@@ -8,17 +8,19 @@ import { vehicleTitle, type Vehicle } from '@/features/vehicles';
 
 import { useTheme } from '@/shared/theme';
 
-import { CHARGING_COPY } from '../constants/charging.constants';
+import { CHARGING_COPY, LOW_BATTERY_PERCENT } from '../constants/charging.constants';
 
 type VehicleRowProps = {
   vehicle: Vehicle | null;
   loading: boolean;
+  // The battery % the driver starts from (the Battery tab's left thumb).
+  nowPercent: number | null;
   onPress: () => void;
 };
 
-// The vehicle being charged, shown in the body (the old app hid it in the header): its name over
-// the plate and battery size, tapping opens the picker. Without one it offers to add one.
-const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
+// The vehicle being charged: its name over the plate and battery size, the battery now on the
+// right (amber when low), tapping opens the picker. Without one it offers to add one.
+const VehicleRow = ({ vehicle, loading, nowPercent, onPress }: VehicleRowProps) => {
   const t = useTheme();
   const Icon = vehicle || loading ? Car : Plus;
   const title = vehicle ? vehicleTitle(vehicle, vehicle.regNo) : CHARGING_COPY.noVehicle;
@@ -27,6 +29,7 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
         .filter(Boolean)
         .join(' · ')
     : CHARGING_COPY.noVehicleHint;
+  const showNow = !!vehicle?.capacityKwh && nowPercent !== null;
 
   return (
     <AppPressable
@@ -34,7 +37,14 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
       disabled={loading}
       feedback="opacity"
       accessibilityRole="button"
-      accessibilityLabel={`${CHARGING_COPY.vehicle}, ${title}, ${detail}`}
+      accessibilityLabel={[
+        CHARGING_COPY.vehicle,
+        title,
+        detail,
+        showNow ? `${CHARGING_COPY.now} ${nowPercent}%` : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       accessibilityHint={vehicle ? CHARGING_COPY.changeVehicle : undefined}
       style={[
         styles.row,
@@ -52,8 +62,8 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
         style={[
           styles.center,
           {
-            width: t.space[10],
-            height: t.space[10],
+            width: t.space[12],
+            height: t.space[12],
             borderRadius: t.radius.control,
             backgroundColor: t.colors.accentSoft,
           },
@@ -82,6 +92,25 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
           </>
         )}
       </View>
+      {showNow ? (
+        <View style={styles.end}>
+          <AppText variant="caption" tone="secondary">
+            {CHARGING_COPY.now}
+          </AppText>
+          <AppText
+            variant="headline"
+            tabular
+            style={{
+              color:
+                (nowPercent ?? 0) <= LOW_BATTERY_PERCENT
+                  ? t.colors.warningText
+                  : t.colors.textPrimary,
+            }}
+          >
+            {nowPercent}%
+          </AppText>
+        </View>
+      ) : null}
       <ChevronRight color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
     </AppPressable>
   );
@@ -100,5 +129,8 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  end: {
+    alignItems: 'flex-end',
   },
 });

@@ -2,7 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 
 import { router, useFocusEffect } from 'expo-router';
 
-import { useAuth } from '@/features/auth';
+import { openLegal, useAuth } from '@/features/auth';
+import { useClientConfig } from '@/features/client-config';
 import { canStartCharging } from '@/features/stations';
 import { WALLET_HREF } from '@/features/wallet';
 
@@ -24,6 +25,7 @@ type ChargingSummaryParams = { chargerId?: string; connectorId?: string };
 // the estimate with GST, and Start, which checks the wallet first.
 export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryParams) => {
   const { user, loadUser } = useAuth();
+  const supportUrl = useClientConfig().links.support;
   const complete = !!chargerId && !!connectorId;
   const load = useCallback(
     () => chargingApi.getCharger(chargerId ?? '', connectorId ?? ''),
@@ -86,6 +88,17 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     shortfallPaise,
     topUpPaise,
     closeShortfall: () => setShortfallOpen(false),
+    help: supportUrl ? () => void openLegal(supportUrl) : undefined,
+    // Add money from the footer: the missing amount when there is one, else an empty form.
+    addMoney: () =>
+      router.push(
+        shortfallPaise > 0
+          ? {
+              pathname: WALLET_HREF.add,
+              params: { amount: String(topUpPaise / 100), source: 'charging' },
+            }
+          : WALLET_HREF.add,
+      ),
     topUp: () => {
       setShortfallOpen(false);
       router.push({

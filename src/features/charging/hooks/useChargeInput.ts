@@ -2,13 +2,15 @@ import { useState } from 'react';
 
 import {
   AMOUNT_MAX_LENGTH,
+  AMOUNT_STEP_RUPEES,
   BATTERY_DEFAULT,
   BATTERY_MAX,
   BATTERY_STEP,
   ENERGY_MAX_LENGTH,
+  ENERGY_STEP_KWH,
 } from '../constants/charging.constants';
 import type { BatteryRange, ChargeInputs, ChargeMode } from '../types/charging.types';
-import { cleanDecimal, estimate, snapRange } from '../utils/pricing';
+import { cleanDecimal, estimate, snapRange, stepValue } from '../utils/pricing';
 
 type ChargeInputOptions = {
   isDc: boolean;
@@ -48,6 +50,13 @@ export const useChargeInput = ({
     setEnergy: (text: string) =>
       setInputs(current => ({ ...current, energy: cleanDecimal(text, ENERGY_MAX_LENGTH) })),
     setBattery,
+    // − / + on the open tab's value (Battery uses its slider instead).
+    step: (direction: 1 | -1) =>
+      setInputs(current =>
+        mode === 'energy'
+          ? { ...current, energy: stepValue(current.energy, ENERGY_STEP_KWH, direction) }
+          : { ...current, amount: stepValue(current.amount, AMOUNT_STEP_RUPEES, direction) },
+      ),
     pickTarget: (end: number) =>
       setBattery({ start: Math.min(inputs.battery.start, end - BATTERY_STEP), end }),
     estimate: estimate({ mode, inputs, ratePaise, gstPercent, capacityKwh }),

@@ -11,6 +11,12 @@ export const BATTERY_STEP = 5;
 export const BATTERY_MAX = 100;
 export const BATTERY_TARGETS = [50, 60, 80, 100];
 
+// What − and + add or take away on the Amount and Energy tabs.
+export const AMOUNT_STEP_RUPEES = 50;
+export const ENERGY_STEP_KWH = 1;
+// At or under this battery %, "Now" shows in the warning colour.
+export const LOW_BATTERY_PERCENT = 20;
+
 export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
 
@@ -20,47 +26,56 @@ export const START_CHARGING_ENABLED = false;
 
 export const MODE_LABEL: Record<ChargeMode, string> = {
   amount: 'Amount',
-  energy: 'kWh',
-  battery: 'Battery',
+  energy: 'Energy',
+  battery: 'Battery %',
 };
 
 export const CHARGING_COPY = {
-  title: 'Charging Summary',
-  subtitle: 'Choose how much to charge',
+  title: 'Charge setup',
+  help: 'Help',
   modesLabel: 'Charge by',
   connector: (id: string) => `Connector ${id}`,
-  ready: 'Plug in your vehicle, then start',
+  ready: 'Plug in your vehicle, then tap start',
+  type: 'Type',
+  power: 'Power',
+  plug: 'Plug',
+  rate: 'Rate',
+  now: 'Now',
+  howMuch: 'How much to charge?',
+  increase: 'Increase',
+  decrease: 'Decrease',
+  approxKwh: (kwh: string, gst: string) => `≈ ${kwh} kWh incl. ${gst}% GST`,
+  approxAmount: (amount: string, gst: string) => `≈ ${amount} incl. ${gst}% GST`,
+  youGet: "You'll get",
+  minutes: 'minutes',
+  batteryTile: 'Battery',
   busy: 'This connector is busy right now',
   vehicle: 'Vehicle',
   noVehicle: 'Add a vehicle',
   noVehicleHint: 'For battery estimates',
   changeVehicle: 'Change vehicle',
-  battery: (kwh: number) => `${kwh} kWh battery`,
+  battery: (kwh: number) => `${kwh} kWh`,
   enterAmount: 'Enter Amount',
   enterUnits: 'Enter Units',
   amountPlaceholder: '0',
   unitsPlaceholder: '0',
   kwh: 'kWh',
-  ratePerUnit: (rate: string) => `1 kWh ≈ ${rate} at this station`,
   current: 'Current',
   target: 'Target',
   quickTarget: 'Quick target',
   batteryLabel: 'Battery range',
   batteryNeedsVehicle: 'Add a vehicle with its battery size to charge by battery %.',
-  estimate: 'Estimated Charging',
-  estimateBattery: 'Battery',
-  estimateUnits: 'Units',
-  estimateAmount: 'Amount',
-  breakdown: 'Price Breakdown',
   showBreakdown: 'Show price breakdown',
   hideBreakdown: 'Hide price breakdown',
   chargingCost: 'Charging Cost',
-  subtotal: 'Subtotal',
   cgst: (rate: string) => `CGST (${rate}%)`,
   sgst: (rate: string) => `SGST (${rate}%)`,
   gst: (rate: string) => `GST (${rate}%)`,
-  total: 'Total to Pay',
-  wallet: 'Wallet',
+  total: 'Total to pay',
+  wallet: 'Wallet balance',
+  addMoneyLink: 'Add money',
+  payAndStart: (amount: string) => `Pay ${amount} & start`,
+  payAndStartEmpty: 'Pay & start',
   start: 'Start Charging',
   startWith: (amount: string) => `Start Charging · ${amount}`,
   startSoon: 'Starting a session from the app is coming in the next update.',

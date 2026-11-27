@@ -15,6 +15,8 @@ export type AppQuickPicksProps<T extends string | number> = {
   options: QuickPick<T>[];
   selected: T | null;
   onPick: (value: T) => void;
+  // Grey pills (Add Money) or white pills with a hairline edge (Charging Summary).
+  look?: 'sunken' | 'outline';
 };
 
 // Preset values as equal grey pills in one row; the one matching the field turns dark, like
@@ -23,8 +25,13 @@ const AppQuickPicks = <T extends string | number>({
   options,
   selected,
   onPick,
+  look = 'sunken',
 }: AppQuickPicksProps<T>) => {
   const t = useTheme();
+  const rest =
+    look === 'outline'
+      ? { backgroundColor: t.colors.surfaceRaised, borderColor: t.colors.borderStrong }
+      : { backgroundColor: t.colors.surfaceSunken, borderColor: t.colors.surfaceSunken };
 
   return (
     <View style={[styles.wrap, { gap: t.space[2] }]}>
@@ -44,7 +51,10 @@ const AppQuickPicks = <T extends string | number>({
                 paddingHorizontal: t.space[1],
                 paddingVertical: t.space[2],
                 borderRadius: t.radius.pill,
-                backgroundColor: on ? t.colors.textPrimary : t.colors.surfaceSunken,
+                borderWidth: t.layout.hairline,
+                ...(on
+                  ? { backgroundColor: t.colors.textPrimary, borderColor: t.colors.textPrimary }
+                  : rest),
               },
             ]}
           >

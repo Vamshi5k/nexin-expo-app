@@ -1,44 +1,50 @@
-import { AppCard, AppQuickPicks, AppSegmentedControl } from '@/shared/components';
+import { AppCard, AppQuickPicks, AppSegmentedControl, AppText } from '@/shared/components';
 
 import BatteryField from './BatteryField';
-import ValueField from './ValueField';
+import StepperField from './StepperField';
 
 import { useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
-import { formatPaise, formatRate } from '@/shared/utils/money';
+import { formatPaise } from '@/shared/utils/money';
 
 import { CHARGING_COPY, MODE_LABEL } from '../constants/charging.constants';
-import type { BatteryRange, ChargeInputs, ChargeMode } from '../types/charging.types';
+import type { BatteryRange, ChargeInputs, ChargeMode, Estimate } from '../types/charging.types';
+import { formatKwh } from '../utils/pricing';
 
 type ChargeInputCardProps = {
   mode: ChargeMode;
   modes: ChargeMode[];
   onMode: (mode: ChargeMode) => void;
   inputs: ChargeInputs;
-  ratePaise: number;
+  estimate: Estimate;
+  gstPercent: number;
   batteryEnabled: boolean;
   onAmount: (text: string) => void;
   onEnergy: (text: string) => void;
+  onStep: (direction: 1 | -1) => void;
   onBattery: (range: BatteryRange) => void;
   onPickTarget: (end: number) => void;
 };
 
-// How much to charge: the tabs, then the open tab's field with its quick picks (the brand's
-// amounts and kWh, or battery targets).
+// "How much to charge?": the tabs, then the open tab's stepper (or the battery slider) with
+// what it buys, and the brand's quick picks.
 const ChargeInputCard = ({
   mode,
   modes,
   onMode,
   inputs,
-  ratePaise,
+  estimate,
+  gstPercent,
   batteryEnabled,
   onAmount,
   onEnergy,
+  onStep,
   onBattery,
   onPickTarget,
 }: ChargeInputCardProps) => {
   const t = useTheme();
+  const gst = String(gstPercent);
 
   const body = () => {
     if (mode === 'battery') {
@@ -54,15 +60,23 @@ const ChargeInputCard = ({
     if (mode === 'energy') {
       return (
         <>
-          <ValueField
+          <StepperField
             label={CHARGING_COPY.enterUnits}
             value={inputs.energy}
             onChange={onEnergy}
+            onStep={onStep}
             placeholder={CHARGING_COPY.unitsPlaceholder}
             suffix={CHARGING_COPY.kwh}
-            hint={ratePaise ? CHARGING_COPY.ratePerUnit(formatRate(ratePaise)) : null}
+            hint={
+              estimate.totalPaise
+                ? CHARGING_COPY.approxAmount(formatPaise(estimate.totalPaise), gst)
+                : null
+            }
+            decreaseLabel={CHARGING_COPY.decrease}
+            increaseLabel={CHARGING_COPY.increase}
           />
           <AppQuickPicks
+            look="outline"
             options={brand.quickChargeKwh.map(value => ({
               value,
               label: `${value} ${CHARGING_COPY.kwh}`,
@@ -75,14 +89,19 @@ const ChargeInputCard = ({
     }
     return (
       <>
-        <ValueField
+        <StepperField
           label={CHARGING_COPY.enterAmount}
           value={inputs.amount}
           onChange={onAmount}
+          onStep={onStep}
           placeholder={CHARGING_COPY.amountPlaceholder}
           prefix={brand.currency.symbol}
+          hint={estimate.kwh ? CHARGING_COPY.approxKwh(formatKwh(estimate.kwh), gst) : null}
+          decreaseLabel={CHARGING_COPY.decrease}
+          increaseLabel={CHARGING_COPY.increase}
         />
         <AppQuickPicks
+          look="outline"
           options={brand.quickChargeRupees.map(value => ({
             value,
             label: formatPaise(value * 100),
@@ -96,6 +115,9 @@ const ChargeInputCard = ({
 
   return (
     <AppCard elevation="elevated" style={{ gap: t.space[4], padding: t.space[4] }}>
+      <AppText variant="headline" accessibilityRole="header">
+        {CHARGING_COPY.howMuch}
+      </AppText>
       {modes.length > 1 ? (
         <AppSegmentedControl
           segments={modes.map(value => ({ value, label: MODE_LABEL[value] }))}

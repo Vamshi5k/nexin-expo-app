@@ -108,3 +108,23 @@ export function snapRange(range: BatteryRange, step: number, max: number): Batte
 export const formatKwh = (kwh: number) => `${kwh.toFixed(kwh >= 100 ? 1 : 2)}`;
 
 export const formatGain = (gain: number) => `+${gain.toFixed(gain >= 10 ? 0 : 1)}%`;
+
+// Where the battery ends up: the start plus the gain, never past full.
+export function batteryAfter(start: number, gain: number | null): number | null {
+  if (gain === null) return null;
+  return Math.min(100, Math.round(start + gain));
+}
+
+// A rough time at the charger's rated power; the vehicle may draw less.
+export function minutesFor(kwh: number, powerKw: number | null): number | null {
+  if (!powerKw || powerKw <= 0 || kwh <= 0) return null;
+  return Math.max(1, Math.round((kwh / powerKw) * 60));
+}
+
+// One − or + on a typed value: never below zero, and no float noise ("2.5" + 1 -> "3.5").
+export function stepValue(text: string, step: number, direction: 1 | -1): string {
+  const current = Number(text);
+  const base = Number.isFinite(current) ? current : 0;
+  const next = Math.max(0, Math.round((base + step * direction) * 100) / 100);
+  return next ? String(next) : '';
+}
