@@ -8,7 +8,7 @@ function channel(c: number): number {
 /** Relative luminance of a #RRGGBB (or #RRGGBBAA, alpha ignored) colour. */
 export function luminance(hex: string): number {
   const h = hex.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
@@ -22,7 +22,7 @@ export function contrastRatio(a: string, b: string): number {
 export const AA_NORMAL_TEXT = 4.5;
 
 function toHex(rgb: number[]): string {
-  return `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+  return `#${rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
 /**
@@ -35,10 +35,10 @@ export function darkenUntilContrast(
   min: number = AA_NORMAL_TEXT,
 ): string {
   const h = color.replace('#', '');
-  const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const rgb = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
   for (let step = 0; step <= 100; step++) {
-    const candidate = toHex(rgb.map((v) => v * (1 - step / 100)));
-    if (backgrounds.every((bg) => contrastRatio(candidate, bg) >= min)) return candidate;
+    const candidate = toHex(rgb.map(v => v * (1 - step / 100)));
+    if (backgrounds.every(bg => contrastRatio(candidate, bg) >= min)) return candidate;
   }
   return '#000000';
 }

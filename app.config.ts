@@ -5,10 +5,10 @@
  */
 // Expo compiles this file but not the TypeScript files it imports; tsx's require
 // hook lets brand/*.ts load. Must stay the first import.
-import 'tsx/cjs';
+import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { ConfigContext, ExpoConfig } from 'expo/config';
+import 'tsx/cjs';
 
 import brandConfig from './brand/brand.config';
 import { resolveAppEnv, resolveEnv, type AppEnv } from './brand/env';
@@ -22,7 +22,6 @@ const env = resolveEnv(APP_ENV, {
   CLIENT_TOKEN: process.env.CLIENT_TOKEN,
 });
 
-/** Suffixes let development, staging and production builds install side by side. */
 const VARIANT: Record<AppEnv, { id: string; scheme: string; name: string }> = {
   development: { id: '.dev', scheme: '-dev', name: ' (Dev)' },
   staging: { id: '.staging', scheme: '-staging', name: ' (Stg)' },
@@ -30,11 +29,6 @@ const VARIANT: Record<AppEnv, { id: string; scheme: string; name: string }> = {
 };
 const variant = VARIANT[APP_ENV];
 
-/**
- * Firebase config files. On EAS these are "file" env vars, so process.env holds a
- * path to a temp copy. Locally, drop the files into brand/firebase/ (gitignored).
- * Returns undefined when no file exists so prebuild still works without Firebase.
- */
 function firebaseFile(envVar: string | undefined, localName: string): string | undefined {
   if (envVar) return envVar;
   const local = resolve(__dirname, 'brand/firebase', localName);
@@ -98,8 +92,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   plugins: [
     'expo-router',
-    // Dev builds only: hide the floating tools button so it never covers primary actions.
-    // The dev menu still opens with a shake (or `adb shell input keyevent 82`).
     ['expo-dev-client', { toolsButton: false }],
     [
       'expo-splash-screen',
@@ -124,7 +116,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         locationWhenInUsePermission: `${brand.appName} uses your location to show charging stations near you.`,
       },
     ],
-    // Keys come only from env. Without the iOS key the app falls back to Apple Maps.
     [
       'react-native-maps',
       {
@@ -144,10 +135,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-notifications',
       { icon: './brand/assets/notification-icon.png', color: brand.colors.primary },
     ],
-    // Remaining native plugin slots, added in the phases that need them:
-    // - Firebase: '@react-native-firebase/app', '@react-native-firebase/messaging'
-    //   (+ expo-build-properties { ios: { useFrameworks: 'static' } }).
-    // - Payments: react-native-razorpay (needs a config plugin or prebuild patch).
   ],
 
   experiments: {

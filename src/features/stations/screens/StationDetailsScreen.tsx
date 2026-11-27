@@ -45,14 +45,9 @@ type StationDetailsScreenProps = {
   stationId: string;
 };
 
-// The photo takes about a third of the screen at a fixed size, so images never push the
-// page around.
 const HERO_RATIO = 0.32;
-// Until the tabs are measured they never pin.
 const NOT_MEASURED = Number.MAX_SAFE_INTEGER;
 
-// Photo panel, then the name and the figures that matter (free connectors, power, price,
-// route), then Chargers / Info tabs that pin under a header with the name, status and address.
 const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -205,7 +200,6 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
           {tabsBar}
         </View>
 
-        {/* At least a screen tall, so switching to a short tab never unpins the tabs. */}
         <View
           style={{
             minHeight: screenHeight - top,
