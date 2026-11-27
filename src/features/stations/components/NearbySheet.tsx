@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import BottomSheet, {
   BottomSheetFlatList,
@@ -40,9 +40,23 @@ const BUTTON = 40;
 
 export const nearbySheetPeek = (t: Theme) => t.space[12] * 2;
 
-const GlassBackground = ({ style }: BottomSheetBackgroundProps) => {
+// Android has no glass, so it gets the page grey and the white list stands out on it.
+const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
   const t = useTheme();
-  return <AppGlass radius={t.radius.sheet} style={style} />;
+  if (Platform.OS !== 'android') return <AppGlass radius={t.radius.sheet} style={style} />;
+  return (
+    <View
+      style={[
+        style,
+        {
+          borderRadius: t.radius.sheet,
+          borderWidth: t.layout.hairline,
+          borderColor: t.colors.borderStrong,
+          backgroundColor: t.colors.bg,
+        },
+      ]}
+    />
+  );
 };
 
 const NearbySheet = ({
@@ -107,7 +121,7 @@ const NearbySheet = ({
       topInset={topInset}
       bottomInset={bottomInset}
       onChange={index => index > 0 && onExpand()}
-      backgroundComponent={GlassBackground}
+      backgroundComponent={SheetBackground}
       handleIndicatorStyle={{
         width: t.space[8] + t.space[1],
         height: t.space[1] + 1,
@@ -201,13 +215,18 @@ const NearbySheet = ({
       <BottomSheetFlatList
         data={stations}
         keyExtractor={(station: NearbyStation) => station.id}
-        renderItem={({ item }: { item: NearbyStation }) => (
-          <NearbyRow station={item} onPress={onPressStation} onDirections={onDirections} />
+        renderItem={({ item, index }: { item: NearbyStation; index: number }) => (
+          <NearbyRow
+            station={item}
+            first={index === 0}
+            last={index === stations.length - 1}
+            onPress={onPressStation}
+            onDirections={onDirections}
+          />
         )}
         ListEmptyComponent={empty()}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          gap: t.space[2],
           paddingHorizontal: t.layout.screenPadding,
           // The sheet runs behind the floating tab bar.
           paddingBottom: bottomInset + t.space[4],

@@ -83,6 +83,8 @@ export const MAP_COPY = {
   closest: (name: string, distance: string) => `Closest: ${name} · ${distance}`,
   freeNow: (n: number) => `${n} free now`,
   noneFree: 'None free now',
+  freeCount: (n: number) => `${n} free`,
+  full: 'Full',
   unavailableTitle: "Map isn't available in this build",
   unavailableBuild: 'Install the latest app build to see stations on the map.',
   unavailableKey: 'This build has no Google Maps key. Stations still show below.',

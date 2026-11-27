@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Zap } from 'lucide-react-native';
+import { Navigation, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -9,26 +9,28 @@ import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 
-import { CARD_COPY } from '../constants/stations.constants';
+import { CARD_COPY, MAP_COPY } from '../constants/stations.constants';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 import { availabilityOf, type Availability } from '../utils/status';
 
 type NearbyRowProps = {
   station: NearbyStation;
+  first: boolean;
+  last: boolean;
   onPress: (stationId: string) => void;
   onDirections: (station: NearbyStation) => void;
 };
 
-const TILE = 48;
-const SOFT = 0.14;
+const TILE = 40;
+const ACTION = 34;
 
-const toneColors = (t: Theme, tone: Availability['tone']) => {
+const toneColor = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
     case 'success':
       return { dot: t.colors.success, ink: t.colors.successText };
     case 'danger':
-      return { dot: t.colors.danger, ink: t.colors.dangerText };
+      return { dot: t.colors.danger, ink: t.colors.textSecondary };
     case 'warning':
       return { dot: t.colors.warning, ink: t.colors.warningText };
     default:
@@ -36,100 +38,100 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   }
 };
 
-const NearbyRow = ({ station, onPress, onDirections }: NearbyRowProps) => {
+// One line of a grouped list: icon, name and distance, then "2 free · 60 kW · ₹18.99/kWh".
+const NearbyRow = ({ station, first, last, onPress, onDirections }: NearbyRowProps) => {
   const t = useTheme();
   const availability = availabilityOf(station);
-  const tone = toneColors(t, availability.tone);
-  const free =
-    station.totalConnectors !== null
-      ? `${Math.max(0, station.availableConnectors ?? 0)}/${station.totalConnectors}`
-      : null;
-  const specs = [
+  const tone = toneColor(t, availability.tone);
+  const free = (station.availableConnectors ?? 0) > 0;
+  const state =
+    station.totalConnectors !== null && availability.tone !== 'warning'
+      ? free
+        ? MAP_COPY.freeCount(station.availableConnectors ?? 0)
+        : MAP_COPY.full
+      : availability.label;
+  const meta = [
     station.maxPowerKw !== null ? `${station.maxPowerKw} kW` : null,
     station.pricePerKwhPaise !== null
       ? `${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`
       : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
   const distance =
     station.distanceKm !== null ? formatDistance(station.distanceKm, brand.locale) : null;
 
   return (
-    <AppPressable
-      onPress={() => onPress(station.id)}
-      feedback="opacity"
-      accessibilityRole="button"
-      accessibilityLabel={[station.name, availability.label, distance].filter(Boolean).join(', ')}
-      style={[
-        styles.row,
-        {
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        },
-      ]}
+    <View
+      style={{
+        backgroundColor: t.colors.surfaceRaised,
+        borderTopLeftRadius: first ? t.radius.card : 0,
+        borderTopRightRadius: first ? t.radius.card : 0,
+        borderBottomLeftRadius: last ? t.radius.card : 0,
+        borderBottomRightRadius: last ? t.radius.card : 0,
+      }}
     >
-      <View
+      <AppPressable
+        onPress={() => onPress(station.id)}
+        feedback="opacity"
+        accessibilityRole="button"
+        accessibilityLabel={[station.name, state, distance].filter(Boolean).join(', ')}
         style={[
-          styles.center,
-          {
-            width: TILE,
-            height: TILE,
-            borderRadius: t.radius.control,
-            backgroundColor: withAlpha(tone.dot, SOFT),
-          },
+          styles.row,
+          { gap: t.space[3], paddingVertical: t.space[3], paddingHorizontal: t.space[3] },
         ]}
       >
-        {free ? (
-          <AppText
-            variant="caption"
-            tabular
-            style={{ color: tone.ink, fontFamily: t.type.headline.fontFamily }}
-          >
-            {free}
-          </AppText>
-        ) : (
-          <Zap color={tone.ink} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-        )}
         <View
           style={[
-            styles.dot,
+            styles.center,
             {
-              width: t.space[2],
-              height: t.space[2],
+              width: TILE,
+              height: TILE,
               borderRadius: t.radius.pill,
-              borderColor: t.colors.surfaceRaised,
-              backgroundColor: tone.dot,
-              boxShadow: `0 0 6px 1px ${withAlpha(tone.dot, 0.6)}`,
+              backgroundColor: withAlpha(free ? t.colors.success : t.colors.textTertiary, 0.12),
             },
           ]}
-        />
-      </View>
-
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-        <AppText
-          variant="subhead"
-          numberOfLines={1}
-          style={{ fontFamily: t.type.headline.fontFamily }}
         >
-          {station.name}
-        </AppText>
-        <AppText variant="caption" tone="secondary" numberOfLines={1}>
-          {station.address}
-        </AppText>
-        <View style={[styles.row, { gap: t.space[2] }]}>
-          <AppText
-            variant="caption"
-            numberOfLines={1}
-            style={{ color: tone.ink, fontFamily: t.type.headline.fontFamily }}
-          >
-            {availability.label}
-          </AppText>
-          {specs ? (
+          <Zap
+            color={free ? t.colors.successText : t.colors.textSecondary}
+            size={t.icon.meta}
+            strokeWidth={2}
+            fill={free ? withAlpha(t.colors.success, 0.25) : 'transparent'}
+          />
+        </View>
+
+        <View
+          style={[
+            styles.grow,
+            {
+              gap: t.space[1] / 2,
+              alignSelf: 'stretch',
+              justifyContent: 'center',
+            },
+          ]}
+        >
+          <View style={[styles.row, { gap: t.space[2] }]}>
+            <AppText
+              variant="subhead"
+              numberOfLines={1}
+              style={[styles.grow, { fontFamily: t.type.headline.fontFamily }]}
+            >
+              {station.name}
+            </AppText>
+            {distance ? (
+              <AppText variant="caption" tone="tertiary" tabular>
+                {distance}
+              </AppText>
+            ) : null}
+          </View>
+          <View style={[styles.row, { gap: t.space[1] + t.space[1] / 2 }]}>
+            <View
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: t.radius.pill,
+                backgroundColor: tone.dot,
+                boxShadow: free ? `0 0 5px 1px ${withAlpha(tone.dot, 0.6)}` : undefined,
+              }}
+            />
             <AppText
               variant="caption"
               tone="tertiary"
@@ -137,40 +139,47 @@ const NearbyRow = ({ station, onPress, onDirections }: NearbyRowProps) => {
               numberOfLines={1}
               style={styles.shrink}
             >
-              {specs}
+              <AppText
+                variant="caption"
+                style={{ color: tone.ink, fontFamily: t.type.headline.fontFamily }}
+              >
+                {state}
+              </AppText>
+              {meta.length ? `  ·  ${meta.join(' · ')}` : ''}
             </AppText>
-          ) : null}
+          </View>
         </View>
-      </View>
 
-      {distance ? (
         <AppPressable
           onPress={() => onDirections(station)}
           feedback="scale"
           accessibilityRole="button"
           accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
+          hitSlop={{ top: t.space[1], bottom: t.space[1], left: t.space[1], right: t.space[1] }}
           style={[
-            styles.row,
+            styles.center,
             {
-              gap: t.space[1],
-              height: t.space[8],
-              paddingHorizontal: t.space[3],
+              width: ACTION,
+              height: ACTION,
               borderRadius: t.radius.pill,
-              backgroundColor: t.colors.textPrimary,
+              backgroundColor: t.colors.surfaceSunken,
             },
           ]}
         >
-          <AppText
-            variant="caption"
-            tabular
-            style={{ color: t.colors.surface, fontFamily: t.type.headline.fontFamily }}
-          >
-            {distance}
-          </AppText>
-          <ArrowUpRight color={t.colors.surface} size={14} strokeWidth={2} />
+          <Navigation color={t.colors.accentText} size={14} strokeWidth={2} />
         </AppPressable>
-      ) : null}
-    </AppPressable>
+      </AppPressable>
+
+      {last ? null : (
+        <View
+          style={{
+            height: t.layout.hairline,
+            marginLeft: t.space[3] * 2 + TILE,
+            backgroundColor: t.colors.border,
+          }}
+        />
+      )}
+    </View>
   );
 };
 
@@ -184,12 +193,6 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  dot: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    borderWidth: 2,
   },
   grow: {
     flex: 1,

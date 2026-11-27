@@ -87,7 +87,7 @@ describe('MapScreen', () => {
     expect(screen.getByText('Nearby stations')).toBeTruthy();
     expect(screen.getByText('2 free now')).toBeTruthy();
     expect(screen.getByText('Closest: Hub One · 1.2 km')).toBeTruthy();
-    expect(screen.getByLabelText('Hub Two, 2 Available, 1.2 km')).toBeTruthy();
+    expect(screen.getByLabelText('Hub Two, 2 free, 1.2 km')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'View all stations' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
@@ -143,7 +143,7 @@ describe('MapScreen', () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available');
 
-    await fireEvent.press(screen.getByLabelText('Hub One, 2 Available, 1.2 km'));
+    await fireEvent.press(screen.getByLabelText('Hub One, 2 free, 1.2 km'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '1' },
