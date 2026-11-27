@@ -77,7 +77,6 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
         key="vehicle"
         vehicle={vehicle.vehicle}
         loading={vehicle.loading}
-        nowPercent={summary.inputs.battery.start}
         onPress={vehicle.vehicles.length ? vehicle.openSheet : addVehicle}
       />,
       <ChargeInputCard
@@ -99,7 +98,7 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
         key="estimate"
         estimate={summary.estimate}
         gstPercent={charger.gstPercent}
-        startPercent={summary.inputs.battery.start}
+        range={summary.mode === 'battery' ? summary.inputs.battery : null}
         powerKw={charger.capacityKw}
       />,
     ];

@@ -16,13 +16,15 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
-// The dark hero: the station with its live status pill, charger and connector, the specs in a
-// four-cell strip, and what to do next. Ink and surface swap, so it follows dark mode too.
+// The station with its live status pill, charger and connector, the specs in a four-cell strip,
+// and what to do next, on a white card.
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const t = useTheme();
-  const ink = t.colors.surface;
-  const muted = withAlpha(ink, 0.62);
+  const ink = t.colors.textPrimary;
+  const muted = t.colors.textSecondary;
   const status = t.colors.status.connector[charger.connectorState].main;
+  // A readable shade on white: the soft colours (green, amber) are too light for text.
+  const statusInk = startable ? t.colors.successText : t.colors.textSecondary;
   const cells = [
     { label: CHARGING_COPY.type, value: charger.powerType },
     {
@@ -42,7 +44,9 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
         gap: t.space[4],
         padding: t.space[5],
         borderRadius: t.radius.sheet,
-        backgroundColor: t.colors.textPrimary,
+        borderWidth: t.layout.hairline,
+        borderColor: t.colors.borderStrong,
+        backgroundColor: t.colors.surfaceRaised,
       }}
     >
       <View style={[styles.top, { gap: t.space[3] }]}>
@@ -69,7 +73,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
               paddingHorizontal: t.space[2] + t.space[1] / 2,
               paddingVertical: t.space[1],
               borderRadius: t.radius.pill,
-              backgroundColor: withAlpha(status, 0.2),
+              backgroundColor: withAlpha(status, 0.12),
             },
           ]}
         >
@@ -85,7 +89,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
           <AppText
             variant="caption"
             numberOfLines={1}
-            style={{ color: status, fontFamily: t.type.headline.fontFamily }}
+            style={{ color: statusInk, fontFamily: t.type.headline.fontFamily }}
           >
             {charger.connectorLabel}
           </AppText>
@@ -97,7 +101,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
           styles.row,
           {
             borderRadius: t.radius.control,
-            backgroundColor: withAlpha(ink, 0.07),
+            backgroundColor: t.colors.surfaceSunken,
           },
         ]}
       >
@@ -113,7 +117,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
                 paddingHorizontal: t.space[3],
                 paddingVertical: t.space[3],
                 borderLeftWidth: index ? 1 : 0,
-                borderLeftColor: withAlpha(ink, 0.08),
+                borderLeftColor: t.colors.border,
               },
             ]}
           >
@@ -135,7 +139,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
 
       <View style={[styles.row, { gap: t.space[2] }]}>
         <PlugZap
-          color={startable ? t.colors.accent : t.colors.warning}
+          color={startable ? t.colors.accentText : t.colors.warningText}
           size={t.icon.meta}
           strokeWidth={t.icon.stroke}
         />

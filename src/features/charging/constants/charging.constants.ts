@@ -14,8 +14,6 @@ export const BATTERY_TARGETS = [50, 60, 80, 100];
 // What − and + add or take away on the Amount and Energy tabs.
 export const AMOUNT_STEP_RUPEES = 50;
 export const ENERGY_STEP_KWH = 1;
-// At or under this battery %, "Now" shows in the warning colour.
-export const LOW_BATTERY_PERCENT = 20;
 
 export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
@@ -40,7 +38,6 @@ export const CHARGING_COPY = {
   power: 'Power',
   plug: 'Plug',
   rate: 'Rate',
-  now: 'Now',
   howMuch: 'How much to charge?',
   increase: 'Increase',
   decrease: 'Decrease',

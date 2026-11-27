@@ -12,13 +12,14 @@ import { formatPaise } from '@/shared/utils/money';
 
 import { CHARGING_COPY } from '../constants/charging.constants';
 import type { Estimate } from '../types/charging.types';
-import { batteryAfter, formatKwh, minutesFor, taxLines } from '../utils/pricing';
+import { batteryAfter, formatGain, formatKwh, minutesFor, taxLines } from '../utils/pricing';
 
 type EstimateCardProps = {
   estimate: Estimate;
   gstPercent: number;
-  // Battery % now, to show where it ends up.
-  startPercent: number;
+  // On the Battery % tab the driver set where they start, so the tile shows start → end;
+  // elsewhere only the gain is known.
+  range: { start: number; end: number } | null;
   powerKw: number | null;
 };
 
@@ -55,10 +56,14 @@ const Tile = ({ icon: Icon, value, label }: TileProps) => {
 
 // "You'll get": energy, battery from → to and a rough time as three tiles, then the total to
 // pay with the price breakdown under a toggle.
-const EstimateCard = ({ estimate, gstPercent, startPercent, powerKw }: EstimateCardProps) => {
+const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProps) => {
   const t = useTheme();
   const [open, setOpen] = useState(false);
-  const end = batteryAfter(startPercent, estimate.batteryGain);
+  const battery = () => {
+    if (estimate.batteryGain === null || estimate.kwh <= 0) return '–';
+    if (range) return `${range.start}→${batteryAfter(range.start, estimate.batteryGain)}%`;
+    return formatGain(estimate.batteryGain);
+  };
   const minutes = minutesFor(estimate.kwh, powerKw);
   const taxes = taxLines(estimate.taxPaise, gstPercent, brand.taxModel);
   const taxLabel = (kind: 'cgst' | 'sgst' | 'gst', rate: string) => {
@@ -78,11 +83,7 @@ const EstimateCard = ({ estimate, gstPercent, startPercent, powerKw }: EstimateC
       </AppText>
       <View style={[styles.row, { gap: t.space[2] }]}>
         <Tile icon={Zap} value={formatKwh(estimate.kwh)} label={CHARGING_COPY.kwh} />
-        <Tile
-          icon={BatteryCharging}
-          value={end !== null && estimate.kwh > 0 ? `${startPercent}→${end}%` : '–'}
-          label={CHARGING_COPY.batteryTile}
-        />
+        <Tile icon={BatteryCharging} value={battery()} label={CHARGING_COPY.batteryTile} />
         <Tile
           icon={Timer}
           value={minutes !== null ? `~${minutes}` : '–'}

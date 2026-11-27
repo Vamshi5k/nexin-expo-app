@@ -111,7 +111,7 @@ describe('Charging Summary', () => {
     expect(screen.getByLabelText('Available')).toBeTruthy();
     expect(screen.getByText('Plug in your vehicle, then tap start')).toBeTruthy();
     expect(
-      await screen.findByLabelText('Vehicle, Tata Nexon EV, KA01AB1234 · 40 kWh, Now 25%'),
+      await screen.findByLabelText('Vehicle, Tata Nexon EV, KA01AB1234 · 40 kWh'),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pay & start' })).toBeDisabled();
   });
@@ -123,7 +123,7 @@ describe('Charging Summary', () => {
     await fireEvent.press(screen.getByRole('button', { name: '₹500' }));
     expect(screen.getByDisplayValue('500')).toBeTruthy();
     expect(screen.getByText('≈ 22.31 kWh incl. 18% GST')).toBeTruthy();
-    expect(screen.getByLabelText('Battery, 25→81%')).toBeTruthy();
+    expect(screen.getByLabelText('Battery, +56%')).toBeTruthy();
     expect(screen.getByLabelText('minutes, ~22')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pay ₹500 & start' })).toBeEnabled();
 
@@ -197,9 +197,7 @@ describe('Charging Summary', () => {
     await open();
     await fireEvent.press(await screen.findByLabelText(/^Vehicle, Tata Nexon EV/));
     await fireEvent.press(screen.getByRole('radio', { name: /^Hyundai Kona/ }));
-    expect(
-      await screen.findByLabelText('Vehicle, Hyundai Kona, TS09XY4321 · 64 kWh, Now 25%'),
-    ).toBeTruthy();
+    expect(await screen.findByLabelText('Vehicle, Hyundai Kona, TS09XY4321 · 64 kWh')).toBeTruthy();
   });
 
   it('without a vehicle it offers to add one', async () => {
