@@ -114,7 +114,8 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
   return (
     <AppScreen
       scroll
-      contentStyle={{ gap: t.space[3], paddingTop: t.space[2] }}
+      header={<SetupHeader onHelp={summary.help} />}
+      contentStyle={{ gap: t.space[3], paddingTop: t.space[1] }}
       footer={
         charger ? (
           <StartFooter
@@ -127,7 +128,6 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
         ) : null
       }
     >
-      <SetupHeader onHelp={summary.help} />
       {body()}
 
       <VehicleSheet
