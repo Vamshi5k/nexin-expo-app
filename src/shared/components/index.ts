@@ -9,6 +9,7 @@ export {
   type ButtonVariant,
 } from './AppButton';
 export { default as AppCard, type AppCardProps } from './AppCard';
+export { default as AppChip, type AppChipProps } from './AppChip';
 export { default as AppContourBackground } from './AppContourBackground';
 export { default as AppDialog, type AppDialogProps } from './AppDialog';
 export { default as AppEmptyState, type AppEmptyStateProps } from './AppEmptyState';
@@ -26,6 +27,12 @@ export { default as AppListGroup, type AppListGroupProps } from './AppListGroup'
 export { default as AppListRow, type AppListRowProps } from './AppListRow';
 export { default as AppOfflineBanner } from './AppOfflineBanner';
 export { default as AppPermissionDialog } from './AppPermissionDialog';
+export { default as AppQuickPicks, type AppQuickPicksProps, type QuickPick } from './AppQuickPicks';
+export {
+  default as AppRangeSlider,
+  type AppRangeSliderProps,
+  type RangeValue,
+} from './AppRangeSlider';
 export {
   default as AppPlaceholderScreen,
   type AppPlaceholderScreenProps,

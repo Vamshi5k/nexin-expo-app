@@ -2,9 +2,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Wallet } from 'lucide-react-native';
 
-import { AppFade, AppText } from '@/shared/components';
-
-import AmountChips from './AmountChips';
+import { AppFade, AppQuickPicks, AppText } from '@/shared/components';
 
 import { useTheme } from '@/shared/theme';
 
@@ -123,7 +121,11 @@ const AmountHero = ({
         )}
       </View>
 
-      <AmountChips amountsPaise={quickAmountsPaise} selectedPaise={amountPaise} onPick={onPick} />
+      <AppQuickPicks
+        options={quickAmountsPaise.map(value => ({ value, label: formatPaise(value) }))}
+        selected={amountPaise}
+        onPick={onPick}
+      />
     </View>
   );
 };
