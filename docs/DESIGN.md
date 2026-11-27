@@ -96,11 +96,12 @@ the driver find, start, watch or pay for a charge.
   all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
   33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
 - Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the page grey on
-  Android). Collapsed: "Nearby stations", a live pill ("1 free now", glowing dot), the closest
-  station and a round View all arrow. Expanded: one grouped white list with inset hairlines,
-  each row a small tinted bolt (green when free), the name with its distance in quiet text,
-  "1 free" or "Full" after a status dot with power and price, and a small round directions
-  button. Tapping a pin collapses it and floats that station's card.
+  Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
+  quick filters (Available, AC, DC; they narrow the loaded list only). Each station is a white
+  card: name, status in colour with the drive distance, address, and an operator logo slot on
+  the right (the station's initial until the API sends a logo); below a hairline, the plug icon
+  with "CCS2 · Type 2 (60 kW)" and a free / total badge (green or red tint). Tapping a pin
+  collapses the sheet and floats that station's card.
 - Tab bar: a floating glass capsule inset 16 from the screen edges, above the home indicator.
   Labels always visible; the active tab sits in an accentSoft pill with accentText icon and
   label. Scan is an accent circle with an onAccent icon in the middle of the capsule. Tab

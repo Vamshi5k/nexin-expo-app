@@ -136,7 +136,6 @@ const MapScreen = () => {
         bottomInset={tabBarHeight}
         onExpand={map.clearSelection}
         onPressStation={map.openStation}
-        onDirections={map.openDirections}
         onViewAll={map.openStationList}
         onClearFilters={map.onClearFilters}
       />

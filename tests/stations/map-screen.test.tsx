@@ -79,15 +79,32 @@ describe('MapScreen', () => {
     getNearby.mockResolvedValue(NEARBY);
   });
 
+  it('the sheet chips narrow the list to free, AC or DC stations', async () => {
+    getNearby.mockResolvedValue([
+      NEARBY[0],
+      { ...NEARBY[1], availableConnectors: 0, connectorTypes: ['Type 2'] },
+    ]);
+    await renderWithApp(<MapScreen />);
+    await screen.findByLabelText('Hub One, Available');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'AC' }));
+    expect(screen.queryByLabelText(/^Hub One, 2 Available/)).toBeNull();
+    expect(screen.getByLabelText(/^Hub Two, Unavailable/)).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Available' }));
+    expect(screen.getByText('No stations match these filters')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show all' }));
+    expect(screen.getByLabelText(/^Hub One, 2 Available/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Hub Two, Unavailable/)).toBeTruthy();
+  });
+
   it('shows pins and the nearby sheet without asking for location', async () => {
     await renderWithApp(<MapScreen />);
 
     expect(await screen.findByLabelText('Hub One, Available')).toBeTruthy();
     expect(screen.getByLabelText('Far Hub, Available')).toBeTruthy();
-    expect(screen.getByText('Nearby stations')).toBeTruthy();
-    expect(screen.getByText('2 free now')).toBeTruthy();
-    expect(screen.getByText('Closest: Hub One · 1.2 km')).toBeTruthy();
-    expect(screen.getByLabelText('Hub Two, 2 free, 1.2 km')).toBeTruthy();
+    expect(screen.getByText('2 charging stations near you')).toBeTruthy();
+    expect(screen.getByLabelText('Hub Two, 2 Available, 1.2 km, 2/4 free')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'View all stations' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
@@ -139,16 +156,15 @@ describe('MapScreen', () => {
     });
   });
 
-  it('a station in the sheet opens its details; its distance opens directions', async () => {
+  it('a station in the sheet opens its details', async () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available');
 
-    await fireEvent.press(screen.getByLabelText('Hub One, 2 free, 1.2 km'));
+    await fireEvent.press(screen.getByLabelText('Hub One, 2 Available, 1.2 km, 2/4 free'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '1' },
     });
-    expect(screen.getAllByRole('button', { name: 'Directions to Hub One' }).length).toBe(1);
   });
 
   it('a failed load shows a toast and Retry loads again', async () => {
