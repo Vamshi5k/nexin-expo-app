@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { BatteryCharging, ChevronDown, Timer, Zap, type LucideIcon } from 'lucide-react-native';
 
-import { AppCard, AppPressable, AppText } from '@/shared/components';
+import { AppCard, AppFade, AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
@@ -23,9 +23,21 @@ type EstimateCardProps = {
   powerKw: number | null;
 };
 
-type TileProps = { icon: LucideIcon; value: string; label: string };
+type TileProps = {
+  id: string;
+  icon: LucideIcon;
+  value: string;
+  label: string;
+  // The tile's own colour: the soft wash and icon circle use `fill`, the icon `ink`.
+  fill: string;
+  ink: string;
+};
 
-const Tile = ({ icon: Icon, value, label }: TileProps) => {
+const SOFT = 0.14;
+
+// A white tile with a hairline edge, a soft wash of its colour from the top, and its icon in a
+// tinted circle over the value and label.
+const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
   const t = useTheme();
   return (
     <View
@@ -33,15 +45,33 @@ const Tile = ({ icon: Icon, value, label }: TileProps) => {
       accessibilityLabel={`${label}, ${value}`}
       style={[
         styles.grow,
+        styles.clip,
         {
-          gap: t.space[2],
+          gap: t.space[3],
           padding: t.space[3],
           borderRadius: t.radius.control,
-          backgroundColor: t.colors.surfaceSunken,
+          borderWidth: t.layout.hairline,
+          borderColor: t.colors.borderStrong,
+          backgroundColor: t.colors.surfaceRaised,
         },
       ]}
     >
-      <Icon color={t.colors.accentText} size={t.icon.control} strokeWidth={t.icon.stroke} />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <AppFade id={`tile-${id}`} color={fill} from={0.1} to={0} top />
+      </View>
+      <View
+        style={[
+          styles.center,
+          {
+            width: t.space[8],
+            height: t.space[8],
+            borderRadius: t.radius.pill,
+            backgroundColor: withAlpha(fill, SOFT),
+          },
+        ]}
+      >
+        <Icon color={ink} size={t.icon.meta} strokeWidth={2} />
+      </View>
       <View style={{ gap: t.space[1] / 2 }}>
         <AppText variant="headline" tabular numberOfLines={1} adjustsFontSizeToFit>
           {value}
@@ -82,10 +112,27 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
         {CHARGING_COPY.youGet}
       </AppText>
       <View style={[styles.row, { gap: t.space[2] }]}>
-        <Tile icon={Zap} value={formatKwh(estimate.kwh)} label={CHARGING_COPY.kwh} />
-        <Tile icon={BatteryCharging} value={battery()} label={CHARGING_COPY.batteryTile} />
         <Tile
+          id="energy"
+          icon={Zap}
+          value={formatKwh(estimate.kwh)}
+          label={CHARGING_COPY.kwh}
+          fill={t.colors.accent}
+          ink={t.colors.accentText}
+        />
+        <Tile
+          id="battery"
+          icon={BatteryCharging}
+          value={battery()}
+          label={CHARGING_COPY.batteryTile}
+          fill={t.colors.success}
+          ink={t.colors.successText}
+        />
+        <Tile
+          id="time"
           icon={Timer}
+          fill={t.colors.warning}
+          ink={t.colors.warningText}
           value={minutes !== null ? `~${minutes}` : '–'}
           label={CHARGING_COPY.minutes}
         />
@@ -152,5 +199,12 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  clip: {
+    overflow: 'hidden',
+  },
+  center: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -127,7 +127,7 @@ the driver find, start, watch or pay for a charge.
   the connector colour, a sunken four-cell Type / Power / Plug / Rate strip and the plug-in
   hint. Then the vehicle row, "How much to charge?" (tabs, the value large between − and +
   with what it buys below, outlined quick picks), and "You'll get" (kWh, battery gain, or
-  start → end on the Battery % tab, ~minutes as sunken tiles, then the total, breakdown
+  start → end on the Battery % tab, ~minutes as white tiles, each with a soft wash and an icon circle in its own colour: accent, success, warning; then the total, breakdown
   collapsed). The footer holds the wallet balance with Add money and "Pay ₹x & start".
 - Wallet: the balance card is the hero (large tabular number) on surfaceRaised with a soft
   accent wash and glow, never a dark ink slab, so it follows light and dark mode. Add Money
