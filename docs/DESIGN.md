@@ -121,14 +121,15 @@ the driver find, start, watch or pay for a charge.
 
 ## Key screens
 - Live charging (Active Charging), bento grid of the old app's values: a solid top bar (round
-  back button, the station as the title with "charger · Connector n", a status chip). Then
-  tiles on raised surfaces with hairlines, each with an icon in a soft accent circle, the label
-  on top and a tabular value at the bottom: one wide accent-soft tile for the main figure
-  (battery level, energy delivered or the amount, toward the chosen limit) in the `numeral`
-  type with its "of ..." caption, progress %, a 6 pt progress bar and the elapsed time; a tall
-  Amount tile (incl. GST) beside Energy consumed over Power offered; then small tiles, two to a
-  row, for Battery level, Initial charge, EV demand and Started time (hidden without data).
-  Stop is pinned at the bottom (danger outline, short caption); Done replaces it once ended.
+  back button, the station as the title with "charger · Connector n", a status chip). Then one
+  accent-soft card for the main figure (battery level, energy delivered or the amount): a
+  112 pt circular bar toward the chosen limit (progress % inside; easing, rounded caps) beside
+  the label, the value in display size, its "of ..." caption, GST when it is the amount, and
+  the elapsed time. Under it equal half-width tiles (icon in a soft accent circle, the label
+  under it, a tabular value, a thin 4 pt bar when there is something to measure against): the
+  Amount (only when it isn't the main figure), Energy consumed (only when it isn't), Power
+  offered, Battery level, Initial charge, EV demand and Started time. Tiles without data are
+  left out; no placeholders. Stop is pinned at the bottom; Done replaces it once ended.
 - "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
   a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
   that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the

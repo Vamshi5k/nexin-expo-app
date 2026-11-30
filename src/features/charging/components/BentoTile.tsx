@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { LucideIcon } from 'lucide-react-native';
@@ -7,7 +6,7 @@ import { AppText } from '@/shared/components';
 
 import LiveValue from './LiveValue';
 
-import { useTheme } from '@/shared/theme';
+import { useTheme, withAlpha } from '@/shared/theme';
 
 type BentoTileProps = {
   icon: LucideIcon;
@@ -15,92 +14,89 @@ type BentoTileProps = {
   value: string;
   unit?: string;
   note?: string;
-  // 'accent' tints the tile for the figure that matters most.
-  tone?: 'plain' | 'accent';
-  size?: 'regular' | 'large';
+  // 0..1: a thin bar under the value when there is something to measure against.
+  bar?: number | null;
   style?: StyleProp<ViewStyle>;
-  // Read as one item; tiles with extra content pass the whole sentence.
-  accessibilityLabel?: string;
-  children?: ReactNode;
 };
 
-// One tile of the live grid: icon and label on top, the value (tabular, cross-fading) at the
-// bottom, so tiles of different heights still line their numbers up.
-const BentoTile = ({
-  icon: Icon,
-  label,
-  value,
-  unit,
-  note,
-  tone = 'plain',
-  size = 'regular',
-  style,
-  accessibilityLabel,
-  children,
-}: BentoTileProps) => {
+const BAR = 4;
+
+// A tile of the live grid: the icon, the label under it (full width, so it isn't cut), the
+// value (tabular, cross-fading) and an optional bar.
+const BentoTile = ({ icon: Icon, label, value, unit, note, bar, style }: BentoTileProps) => {
   const t = useTheme();
-  const accent = tone === 'accent';
   const spoken = unit ? `${value}${/^[%/]/.test(unit) ? '' : ' '}${unit}` : value;
 
   return (
     <View
       accessible
-      accessibilityLabel={accessibilityLabel ?? `${label}, ${spoken}`}
+      accessibilityLabel={`${label}, ${spoken}`}
       style={[
-        styles.tile,
         {
-          gap: t.space[3],
+          gap: t.space[2],
           padding: t.space[4],
           borderRadius: t.radius.card,
           borderWidth: t.layout.hairline,
-          borderColor: accent ? 'transparent' : t.colors.border,
-          backgroundColor: accent ? t.colors.accentSoft : t.colors.surfaceRaised,
+          borderColor: t.colors.border,
+          backgroundColor: t.colors.surfaceRaised,
         },
         style,
       ]}
     >
-      <View style={[styles.row, { gap: t.space[2] }]}>
-        <View
-          style={[
-            styles.center,
-            {
-              width: t.space[6] + t.space[1],
-              height: t.space[6] + t.space[1],
-              borderRadius: t.radius.pill,
-              backgroundColor: accent ? t.colors.surfaceRaised : t.colors.accentSoft,
-            },
-          ]}
-        >
-          <Icon color={t.colors.accentText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-        </View>
-        <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.shrink}>
+      <View
+        style={[
+          styles.center,
+          {
+            width: t.space[8],
+            height: t.space[8],
+            borderRadius: t.radius.pill,
+            backgroundColor: t.colors.accentSoft,
+          },
+        ]}
+      >
+        <Icon color={t.colors.accentText} size={t.icon.control} strokeWidth={t.icon.stroke} />
+      </View>
+      <View style={{ gap: t.space[1] / 2 }}>
+        <AppText variant="caption" tone="secondary" numberOfLines={1}>
           {label}
         </AppText>
-      </View>
-
-      <View style={{ gap: t.space[1] / 2 }}>
         <View style={[styles.baseline, { gap: t.space[1] / 2 }]}>
-          <LiveValue
-            variant={size === 'large' ? 'numeral' : 'title3'}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={styles.shrink}
-          >
+          <LiveValue variant="title3" numberOfLines={1} adjustsFontSizeToFit style={styles.shrink}>
             {value}
           </LiveValue>
           {unit ? (
-            <AppText variant={size === 'large' ? 'headline' : 'caption'} tone="secondary">
+            <AppText variant="caption" tone="secondary">
               {unit}
             </AppText>
           ) : null}
         </View>
         {note ? (
-          <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
+          <AppText variant="caption" tone="tertiary" numberOfLines={1}>
             {note}
           </AppText>
         ) : null}
-        {children}
       </View>
+      {bar !== undefined && bar !== null ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            height: BAR,
+            borderRadius: t.radius.pill,
+            backgroundColor: withAlpha(t.colors.accent, 0.15),
+            overflow: 'hidden',
+          }}
+        >
+          <View
+            style={{
+              width: `${Math.round(Math.min(1, Math.max(0, bar)) * 100)}%`,
+              height: BAR,
+              borderRadius: t.radius.pill,
+              backgroundColor: t.colors.accent,
+            }}
+          />
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -108,8 +104,6 @@ const BentoTile = ({
 export default BentoTile;
 
 const styles = StyleSheet.create({
-  tile: { justifyContent: 'space-between' },
-  row: { flexDirection: 'row', alignItems: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
   baseline: { flexDirection: 'row', alignItems: 'baseline' },
   shrink: { flexShrink: 1 },
