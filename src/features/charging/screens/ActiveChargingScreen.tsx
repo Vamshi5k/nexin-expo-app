@@ -24,7 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton, AppErrorState, AppSkeleton, AppText } from '@/shared/components';
 
-import BentoTile, { type TileTone } from '../components/BentoTile';
+import BentoTile from '../components/BentoTile';
 import LiveValue from '../components/LiveValue';
 import ProgressRing from '../components/ProgressRing';
 import SessionTopBar from '../components/SessionTopBar';
@@ -57,19 +57,17 @@ type Tile = {
   value: string | null;
   unit?: string;
   note?: string;
-  tone: TileTone;
+  fade?: boolean;
 };
 type ShownTile = Tile & { value: string };
 
 const MAX_TILES = 6;
-// Alternating widths make the grid read as bento rather than a table.
-const ROW_FLEX: [number, number][] = [
-  [1.35, 1],
-  [1, 1.35],
-];
+const RING_MIN = 140;
+const RING_MAX = 200;
 
-// Fills the screen with no scrolling: one big circular bar with the charging percentage in the
-// middle, then the session's values as gradient bento cards in rows that share the rest.
+// Fills the screen with no scrolling: a circular bar with the charging percentage in the middle
+// takes the spare height, centred; the session's values sit under it as compact cards, two to a
+// row.
 const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -77,7 +75,9 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
   const [heroHeight, setHeroHeight] = useState(0);
-  const ring = Math.round(Math.max(120, Math.min(width * 0.62, heroHeight - t.space[4])));
+  const ring = Math.round(
+    Math.max(RING_MIN, Math.min(RING_MAX, width * 0.5, heroHeight - t.space[4])),
+  );
   const onHeroLayout = (event: LayoutChangeEvent) => setHeroHeight(event.nativeEvent.layout.height);
 
   const view = session ? limitView(session, live.limit) : null;
@@ -100,7 +100,6 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
             note:
               [view.metric === 'amount' ? view.caption : null, gst].filter(Boolean).join(' · ') ||
               undefined,
-            tone: 'accent' as const,
           },
           {
             icon: Zap,
@@ -108,39 +107,34 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
             value: formatKwh(session.kwh),
             unit: 'kWh',
             note: view.metric === 'energy' ? view.caption : undefined,
-            tone: 'success' as const,
           },
           {
             icon: Gauge,
             label: SESSION_COPY.powerOffered,
             value: kw(session.powerKw),
             unit: 'kW',
-            tone: 'warning' as const,
           },
           {
             icon: Timer,
             label: SESSION_COPY.elapsed,
             value: elapsed(session.startedAt, live.now),
-            tone: 'accent' as const,
+            fade: false,
           },
           {
             icon: BatteryLow,
             label: SESSION_COPY.initialCharge,
             value: startSoc !== null ? `${startSoc}%` : null,
-            tone: 'success' as const,
           },
           {
             icon: Activity,
             label: SESSION_COPY.evDemand,
             value: kw(session.evDemandKw),
             unit: 'kW',
-            tone: 'warning' as const,
           },
           {
             icon: Clock,
             label: SESSION_COPY.startedTime,
             value: clockTime(session.startedAt, brand.locale),
-            tone: 'accent' as const,
           },
         ]
       : [];
@@ -215,7 +209,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           onLayout={onHeroLayout}
           accessible
           accessibilityLabel={`${center.value}, ${center.caption}`}
-          style={[styles.center, { flex: rows.length > 2 ? 1.2 : 1.5 }]}
+          style={[styles.center, styles.grow]}
         >
           <ProgressRing
             progress={center.progress}
@@ -223,7 +217,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
             tone={live.live ? 'accent' : 'success'}
           >
             <View style={[styles.center, { gap: t.space[1] / 2 }]}>
-              <LiveValue variant="numeral" numberOfLines={1} adjustsFontSizeToFit>
+              <LiveValue variant="display" numberOfLines={1} adjustsFontSizeToFit>
                 {center.value}
               </LiveValue>
               <AppText variant="subhead" tone="secondary" tabular numberOfLines={1}>
@@ -233,31 +227,27 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           </ProgressRing>
         </Animated.View>
 
-        {rows.map((row, index) => {
-          const flex = ROW_FLEX[index % ROW_FLEX.length];
-          return (
-            <Animated.View
-              key={row.map(tile => tile.label).join()}
-              entering={riseIn(2 + index)}
-              style={[styles.row, styles.grow, styles.stretch, { gap: t.space[2] }]}
-            >
-              {row.map((tile, position) => (
-                <BentoTile
-                  key={tile.label}
-                  icon={tile.icon}
-                  label={tile.label}
-                  value={tile.value}
-                  unit={tile.unit}
-                  note={tile.note}
-                  tone={tile.tone}
-                  emphasis={rows.length === 1 ? 'large' : rows.length === 2 ? 'medium' : 'regular'}
-                  style={{ flex: row.length === 2 ? flex[position] : 1 }}
-                />
-              ))}
-              {row.length === 1 ? <View style={styles.grow} /> : null}
-            </Animated.View>
-          );
-        })}
+        {rows.map((row, index) => (
+          <Animated.View
+            key={row.map(tile => tile.label).join()}
+            entering={riseIn(2 + index)}
+            style={[styles.row, styles.stretch, { gap: t.space[2] }]}
+          >
+            {row.map(tile => (
+              <BentoTile
+                key={tile.label}
+                icon={tile.icon}
+                label={tile.label}
+                value={tile.value}
+                unit={tile.unit}
+                note={tile.note}
+                fade={tile.fade}
+                style={styles.grow}
+              />
+            ))}
+            {row.length === 1 ? <View style={styles.grow} /> : null}
+          </Animated.View>
+        ))}
       </View>
     );
   };

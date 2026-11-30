@@ -121,17 +121,17 @@ the driver find, start, watch or pay for a charge.
 
 ## Key screens
 - Live charging (Active Charging) fills the screen with no scrolling (pull to refresh still
-  works). Under a solid top bar (round back button, the station as the title with "charger ·
-  Connector n", a status chip): one big circular bar on the page with the charging percentage
-  in the middle (`numeral` type) and a caption under it: battery % when the charger sends it
-  ("of 80%" on a battery limit), else progress toward the amount or kWh limit ("of ₹500"), else
-  the kWh delivered with an empty ring. Then up to six gradient bento cards in rows of two with
-  alternating widths (1.35 : 1, then 1 : 1.35) that stretch to share the rest: each a raised
-  surface with a wash of its own colour (accent, success or warning) from the top-right corner,
-  the icon in a soft circle of that colour on top, and the label, the tabular value and a note
-  at the bottom. Cards: Amount (with the amount limit and GST), Energy consumed (with the kWh
-  limit), Power offered, Elapsed, Initial charge, EV demand, Started time; without data, left
-  out. Stop is pinned at the bottom; Done replaces it once ended.
+  works), flat and professional: no gradients. Under a solid top bar (round back button, the
+  station as the title with "charger · Connector n", a status chip): a circular bar (140 to
+  200 pt, centred in the spare height) with the charging percentage in the middle in display
+  size and a caption under it: battery % when the charger sends it ("of 80%" on a battery
+  limit), else progress toward the amount or kWh limit ("of ₹500"), else the kWh delivered with
+  an empty ring. Under it compact cards, two to a row at their natural height: raised surface,
+  hairline, control radius; icon (one accent, soft circle) and caption label on one line, a
+  headline tabular value, an optional note. Cards: Amount (with the amount limit and GST),
+  Energy consumed (with the kWh limit), Power offered, Elapsed (no cross-fade, it ticks),
+  Initial charge, EV demand, Started time; up to six, without data left out. Stop is pinned at
+  the bottom; Done replaces it once ended.
 - "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
   a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
   that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the
