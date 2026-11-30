@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, Target, Timer } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppFade, AppGlass, AppPressable, AppText } from '@/shared/components';
@@ -43,6 +43,14 @@ const SessionHero = ({
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const ended = state !== null && state !== 'active';
+  const pill = {
+    height: t.space[8] + t.space[1],
+    paddingHorizontal: t.space[3],
+    borderRadius: t.radius.pill,
+    borderWidth: t.layout.hairline,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surfaceRaised,
+  };
   const chip = state
     ? {
         active: { dot: t.colors.accent, label: SESSION_COPY.live },
@@ -133,17 +141,26 @@ const SessionHero = ({
           </View>
         </ChargingRing>
 
-        <View style={[styles.center, { gap: t.space[1] / 2 }]}>
-          <AppText
-            variant="title2"
-            tabular
-            accessibilityLabel={`${SESSION_COPY.elapsed}, ${elapsed}`}
-          >
-            {elapsed}
-          </AppText>
-          <AppText variant="caption" tone="secondary">
-            {target ?? SESSION_COPY.elapsed}
-          </AppText>
+        <View style={[styles.row, { gap: t.space[2] }]}>
+          <View style={[styles.row, pill, { gap: t.space[2] }]}>
+            <Timer color={t.colors.accentText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+            <AppText
+              variant="subhead"
+              tabular
+              accessibilityLabel={`${SESSION_COPY.elapsed}, ${elapsed}`}
+              style={{ fontFamily: t.type.headline.fontFamily }}
+            >
+              {elapsed}
+            </AppText>
+          </View>
+          {target ? (
+            <View style={[styles.row, pill, { gap: t.space[2] }]}>
+              <Target color={t.colors.accentText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+              <AppText variant="subhead" tone="secondary">
+                {target}
+              </AppText>
+            </View>
+          ) : null}
         </View>
       </View>
     </View>

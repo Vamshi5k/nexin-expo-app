@@ -236,7 +236,9 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           state={state}
           progress={session ? (live.live ? ringProgress(session) : 1) : 0}
           value={session ? (battery !== null ? `${battery}%` : formatKwh(session.kwh)) : '–'}
-          valueLabel={battery !== null ? SESSION_COPY.battery : SESSION_COPY.delivered}
+          valueLabel={
+            !session ? '' : battery !== null ? SESSION_COPY.battery : SESSION_COPY.delivered
+          }
           elapsed={elapsed(session?.startedAt ?? null, live.now)}
           target={session?.targetKwh ? SESSION_COPY.target(formatKwh(session.targetKwh)) : null}
           ringSize={ringSize}

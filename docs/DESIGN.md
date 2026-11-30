@@ -122,8 +122,10 @@ the driver find, start, watch or pay for a charge.
 ## Key screens
 - Live charging (Active Charging) follows Station Details: the hero is a brand wash under the
   status bar (success once ended) with a glass back button and a glass status capsule, and
-  the ring in the middle (thick stroke, rounded caps, accent gradient on a white track; big
-  tabular % or kWh inside), the elapsed time and the stop target under it. A rounded sheet
+  a segmented battery ring in the middle (44 short rounded segments that light up clockwise
+  from the top, shading from the deep to the bright accent on white unlit ones, the leading
+  one breathing while charging; a short lit run circles round when progress is unknown; big
+  tabular % or kWh inside), then the elapsed time and the stop target as two white pills. A rounded sheet
   rises over it: station name (title3) and "charger · plug", an "AMOUNT SO FAR" card with the
   corner glow (title1 amount, kWh and GST under it), then Station Details figure tiles
   (Energy, Power, Rate, Started, Start battery, Plug). Stop is pinned at the bottom as a

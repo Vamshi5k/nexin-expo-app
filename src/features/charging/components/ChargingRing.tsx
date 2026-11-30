@@ -11,9 +11,10 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { G, Line } from 'react-native-svg';
 
 import { useTheme } from '@/shared/theme';
+import { mix } from '@/shared/theme/color';
 
 type ChargingRingProps = {
   // 0..1, or null when nothing says how far along the session is.
@@ -21,33 +22,40 @@ type ChargingRingProps = {
   size: number;
   // 'success' once the session has ended.
   tone?: 'accent' | 'success';
-  // Track colour; the hero puts the ring on a wash, so it passes a lighter one.
+  // Unlit segments; the hero puts the ring on a wash, so it passes a lighter one.
   track?: string;
   children?: ReactNode;
 };
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedLine = Animated.createAnimatedComponent(Line);
 
-const FILL_MS = 700;
-const SPIN_MS = 2400;
-const ARC = 0.22;
+const SEGMENTS = 44;
+// A short lit run that circles round when the progress is unknown.
+const RUN = 7;
+const SPIN_MS = 2600;
+const PULSE_MS = 1100;
 
-// The live session's hero: a thick accent ring with rounded caps and a soft gradient. Without a
-// known progress it shows a short arc turning slowly instead of a made-up fill.
+// A battery gauge as a ring: short rounded segments light up clockwise from the top, shading
+// from the deep accent to the bright one; the leading segment breathes while charging.
+// Without a known progress a short run circles round instead of a made-up fill.
 const ChargingRing = ({ progress, size, tone = 'accent', track, children }: ChargingRingProps) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
-  const stroke = Math.round(size * 0.075);
-  const r = (size - stroke) / 2;
-  const length = 2 * Math.PI * r;
-  const fill = useSharedValue(progress ?? ARC);
-  const spin = useSharedValue(0);
   const known = progress !== null;
+  const live = tone === 'accent';
+  const from = live ? t.colors.accentPressed : t.colors.successText;
+  const to = live ? t.colors.accent : t.colors.success;
+  const unlit = track ?? t.colors.surfaceSunken;
 
-  useEffect(() => {
-    const target = progress ?? ARC;
-    fill.set(reduceMotion ? target : withTiming(target, { duration: FILL_MS }));
-  }, [progress, reduceMotion, fill]);
+  const length = Math.round(size * 0.085);
+  const width = Math.max(3, Math.round(size * 0.028));
+  const outer = size / 2 - width;
+  const inner = outer - length;
+  const c = size / 2;
+  const lit = known ? Math.round(Math.min(1, Math.max(0, progress)) * SEGMENTS) : RUN;
+
+  const spin = useSharedValue(0);
+  const pulse = useSharedValue(1);
 
   useEffect(() => {
     if (known || reduceMotion) {
@@ -59,8 +67,19 @@ const ChargingRing = ({ progress, size, tone = 'accent', track, children }: Char
     return () => cancelAnimation(spin);
   }, [known, reduceMotion, spin]);
 
-  const arc = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - fill.get()) }));
-  const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.get() - 90}deg` }] }));
+  useEffect(() => {
+    if (!live || !known || reduceMotion || lit === 0) {
+      cancelAnimation(pulse);
+      pulse.set(1);
+      return;
+    }
+    pulse.set(withRepeat(withTiming(0.35, { duration: PULSE_MS }), -1, true));
+    return () => cancelAnimation(pulse);
+  }, [live, known, reduceMotion, lit, pulse]);
+
+  const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.get()}deg` }] }));
+  const breathe = useAnimatedProps(() => ({ strokeOpacity: pulse.get() }));
+  const leading = known && live ? lit - 1 : -1;
 
   return (
     <View
@@ -72,37 +91,31 @@ const ChargingRing = ({ progress, size, tone = 'accent', track, children }: Char
     >
       <Animated.View style={[StyleSheet.absoluteFill, turn]}>
         <Svg width={size} height={size}>
-          <Defs>
-            <LinearGradient id="charging-ring" x1="0" y1="0" x2="1" y2="1">
-              <Stop
-                offset="0"
-                stopColor={tone === 'success' ? t.colors.success : t.colors.accent}
-              />
-              <Stop
-                offset="1"
-                stopColor={tone === 'success' ? t.colors.successText : t.colors.accentPressed}
-              />
-            </LinearGradient>
-          </Defs>
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            stroke={track ?? t.colors.surfaceSunken}
-            strokeWidth={stroke}
-            fill="none"
-          />
-          <AnimatedCircle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            stroke="url(#charging-ring)"
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={length}
-            animatedProps={arc}
-            fill="none"
-          />
+          <G>
+            {Array.from({ length: SEGMENTS }, (_, i) => {
+              const angle = (i / SEGMENTS) * 2 * Math.PI - Math.PI / 2;
+              const on = i < lit;
+              const cos = Math.cos(angle);
+              const sin = Math.sin(angle);
+              const line = {
+                x1: c + inner * cos,
+                y1: c + inner * sin,
+                x2: c + outer * cos,
+                y2: c + outer * sin,
+                stroke: on ? mix(from, to, lit > 1 ? i / (lit - 1) : 1) : unlit,
+                strokeWidth: width,
+                strokeLinecap: 'round' as const,
+              };
+              if (i === leading) return <AnimatedLine key={i} {...line} animatedProps={breathe} />;
+              return (
+                <Line
+                  key={i}
+                  {...line}
+                  strokeOpacity={on && !known ? 0.35 + (0.65 * (i + 1)) / RUN : 1}
+                />
+              );
+            })}
+          </G>
         </Svg>
       </Animated.View>
       {children}
