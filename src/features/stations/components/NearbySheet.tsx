@@ -179,7 +179,8 @@ const NearbySheet = ({
     <BottomSheet
       ref={ref}
       index={0}
-      snapPoints={[nearbySheetPeek(t), '55%']}
+      // Peek, half (map and list together) and full (up to the search bar, via topInset).
+      snapPoints={[nearbySheetPeek(t), '50%', '100%']}
       enableDynamicSizing={false}
       animationConfigs={animationConfigs}
       animatedIndex={animatedIndex}
@@ -263,8 +264,8 @@ const NearbySheet = ({
           gap: t.space[2] + t.space[1] / 2,
           paddingTop: t.space[1],
           paddingHorizontal: t.layout.screenPadding,
-          // The sheet runs behind the floating tab bar.
-          paddingBottom: bottomInset + t.space[4],
+          // The sheet already ends above the tab bar (bottomInset), so only breathing room here.
+          paddingBottom: t.space[4],
         }}
       />
     </BottomSheet>
