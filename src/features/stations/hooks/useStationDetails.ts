@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Linking, Share } from 'react-native';
+import { Linking, Platform, Share } from 'react-native';
 
 import * as Clipboard from 'expo-clipboard';
 import * as ExpoLinking from 'expo-linking';
@@ -23,6 +23,16 @@ import type { Charger, Connector } from '../types/stations.types';
 import { canStartCharging, sortChargers } from '../utils/connector';
 import { distanceKm, formatEta } from '../utils/geo';
 import { shareMessage } from '../utils/share';
+
+// Android 13+ shows its own clipboard confirmation; a toast on top would say it twice.
+const SYSTEM_COPY_NOTICE = Platform.OS === 'android' && Number(Platform.Version) >= 33;
+
+const copyText = (value: string, done: string) =>
+  Clipboard.setStringAsync(value)
+    .then(() => {
+      if (!SYSTEM_COPY_NOTICE) toast.success(done);
+    })
+    .catch((error: unknown) => toast.error(getErrorMessage(error)));
 
 export const useStationDetails = (stationId: string) => {
   const loadDetails = useCallback(() => stationsApi.getDetails(stationId), [stationId]);
@@ -78,9 +88,11 @@ export const useStationDetails = (stationId: string) => {
 
   const copyAddress = () => {
     if (!station?.address) return;
-    Clipboard.setStringAsync(station.address)
-      .then(() => toast.success(DETAILS_COPY.copied))
-      .catch((error: unknown) => toast.error(getErrorMessage(error)));
+    void copyText(station.address, DETAILS_COPY.copied);
+  };
+
+  const copyChargerId = (charger: Charger) => {
+    void copyText(charger.chargerId, DETAILS_COPY.chargerIdCopied);
   };
 
   const call = () => {
@@ -114,6 +126,7 @@ export const useStationDetails = (stationId: string) => {
     error: station ? null : details.error,
     refreshing,
     copyAddress,
+    copyChargerId,
     distance,
     eta: distance !== null && distance <= MAX_ETA_KM ? formatEta(distance) : null,
     isFavourite,

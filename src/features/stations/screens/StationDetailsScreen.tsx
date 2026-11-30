@@ -227,6 +227,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
                       charger={charger}
                       index={index}
                       onConnectorPress={details.openConnector}
+                      onCopyId={details.copyChargerId}
                     />
                   ))}
                 </>
