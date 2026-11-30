@@ -1,10 +1,16 @@
 import { View } from 'react-native';
 
 import { router } from 'expo-router';
-import { Unplug } from 'lucide-react-native';
+import { SearchX, Unplug } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import { AppEmptyState, AppErrorState, AppScreen, AppSkeleton } from '@/shared/components';
+import {
+  AppButton,
+  AppEmptyState,
+  AppErrorState,
+  AppScreen,
+  AppSkeleton,
+} from '@/shared/components';
 
 import ChargeInputCard from '../components/ChargeInputCard';
 import ChargerCard from '../components/ChargerCard';
@@ -26,12 +32,21 @@ import { useChargingSummary } from '../hooks/useChargingSummary';
 type ChargingSummaryScreenProps = {
   chargerId?: string;
   connectorId?: string;
+  fromScan?: boolean;
 };
 
-const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreenProps) => {
+const ChargingSummaryScreen = ({
+  chargerId,
+  connectorId,
+  fromScan,
+}: ChargingSummaryScreenProps) => {
   const t = useTheme();
   const summary = useChargingSummary({ chargerId, connectorId });
   const { charger, vehicle } = summary;
+  // A scanned code can name a charger the server doesn't know (#30), so give the scanner back.
+  const exit = fromScan
+    ? { label: CHARGING_COPY.scanAgain, go: () => router.replace(CHARGING_HREF.scan) }
+    : { label: CHARGING_COPY.backToMap, go: () => router.replace(CHARGING_HREF.map) };
 
   const addVehicle = () => {
     vehicle.closeSheet();
@@ -45,19 +60,33 @@ const ChargingSummaryScreen = ({ chargerId, connectorId }: ChargingSummaryScreen
           icon={Unplug}
           title={CHARGING_COPY.loadError}
           description={CHARGING_COPY.missing}
-          actionLabel={CHARGING_COPY.backToMap}
-          onAction={() => router.replace(CHARGING_HREF.map)}
+          actionLabel={exit.label}
+          onAction={exit.go}
+        />
+      );
+    }
+    if (summary.failed && summary.notFound) {
+      return (
+        <AppEmptyState
+          icon={SearchX}
+          title={CHARGING_COPY.notFound}
+          description={fromScan ? CHARGING_COPY.notFoundBody : CHARGING_COPY.notFoundFromStation}
+          actionLabel={exit.label}
+          onAction={exit.go}
         />
       );
     }
     if (summary.failed) {
       return (
-        <AppErrorState
-          title={CHARGING_COPY.loadError}
-          message={summary.errorMessage}
-          onRetry={summary.retry}
-          retryLabel={CHARGING_COPY.retry}
-        />
+        <View style={{ gap: t.space[2] }}>
+          <AppErrorState
+            title={CHARGING_COPY.loadError}
+            message={summary.errorMessage}
+            onRetry={summary.retry}
+            retryLabel={CHARGING_COPY.retry}
+          />
+          {fromScan ? <AppButton label={exit.label} variant="ghost" onPress={exit.go} /> : null}
+        </View>
       );
     }
     if (!charger) {

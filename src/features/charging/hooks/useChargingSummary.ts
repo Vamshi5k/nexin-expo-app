@@ -15,7 +15,7 @@ import { toast } from '@/shared/utils/toast';
 
 import { useChargeInput } from './useChargeInput';
 import { useChargingVehicle } from './useChargingVehicle';
-import { chargingApi } from '../api/charging.api';
+import { chargingApi, isChargerNotFound } from '../api/charging.api';
 import { CHARGING_COPY, START_CHARGING_ENABLED } from '../constants/charging.constants';
 import { belowMinimum, topUpFor } from '../utils/pricing';
 
@@ -75,6 +75,7 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     charger: charger.data ?? null,
     loading: complete && !charger.data && charger.loading,
     failed: complete && !charger.data && !charger.loading && !!charger.error,
+    notFound: isChargerNotFound(charger.error),
     missing: !complete,
     errorMessage: getErrorMessage(charger.error),
     retry: () => void refetch(),

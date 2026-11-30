@@ -1,7 +1,5 @@
-import { AppPlaceholderScreen } from '@/shared/components';
-
-import { PLACEHOLDER_COPY } from '@/features/home';
+import { QrScannerScreen } from '@/features/charging';
 
 export default function ScanRoute() {
-  return <AppPlaceholderScreen title="Scan" description={PLACEHOLDER_COPY.scan} back />;
+  return <QrScannerScreen />;
 }
