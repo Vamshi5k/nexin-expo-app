@@ -9,6 +9,7 @@ import { AppButton, AppGlass, AppText } from '@/shared/components';
 
 import FiltersSheet from '../components/FiltersSheet';
 import MapLocateButton from '../components/MapLocateButton';
+import MapLocating from '../components/MapLocating';
 import MapTopBar, { mapTopBarHeight } from '../components/MapTopBar';
 import MapUnavailable from '../components/MapUnavailable';
 import NearbySheet, { nearbySheetPeek } from '../components/NearbySheet';
@@ -50,7 +51,9 @@ const MapScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.surfaceSunken }]}>
-      {StationMap ? (
+      {!map.located ? (
+        <MapLocating />
+      ) : StationMap ? (
         <StationMap
           mapRef={mapRef}
           initialRegion={map.initialRegion}

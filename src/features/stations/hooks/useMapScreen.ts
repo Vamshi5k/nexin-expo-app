@@ -27,6 +27,8 @@ export const DEFAULT_REGION: MapRegion = {
 };
 
 const PAN_DURATION_MS = 350;
+// How long the map waits for a first fix before opening on the brand's region.
+export const LOCATION_WAIT_MS = 4000;
 
 export const useMapScreen = () => {
   const mapRef = useRef<MapView>(null);
@@ -37,16 +39,26 @@ export const useMapScreen = () => {
   const applyFilters = useStationFilters(s => s.apply);
   const clearFilters = useStationFilters(s => s.clear);
 
-  const { location, locating, locate } = useUserLocation();
+  const { location, locating, locate, permission, readFailed } = useUserLocation();
   const center: Coordinates = location ?? DEFAULT_REGION;
+  const [gaveUp, setGaveUp] = useState(false);
+  // Location first: the map opens once it knows where the user is (or that it can't).
+  const located = location !== null || permission === 'off' || readFailed || gaveUp;
 
-  const stations = useMapStations(center, filters);
+  useEffect(() => {
+    const timer = setTimeout(() => setGaveUp(true), LOCATION_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const stations = useMapStations(center, filters, located);
   const clusters = useMapClusters(stations.pins, DEFAULT_REGION);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [peekPin, setPeekPin] = useState<StationPin | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+
+  const initialRegion = location ? regionAround(location, MY_LOCATION_ZOOM_DELTA) : DEFAULT_REGION;
 
   const panTo = useCallback((point: Coordinates, delta?: number) => {
     const { latitudeDelta, longitudeDelta } = latestRegion.current;
@@ -55,8 +67,8 @@ export const useMapScreen = () => {
     mapRef.current?.animateToRegion(region, PAN_DURATION_MS);
   }, []);
 
-  // When location was already allowed, move to the user once without asking.
-  // Waits for the map: an animation sent before it is ready is dropped.
+  // The map opens on the user when the fix came first; when it came late (after the wait), move
+  // there once. Waits for the map: an animation sent before it is ready is dropped.
   useEffect(() => {
     if (!mapReady || !location || centeredOnUser.current) return;
     centeredOnUser.current = true;
@@ -104,7 +116,9 @@ export const useMapScreen = () => {
 
   return {
     mapRef,
-    initialRegion: DEFAULT_REGION,
+    // Read once by the map when it mounts (after `located`), so a later fix doesn't move it.
+    initialRegion,
+    located,
     mapItems: clusters.items,
     nearby: stations.nearby,
     loadingNearby: stations.loadingNearby,
@@ -122,7 +136,11 @@ export const useMapScreen = () => {
     filters,
     filtersOpen,
     activeFilterCount: countActiveFilters(filters),
-    onMapReady: () => setMapReady(true),
+    onMapReady: () => {
+      if (location) centeredOnUser.current = true;
+      latestRegion.current = initialRegion;
+      setMapReady(true);
+    },
     onRegionChangeComplete,
     onPinPress,
     onClusterPress,

@@ -20,7 +20,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { AppChip, AppEmptyState, AppPressable, AppSkeleton, AppText } from '@/shared/components';
+import { AppChip, AppEmptyState, AppPressable, AppText } from '@/shared/components';
 
 import StationListCard from './StationListCard';
 
@@ -48,7 +48,6 @@ type NearbySheetProps = {
   animatedIndex?: SharedValue<number>;
 };
 
-const SKELETONS = 3;
 const LINE = 2;
 const LINE_MS = 1100;
 const BUTTON = 40;
@@ -159,15 +158,8 @@ const NearbySheet = ({
   }, [collapsed]);
 
   const empty = () => {
-    if (loading) {
-      return (
-        <View style={{ gap: t.space[3] }}>
-          {Array.from({ length: SKELETONS }, (_, index) => (
-            <AppSkeleton key={index} height={t.space[12] * 2} radius={t.radius.card} />
-          ))}
-        </View>
-      );
-    }
+    // Minimal: the heading and the sweeping line say it's loading; no placeholder cards.
+    if (loading) return undefined;
     if (chips.active) {
       return (
         <AppEmptyState
@@ -254,7 +246,7 @@ const NearbySheet = ({
             />
           ))}
         </ScrollView>
-        <RefreshLine active={loading && stations.length > 0} />
+        <RefreshLine active={loading} />
       </View>
 
       <BottomSheetFlatList
