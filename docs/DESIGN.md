@@ -122,8 +122,10 @@ the driver find, start, watch or pay for a charge.
 ## Key screens
 - Live charging (Active Charging) fills the screen with no scrolling (pull to refresh still
   works), flat and professional: no gradients. Under a solid top bar (round back button, the
-  station as the title with "charger · Connector n", a status chip): a circular bar (140 to
-  200 pt, centred in the spare height) with the charging percentage in the middle in display
+  station as the title with "charger · Connector n", a status chip): a dial of 56 radial capsule bars (160 to 230 pt, centred in the spare height) around a raised
+  inner disc with a hairline: filled bars are longer and shade from the deep to the bright
+  accent (success once ended), the rest stay short and faint, and the leading bar is the
+  longest and breathes while charging. The charging percentage sits in the middle in display
   size and a caption under it: battery % when the charger sends it ("of 80%" on a battery
   limit), else progress toward the amount or kWh limit ("of ₹500"), else the kWh delivered with
   an empty ring. Under it compact cards, two to a row at their natural height: raised surface,

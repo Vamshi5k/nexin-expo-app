@@ -26,7 +26,7 @@ import { AppButton, AppErrorState, AppSkeleton, AppText } from '@/shared/compone
 
 import BentoTile from '../components/BentoTile';
 import LiveValue from '../components/LiveValue';
-import ProgressRing from '../components/ProgressRing';
+import RadialBars from '../components/RadialBars';
 import SessionTopBar from '../components/SessionTopBar';
 import StopSheet from '../components/StopSheet';
 
@@ -62,8 +62,8 @@ type Tile = {
 type ShownTile = Tile & { value: string };
 
 const MAX_TILES = 6;
-const RING_MIN = 140;
-const RING_MAX = 200;
+const RING_MIN = 160;
+const RING_MAX = 230;
 
 // Fills the screen with no scrolling: a circular bar with the charging percentage in the middle
 // takes the spare height, centred; the session's values sit under it as compact cards, two to a
@@ -211,10 +211,11 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           accessibilityLabel={`${center.value}, ${center.caption}`}
           style={[styles.center, styles.grow]}
         >
-          <ProgressRing
+          <RadialBars
             progress={center.progress}
             size={ring}
             tone={live.live ? 'accent' : 'success'}
+            live={live.live}
           >
             <View style={[styles.center, { gap: t.space[1] / 2 }]}>
               <LiveValue variant="display" numberOfLines={1} adjustsFontSizeToFit>
@@ -224,7 +225,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
                 {center.caption}
               </AppText>
             </View>
-          </ProgressRing>
+          </RadialBars>
         </Animated.View>
 
         {rows.map((row, index) => (
