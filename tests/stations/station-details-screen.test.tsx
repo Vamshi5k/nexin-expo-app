@@ -101,6 +101,7 @@ describe('StationDetailsScreen', () => {
 
     expect(screen.getByRole('tab', { name: 'Chargers', selected: true })).toBeTruthy();
     expect(screen.getByText('Charger 01')).toBeTruthy();
+    expect(screen.getByText('CRZ_01')).toBeTruthy();
     expect(screen.getByText('DC · 60 kW · ₹18.00/kWh')).toBeTruthy();
     expect(screen.getByText('1/2 free')).toBeTruthy();
     expect(screen.getByLabelText('Connector 1, CCS2, Charging')).toBeTruthy();

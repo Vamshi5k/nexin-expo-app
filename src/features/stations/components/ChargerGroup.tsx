@@ -126,13 +126,18 @@ const ChargerGroup = ({ charger, index, onConnectorPress }: ChargerGroupProps) =
         ]}
       >
         <View style={styles.grow}>
-          <AppText
-            variant="subhead"
-            numberOfLines={1}
-            style={{ fontFamily: t.type.headline.fontFamily }}
-          >
-            {chargerName(index)}
-          </AppText>
+          <View style={[styles.row, { gap: t.space[2] }]}>
+            <AppText
+              variant="subhead"
+              numberOfLines={1}
+              style={{ fontFamily: t.type.headline.fontFamily }}
+            >
+              {chargerName(index)}
+            </AppText>
+            <AppText variant="subhead" tone="tertiary" numberOfLines={1} style={styles.shrink}>
+              {charger.chargerId}
+            </AppText>
+          </View>
           {specs ? (
             <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
               {specs}
