@@ -2,14 +2,79 @@
 
 Phase numbers follow the project prompts, not BLUEPRINT.md section 7:
 
-| Phase | Scope                                                                          | Blueprint section 7       | Status                              |
-| ----- | ------------------------------------------------------------------------------ | ------------------------- | ----------------------------------- |
-| 0     | Template and white-label brand layer                                           | part of Phase 0           | Done                                |
-| 1     | Foundation (theme, UI kit, core api/session/storage, root layout) + UI refresh | Phase 0                   | Done, tag `phase-1-done`            |
-| 2     | Client config and consumer auth (A1-A4, A9)                                    | Phase 1                   | Merged to `main`; device check open |
-| fix   | Setup resume, fleet login (F1-F2), shared back button                          | Phase 1 + part of Phase 8 | Merged to `main` (PR #3)            |
-| 3a    | Tab bar and Map home (B0, B1)                                                  | Phase 3 (part)            | Branch `feat/tabs-map`              |
-| 3b    | Station Details (B3)                                                           | Phase 3 (part)            | Branch `feat/station-details`       |
+| Phase  | Scope                                                                                     | Blueprint section 7       | Status                                                |
+| ------ | ----------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------- |
+| 0      | Template and white-label brand layer                                                      | part of Phase 0           | Done                                                  |
+| 1      | Foundation (theme, UI kit, core api/session/storage, root layout) + UI refresh            | Phase 0                   | Done, tag `phase-1-done`                              |
+| 2      | Client config and consumer auth (A1-A4, A9)                                               | Phase 1                   | Merged to `main`; device check open                   |
+| fix    | Setup resume, fleet login (F1-F2), shared back button                                     | Phase 1 + part of Phase 8 | Merged to `main` (PR #3)                              |
+| 2b     | First-run setup (A5-A8)                                                                   | Phase 2                   | Merged to `main`; device check open                   |
+| 3a     | Tab bar and Map home (B0, B1)                                                             | Phase 3 (part)            | Merged to `main`                                      |
+| 3b     | Station Details (B3)                                                                      | Phase 3 (part)            | Merged to `main`                                      |
+| 3c     | Stations tab (B2)                                                                         | Phase 3 (part)            | Merged to `main`                                      |
+| 4a     | Wallet, Wallet History, Add Money with Razorpay (D1-D3)                                   | Phase 5                   | Merged to `main`; real payment not run                |
+| 7a, 7b | Profile tab and Edit Profile (E1, E2)                                                     | Phase 7 (part)            | Merged to `main`                                      |
+| 4      | My Vehicles, Add and Edit Vehicle (E3-E5)                                                 | Phase 4                   | Merged to `main` (PR #8)                              |
+| 7c     | Charging History and Invoice (E6, C5)                                                     | Phase 7 + Phase 6 (part)  | Merged to `main` (PR #8)                              |
+| 7d, 7e | Favourite Spots and Notifications (E7, E8)                                                | Phase 7 (part)            | Merged to `main` (PR #8)                              |
+| 6a     | Charging Summary (C2) and the map's nearby sheet                                          | Phase 6 (part)            | Branch `feat/charging-summary`, PR open; Android only |
+| 6b     | Start, socket, QR Scanner, Active Charging, Session Summary, Auto Charge (C1, C3, C4, C6) | Phase 6 (rest)            | Not started                                           |
+| 8      | Fleet Home, Sessions, Invoice, Profile, Edit Profile (F3-F7)                              | Phase 8 (rest)            | Not started; Fleet Home is a placeholder              |
+| 9      | Push (FCM), deep links, update prompt, Sentry, store builds                               | Phase 9                   | Not started                                           |
+
+Dark mode polish (palette, dark map style, switch knobs) is on `feat/dark-mode`, not pushed; it
+goes up as its own PR after `feat/charging-summary` is merged.
+
+## Pending
+
+**Phase 6b: charging (the core flow)**
+
+- Start a session: `POST /ocpp/start` is behind `START_CHARGING_ENABLED = false` (#31, #32).
+- Socket.IO client (`socket.io-client` not installed), the Preparing sheet with its 90 s timeout.
+- QR Scanner (C1): `/scan` is a placeholder; `expo-camera` is installed. QR id format is #30.
+- Active Charging (C3): ring, live stats, Stop with confirm, keep-awake, stop timeout fallback.
+- Charging Session Summary (C4) with the receipt PDF; Auto Charge sheet and screen (C6).
+- "Resume charging" on the tabs from the running transaction.
+
+**Phase 8: fleet mode**
+
+- Fleet Home, Sessions, Invoice, Profile and Edit Profile (F3-F7). Fleet Home only has Log out.
+
+**Phase 9: push, deep links, release**
+
+- `@react-native-firebase/messaging` (setup sends the native device token for now, #13),
+  notification channels, foreground display and tap routing.
+- Deep links and iOS Associated Domains; test every path while logged out.
+- App update prompt from the backend `minVersion`; Sentry (not installed).
+- EAS project id and owner (#2), store builds.
+
+**Smaller gaps**
+
+- A returning user without location permission isn't sent to the permissions screen (2b).
+- Notifications are marked read on the device only (#29); the Profile bell has no badge (#22).
+- Station cards show the station's initial in the logo slot (#33).
+- `ComingSoonScreen` is exported from the profile feature but unused.
+
+**Not verified on a device**
+
+- Real staging login and OTP (#9, #10), a real Razorpay payment, Charging Summary on iOS.
+
+## Backend blockers
+
+See docs/OPEN_QUESTIONS.md for the current behaviour of each.
+
+| Blocks                        | Questions                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| Starting a session            | Test charger and a wallet that may be charged on dev (#31); server minimum amount (#32) |
+| QR Scanner                    | Does a charger QR carry the database id or the display id? (#30)                        |
+| Fleet mode                    | Does `/auth/refresh` refresh fleet tokens? (#8)                                         |
+| In-app account deletion       | `DELETE /profile` and its OTP re-check (#19)                                            |
+| Edit Profile                  | Email OTP (#20), `PUT /profile` field-error shape (#21)                                 |
+| History                       | Session status codes (#27), duration unit (#28)                                         |
+| Wallet History, Notifications | Server-side type filters (#18, #29), mark as read (#29)                                 |
+| Map                           | Bounds or paging on `/station/locations` (#15)                                          |
+| Push                          | Does the backend accept an APNs token on iOS? (#13)                                     |
+| Login testing                 | A staging test number or fixed OTP (#10)                                                |
 
 ## Phase 0: Template and brand layer (done, 2026-11-23)
 
