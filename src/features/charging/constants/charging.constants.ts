@@ -3,7 +3,14 @@ import type { BatteryRange, ChargeMode } from '../types/charging.types';
 export const CHARGING_HREF = {
   map: '/(app)/(tabs)/home',
   addVehicle: '/(app)/vehicles/add',
+  summary: '/(app)/charging-summary',
+  scan: '/(app)/scan',
 } as const;
+
+// TODO(backend): #30, the exact charger QR format. The old app reads
+// `<host>/charger-details/<chargerId>?connectorId=<n>`.
+export const QR_CHARGER_SEGMENT = 'charger-details';
+export const QR_CONNECTOR_PARAM = 'connectorId';
 
 // The old app's default range.
 export const BATTERY_DEFAULT: BatteryRange = { start: 25, end: 80 };
