@@ -263,6 +263,18 @@ describe('Charging Summary', () => {
     expect(screen.getByRole('button', { name: 'Pay ₹200 & start' })).toBeDisabled();
   });
 
+  it('a faulted connector says it is out of service, not busy', async () => {
+    getCharger.mockResolvedValueOnce({
+      ...CHARGER,
+      connectorState: 'faulted',
+      connectorLabel: 'Faulted - Door Open',
+    });
+    await open();
+    expect(await screen.findByText('This connector is out of service right now')).toBeTruthy();
+    expect(screen.getByLabelText('Faulted - Door Open')).toBeTruthy();
+    expect(screen.queryByText('This connector is busy right now')).toBeNull();
+  });
+
   it('error with Retry, and an incomplete link', async () => {
     getCharger.mockRejectedValueOnce(apiError('Server error', 'http', 500));
     const failed = await open();

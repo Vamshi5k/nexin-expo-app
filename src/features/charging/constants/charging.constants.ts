@@ -81,6 +81,7 @@ export const CHARGING_COPY = {
   minutes: 'minutes',
   batteryTile: 'Battery',
   busy: 'This connector is busy right now',
+  outOfService: 'This connector is out of service right now',
   vehicle: 'Vehicle',
   noVehicle: 'Add a vehicle',
   noVehicleHint: 'For battery estimates',

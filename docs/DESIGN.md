@@ -185,7 +185,9 @@ the driver find, start, watch or pay for a charge.
   delete, bell). Delete Account is a red row on its own card.
 - Connector status colours come from `brand.connectorStatusColors` (CruzeEV defaults) as
   `t.colors.status.connector.<state>` with `main` (pill dot) and `tint` (card wash); labels
-  follow the CruzeEV app (Suspended EV, Suspended EVSE, Engaged; Offline shows "Unavailable").
+  follow the CruzeEV app (Suspended EV, Suspended EVSE, Engaged), except Offline, which says
+  "Offline". A sub-status keeps its detail ("Faulted-DoorOpen" -> "Faulted - Door Open").
+  Status text uses one shade per colour family (`statusInk`) on every screen.
 
 ## Splash, onboarding, auth and first-run setup (flat)
 - Completely flat: no shadows, glows or blurs. Shape comes from flat fills (accent,
