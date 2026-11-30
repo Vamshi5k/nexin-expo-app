@@ -2,7 +2,7 @@ import { useContext, type ComponentType } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton, AppGlass, AppText } from '@/shared/components';
@@ -41,6 +41,12 @@ const MapScreen = () => {
   const peek = nearbySheetPeek(t);
 
   const mapPadding = { top, right: 0, bottom: tabBarHeight + peek, left: 0 };
+  // The sheet's position: the locate button and the picked station fade as it opens.
+  const sheetIndex = useSharedValue(0);
+  const floating = useAnimatedStyle(() => {
+    const open = Math.min(1, Math.max(0, sheetIndex.get()));
+    return { opacity: 1 - open, transform: [{ translateY: open * 12 }] };
+  });
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.surfaceSunken }]}>
@@ -68,10 +74,11 @@ const MapScreen = () => {
         onFilters={map.openFilters}
       />
 
-      <View
+      <Animated.View
         pointerEvents="box-none"
         style={[
           styles.bottom,
+          floating,
           { bottom: tabBarHeight + peek, gap: t.space[3], paddingBottom: t.space[3] },
         ]}
       >
@@ -125,7 +132,7 @@ const MapScreen = () => {
             <StationPeekCard key={map.peekPin.id} pin={map.peekPin} onPress={map.openStation} />
           </View>
         ) : null}
-      </View>
+      </Animated.View>
 
       <NearbySheet
         stations={map.nearby}
@@ -139,6 +146,7 @@ const MapScreen = () => {
         onDirections={map.openDirections}
         onViewAll={map.openStationList}
         onClearFilters={map.onClearFilters}
+        animatedIndex={sheetIndex}
       />
 
       <FiltersSheet
