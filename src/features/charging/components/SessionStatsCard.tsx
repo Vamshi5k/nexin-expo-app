@@ -42,7 +42,7 @@ const SessionStatsCard = ({ stats }: SessionStatsCardProps) => {
           ) : null}
           <View
             accessible
-            accessibilityLabel={`${stat.label}, ${stat.value}${stat.unit ? ` ${stat.unit}` : ''}`}
+            accessibilityLabel={`${stat.label}, ${stat.value}${stat.unit ? `${stat.unit.startsWith('/') ? '' : ' '}${stat.unit}` : ''}`}
             style={[styles.cell, { gap: t.space[1] / 2, paddingHorizontal: t.space[2] }]}
           >
             <AppText variant="caption" tone="secondary" numberOfLines={1}>

@@ -1,23 +1,15 @@
 import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import {
-  BatteryCharging,
-  CircleCheck,
-  Clock,
-  IndianRupee,
-  Timer,
-  Wallet,
-} from 'lucide-react-native';
+import { CircleCheck, Clock, Wallet } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton, AppErrorState, AppSkeleton, AppText } from '@/shared/components';
 
-import LiveValue from '../components/LiveValue';
 import SessionCarVisual from '../components/SessionCarVisual';
 import SessionDetails, { type SessionDetail } from '../components/SessionDetails';
+import SessionImmersiveHero from '../components/SessionImmersiveHero';
 import SessionStatsCard from '../components/SessionStatsCard';
-import SessionTopBar from '../components/SessionTopBar';
 import StopSheet from '../components/StopSheet';
 
 import { useTheme } from '@/shared/theme';
@@ -28,30 +20,26 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { SESSION_COPY, STOP_COPY } from '../constants/charging.constants';
 import { useActiveSession } from '../hooks/useActiveSession';
+import { useLightStatusBar } from '../hooks/useLightStatusBar';
 import { clockTime, elapsed, formatKwh, limitView, shownBattery } from '../utils/session';
 
 type ActiveChargingScreenProps = {
   sessionId: string;
 };
 
-// The live session: the station on top, a ring showing progress toward the limit the driver
-// chose (the metric large in the centre), the elapsed time, one stats card, a short details list,
-// and Stop pinned at the bottom.
+const OVERLAP = 24;
+
+// Immersive: a full-bleed hero in a deep brand gradient with the live number, the car and the
+// time / power / battery capsules; a rounded sheet rises over it with the cost, the details and
+// Stop pinned at the bottom.
 const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  useLightStatusBar();
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
-  const carWidth = Math.min(360, width - t.layout.screenPadding * 2);
-  const pill = {
-    height: t.space[8],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.pill,
-    borderWidth: t.layout.hairline,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceRaised,
-  };
+  const carWidth = Math.min(340, width - t.layout.screenPadding * 2);
 
   const view = session ? limitView(session, live.limit) : null;
   const battery = shownBattery(session?.batteryPercent ?? null);
@@ -59,16 +47,10 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     ? SESSION_COPY.connector(live.limit.connectorId)
     : session?.portType;
   const subtitle = session ? [session.chargerName, connector].filter(Boolean).join(' · ') : null;
+  const power = session && session.powerKw !== null ? `${session.powerKw.toFixed(1)} kW` : null;
 
   const rows: (SessionDetail | null)[] = session
     ? [
-        session.ratePaise
-          ? {
-              icon: IndianRupee,
-              label: SESSION_COPY.rate,
-              value: `${formatRate(session.ratePaise)}/kWh`,
-            }
-          : null,
         session.startedAt
           ? {
               icon: Clock,
@@ -87,7 +69,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     : [];
   const details = rows.filter((row): row is SessionDetail => row !== null);
 
-  const body = () => {
+  const sheet = () => {
     if (live.failed) {
       return (
         <AppErrorState
@@ -98,13 +80,9 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
         />
       );
     }
-    if (!session || !view) {
+    if (!session) {
       return (
-        <View
-          testID="session-loading"
-          style={[styles.center, { gap: t.space[4], paddingTop: t.space[6] }]}
-        >
-          <AppSkeleton width={carWidth} height={carWidth * 0.42} radius={t.radius.card} />
+        <View testID="session-loading" style={{ gap: t.space[3] }}>
           <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
           <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
         </View>
@@ -113,65 +91,9 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
 
     return (
       <>
-        <Animated.View
-          entering={riseIn(0)}
-          style={[styles.hero, styles.center, { gap: t.space[3] }]}
-        >
-          <SessionCarVisual
-            progress={battery !== null ? battery / 100 : view.progress}
-            tone={live.live ? 'accent' : 'success'}
-            live={live.live}
-            width={carWidth}
-          />
-
-          <View style={[styles.center, { gap: t.space[1] / 2 }]}>
-            <LiveValue
-              variant="display"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              accessibilityLiveRegion="polite"
-            >
-              {view.value}
-            </LiveValue>
-            <AppText variant="subhead" tone="secondary" tabular numberOfLines={1}>
-              {view.caption}
-            </AppText>
-          </View>
-
-          <View style={[styles.row, { gap: t.space[3] }]}>
-            {battery !== null && view.metric !== 'battery' ? (
-              <View style={[styles.row, pill, { gap: t.space[1] + t.space[1] / 2 }]}>
-                <BatteryCharging
-                  color={t.colors.accentText}
-                  size={t.icon.meta}
-                  strokeWidth={t.icon.stroke}
-                />
-                <AppText
-                  variant="caption"
-                  tabular
-                  style={{ fontFamily: t.type.headline.fontFamily }}
-                >
-                  {SESSION_COPY.batteryLine(battery)}
-                </AppText>
-              </View>
-            ) : null}
-            <View style={[styles.row, pill, { gap: t.space[1] + t.space[1] / 2 }]}>
-              <Timer color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-              <AppText
-                variant="subhead"
-                tabular
-                accessibilityLabel={`${SESSION_COPY.elapsed}, ${elapsed(session.startedAt, live.now)}`}
-                style={{ fontFamily: t.type.headline.fontFamily }}
-              >
-                {elapsed(session.startedAt, live.now)}
-              </AppText>
-            </View>
-          </View>
-        </Animated.View>
-
         {!live.live ? (
           <Animated.View
-            entering={riseIn(1)}
+            entering={riseIn(0)}
             accessibilityRole="alert"
             style={[
               styles.row,
@@ -202,25 +124,25 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           </Animated.View>
         ) : null}
 
-        <Animated.View entering={riseIn(2)}>
+        <Animated.View entering={riseIn(1)}>
           <SessionStatsCard
             stats={[
               { label: SESSION_COPY.energy, value: formatKwh(session.kwh), unit: 'kWh' },
-              {
-                label: SESSION_COPY.power,
-                value: session.powerKw !== null ? session.powerKw.toFixed(1) : '–',
-                unit: session.powerKw !== null ? 'kW' : undefined,
-              },
               {
                 label: SESSION_COPY.cost,
                 value: formatPaise(session.spentPaise),
                 note: session.taxPercent ? SESSION_COPY.gst(String(session.taxPercent)) : undefined,
               },
+              {
+                label: SESSION_COPY.rate,
+                value: session.ratePaise ? formatRate(session.ratePaise) : '–',
+                unit: session.ratePaise ? '/kWh' : undefined,
+              },
             ]}
           />
         </Animated.View>
 
-        <Animated.View entering={riseIn(3)}>
+        <Animated.View entering={riseIn(2)}>
           <SessionDetails rows={details} />
         </Animated.View>
       </>
@@ -278,39 +200,62 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const footerContent = footer();
 
   return (
-    <View style={[styles.flex, { backgroundColor: t.colors.bg, paddingTop: insets.top }]}>
-      <View style={{ paddingHorizontal: t.layout.screenPadding, paddingVertical: t.space[2] }}>
-        <SessionTopBar
-          title={session?.stationName || SESSION_COPY.title}
-          subtitle={subtitle}
-          chip={session ? live.chip : null}
-          onBack={live.goBack}
-        />
-      </View>
-
+    <View style={[styles.flex, { backgroundColor: t.colors.bg }]}>
       <ScrollView
         testID="screen-scroll"
         style={styles.flex}
-        contentContainerStyle={[
-          styles.grow,
-          {
-            gap: t.space[3],
-            paddingHorizontal: t.layout.screenPadding,
-            paddingBottom: t.space[4],
-          },
-        ]}
+        contentContainerStyle={styles.grow}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={live.refreshing}
             onRefresh={live.refresh}
-            tintColor={t.colors.accentText}
+            tintColor={t.colors.neutral[50]}
             colors={[t.colors.accentText]}
             progressBackgroundColor={t.colors.surfaceRaised}
+            progressViewOffset={insets.top}
           />
         }
       >
-        {body()}
+        <SessionImmersiveHero
+          title={session?.stationName || SESSION_COPY.title}
+          subtitle={subtitle}
+          chip={session ? live.chip : null}
+          value={view?.value ?? null}
+          caption={view?.caption ?? null}
+          percent={view && view.metric !== 'none' ? `${Math.round(view.progress * 100)}%` : null}
+          elapsed={session ? elapsed(session.startedAt, live.now) : null}
+          power={power}
+          battery={view?.metric === 'battery' ? null : battery}
+          ended={!!session && !live.live}
+          overlap={OVERLAP}
+          onBack={live.goBack}
+        >
+          <SessionCarVisual
+            progress={battery !== null ? battery / 100 : (view?.progress ?? 0)}
+            tone={session && !live.live ? 'success' : 'accent'}
+            live={live.live}
+            width={carWidth}
+          />
+        </SessionImmersiveHero>
+
+        <View
+          style={[
+            styles.grow,
+            {
+              gap: t.space[3],
+              marginTop: -OVERLAP,
+              paddingTop: t.space[5],
+              paddingHorizontal: t.layout.screenPadding,
+              paddingBottom: t.space[4],
+              borderTopLeftRadius: t.radius.sheet,
+              borderTopRightRadius: t.radius.sheet,
+              backgroundColor: t.colors.bg,
+            },
+          ]}
+        >
+          {sheet()}
+        </View>
       </ScrollView>
 
       {footerContent ? (
@@ -346,8 +291,5 @@ export default ActiveChargingScreen;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
-  // Takes the spare height, so the space sits around the ring, not above Stop.
-  hero: { flexGrow: 1, paddingVertical: 8 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  center: { alignItems: 'center', justifyContent: 'center' },
 });
