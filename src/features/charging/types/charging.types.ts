@@ -114,4 +114,5 @@ export type ActiveSession = {
 // `sessionId`; the old app read `data.sessionId` as one object. Both are accepted (#37).
 export type RunningSessionDto = { sessionId?: number | string | null };
 
-export type RunningSession = { sessionId: string };
+// `session` is filled in when the live check loaded it (the bar shows its details).
+export type RunningSession = { sessionId: string; session?: ActiveSession };

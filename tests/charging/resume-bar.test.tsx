@@ -6,7 +6,9 @@ import { sessionStore } from '@/core/session';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
 import { ResumeChargingBar, ResumeChargingOverlay, useRunningSessions } from '@/features/charging';
-import { chargingApi } from '@/features/charging/api/charging.api';
+import { chargingApi, toActiveSession } from '@/features/charging/api/charging.api';
+import { saveSessionLimit } from '@/features/charging/utils/sessionLimit';
+import { kv, KV_KEYS } from '@/core/storage';
 
 import { fakeSocket } from '../helpers/fakeSocket';
 import { renderWithApp } from '../helpers/render';
@@ -51,6 +53,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   fakeSocket.reset();
   mockPath.current = '/home';
+  kv.remove(KV_KEYS.sessionLimits);
   getRunning.mockResolvedValue([{ sessionId: 'S-77' }]);
   jest.mocked(authApi.getUser).mockResolvedValue({
     id: '1',
@@ -77,6 +80,34 @@ describe('Charging in progress bar', () => {
       pathname: '/(app)/charging/[sessionId]',
       params: { sessionId: 'S-77' },
     });
+  });
+
+  it('shows the live session: elapsed time, station, amount so far and progress', async () => {
+    saveSessionLimit('S-77', { mode: 'amount', limit: 20000, connectorId: '1' });
+    getRunning.mockResolvedValue([
+      {
+        sessionId: 'S-77',
+        session: toActiveSession(
+          {
+            transaction: {
+              status: 2,
+              startDate: new Date(Date.now() - 65_000).toISOString(),
+              totalWh: 4250,
+              calcPrice: 18.99,
+              calcTaxPercent: 18,
+              charger: { station: { name: 'Demo Charging Station' } },
+            },
+          },
+          'S-77',
+        ),
+      },
+    ]);
+    await mount(<ResumeChargingBar placement="tabs" />);
+
+    expect(await screen.findByText(/^Charging · 00:01:0\d$/)).toBeTruthy();
+    expect(screen.getByText('Demo Charging Station')).toBeTruthy();
+    expect(screen.getByText('₹95.23')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Charging in progress' })).toBeTruthy();
   });
 
   it('with several sessions it opens History on In progress', async () => {

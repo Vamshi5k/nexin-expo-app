@@ -23,7 +23,6 @@ const TICK_MS = 1_000;
 export type SessionChip = 'charging' | 'reconnecting' | 'stopping' | 'completed' | 'stopped';
 
 export const useActiveSession = (sessionId: string) => {
-  // Deactivating after the app's activity is gone (closed mid-session) rejects; that is fine.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { join, connected } = useSocket();
   const load = useCallback(() => chargingApi.getSession(sessionId), [sessionId]);
@@ -38,10 +37,8 @@ export const useActiveSession = (sessionId: string) => {
   const finished = !!session && !live && session.state !== 'unknown';
   const { markEnded } = useRunningSessions();
   const { user } = useAuth();
-  // The limit chosen on Charging Summary, saved when the start succeeded (null if started elsewhere).
   const limit = useMemo(() => readSessionLimit(sessionId), [sessionId]);
 
-  // However it ended (Stop, the charger, a poll), the "Charging in progress" bar drops it now.
   useEffect(() => {
     if (finished) markEnded(sessionId);
   }, [finished, sessionId, markEnded]);
@@ -50,7 +47,6 @@ export const useActiveSession = (sessionId: string) => {
     if (sessionId) join(sessionId);
   }, [sessionId, join]);
 
-  // meterValue's payload is unconfirmed (#34): it only triggers a reload, as in the old app.
   useSocketEvent('meterValue', () => {
     void refetch();
   });
@@ -109,7 +105,6 @@ export const useActiveSession = (sessionId: string) => {
     walletPaise: user?.walletBalancePaise ?? null,
     chip: chipFor(session?.state ?? null, live, connected, stop.phase),
     backToMap: () => router.replace(CHARGING_HREF.map),
-    // TODO(phase-6b): step 5 shows the Session Summary first, then forgets the limit.
     done: () => {
       removeSessionLimit(sessionId);
       router.replace(CHARGING_HREF.map);

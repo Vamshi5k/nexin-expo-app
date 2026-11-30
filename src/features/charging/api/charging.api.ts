@@ -161,7 +161,7 @@ export const chargingApi = {
       listed.map(item =>
         chargingApi
           .getSession(item.sessionId)
-          .then(session => (session.state === 'completed' ? null : item))
+          .then(session => (session.state === 'completed' ? null : { ...item, session }))
           .catch(() => item),
       ),
     );

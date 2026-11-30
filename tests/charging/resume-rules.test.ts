@@ -72,9 +72,10 @@ describe('getLiveSessions', () => {
       return toActiveSession({ transaction: { status: id === 'DONE' ? 1 : 2 } }, id);
     });
 
-    await expect(chargingApi.getLiveSessions()).resolves.toEqual([
-      { sessionId: 'LIVE' },
-      { sessionId: 'FLAKY' },
-    ]);
+    const live = await chargingApi.getLiveSessions();
+    expect(live.map(item => item.sessionId)).toEqual(['LIVE', 'FLAKY']);
+    // The checked session's details ride along for the bar; a failed check has none.
+    expect(live[0].session).toMatchObject({ sessionId: 'LIVE', state: 'active' });
+    expect(live[1].session).toBeUndefined();
   });
 });

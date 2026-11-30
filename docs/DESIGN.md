@@ -131,6 +131,12 @@ the driver find, start, watch or pay for a charge.
   hidden). Live numbers are tabular and cross-fade on change. Stop is pinned at the bottom as a
   danger-outline button with a short caption (no trailing period); Done replaces it once the
   session ends.
+- "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
+  a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
+  that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the
+  amount so far on the right, a chevron in a sunken circle, and a 3 pt accent progress line
+  toward the chosen limit along the bottom. Several sessions show a count and "Tap to see your
+  sessions".
 - Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
   the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in

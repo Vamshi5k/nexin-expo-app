@@ -15,7 +15,9 @@ import Animated, {
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { useTheme, withAlpha } from '@/shared/theme';
+
+import { formatPaise } from '@/shared/utils/money';
 
 import { RESUME_COPY } from '../constants/charging.constants';
 import { useResumeCharging } from '../hooks/useResumeCharging';
@@ -26,27 +28,39 @@ type ResumeChargingBarProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const PULSE_MS = 900;
+const BADGE = 40;
+const HALO_MS = 1400;
+const BAR = 3;
 
-// "Charging in progress": an accent pill that opens the live session (or the in-progress list
-// when there are several). It breathes gently while charging; still under Reduce Motion.
+// A live mini card for the running session: a bolt badge with a soft breathing halo, "Charging ·
+// 00:20:19" over the station, the amount so far, and a thin line of progress toward the limit.
+// Several sessions collapse to a count. Solid surface, still under Reduce Motion.
 const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
   const t = useTheme();
   const resume = useResumeCharging(placement);
   const reduceMotion = useReducedMotion();
-  const pulse = useSharedValue(1);
+  const halo = useSharedValue(0);
 
   useEffect(() => {
     if (!resume.visible || reduceMotion) return;
-    pulse.set(withRepeat(withTiming(0.35, { duration: PULSE_MS }), -1, true));
-    return () => cancelAnimation(pulse);
-  }, [resume.visible, reduceMotion, pulse]);
+    halo.set(withRepeat(withTiming(1, { duration: HALO_MS }), -1, false));
+    return () => cancelAnimation(halo);
+  }, [resume.visible, reduceMotion, halo]);
 
-  const dot = useAnimatedStyle(() => ({ opacity: pulse.get() }));
+  const haloStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 * (1 - halo.get()),
+    transform: [{ scale: 1 + 0.35 * halo.get() }],
+  }));
 
   if (!resume.visible) return null;
 
   const many = resume.count > 1;
+  const top = many
+    ? RESUME_COPY.many(resume.count)
+    : resume.elapsed
+      ? RESUME_COPY.live(resume.elapsed)
+      : RESUME_COPY.one;
+  const bottom = many ? RESUME_COPY.manyBody : resume.stationName;
 
   return (
     <Animated.View entering={FadeInDown} exiting={FadeOutDown} style={style}>
@@ -58,51 +72,105 @@ const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
         accessibilityLabel={many ? RESUME_COPY.many(resume.count) : RESUME_COPY.one}
         accessibilityHint={many ? RESUME_COPY.hintMany : RESUME_COPY.hint}
         style={[
-          styles.row,
+          styles.card,
           {
-            gap: t.space[3],
-            minHeight: t.layout.minTouch + t.space[1],
-            paddingLeft: t.space[2],
-            paddingRight: t.space[4],
-            borderRadius: t.radius.pill,
-            backgroundColor: t.colors.accent,
+            borderRadius: t.radius.card,
+            borderWidth: t.layout.hairline,
+            borderColor: t.colors.borderStrong,
+            backgroundColor: t.colors.surfaceRaised,
           },
         ]}
       >
         <View
           style={[
-            styles.center,
+            styles.row,
             {
-              width: t.space[8],
-              height: t.space[8],
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.accentPressed,
+              gap: t.space[3],
+              paddingVertical: t.space[2] + t.space[1] / 2,
+              paddingHorizontal: t.space[3],
             },
           ]}
         >
-          <Zap color={t.colors.onAccent} size={t.icon.control} strokeWidth={t.icon.stroke} />
+          <View style={[styles.center, { width: BADGE, height: BADGE }]}>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                StyleSheet.absoluteFill,
+                haloStyle,
+                { borderRadius: t.radius.pill, backgroundColor: t.colors.accent },
+              ]}
+            />
+            <View
+              style={[
+                styles.center,
+                StyleSheet.absoluteFill,
+                { borderRadius: t.radius.pill, backgroundColor: t.colors.accent },
+              ]}
+            >
+              <Zap
+                color={t.colors.onAccent}
+                fill={t.colors.onAccent}
+                size={t.icon.control}
+                strokeWidth={t.icon.stroke}
+              />
+            </View>
+          </View>
+
+          <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+            <AppText
+              variant="caption"
+              tabular
+              numberOfLines={1}
+              style={{ color: t.colors.accentText, fontFamily: t.type.headline.fontFamily }}
+            >
+              {top}
+            </AppText>
+            {bottom ? (
+              <AppText
+                variant="subhead"
+                numberOfLines={1}
+                style={{ fontFamily: t.type.headline.fontFamily }}
+              >
+                {bottom}
+              </AppText>
+            ) : null}
+          </View>
+
+          {!many && resume.spentPaise !== null ? (
+            <AppText variant="subhead" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
+              {formatPaise(resume.spentPaise)}
+            </AppText>
+          ) : null}
+          <View
+            style={[
+              styles.center,
+              {
+                width: t.space[6] + t.space[1],
+                height: t.space[6] + t.space[1],
+                borderRadius: t.radius.pill,
+                backgroundColor: t.colors.surfaceSunken,
+              },
+            ]}
+          >
+            <ChevronRight color={t.colors.textSecondary} size={t.icon.meta} strokeWidth={2} />
+          </View>
         </View>
-        <Animated.View
-          style={[
-            dot,
-            { width: t.space[2], height: t.space[2], borderRadius: t.radius.pill },
-            { backgroundColor: t.colors.onAccent },
-          ]}
-        />
-        <AppText
-          variant="subhead"
-          numberOfLines={1}
-          style={[
-            styles.grow,
-            { color: t.colors.onAccent, fontFamily: t.type.headline.fontFamily },
-          ]}
-        >
-          {many ? RESUME_COPY.many(resume.count) : RESUME_COPY.one}
-        </AppText>
-        <AppText variant="caption" style={{ color: t.colors.onAccent }}>
-          {RESUME_COPY.view}
-        </AppText>
-        <ChevronRight color={t.colors.onAccent} size={t.icon.meta} strokeWidth={2} />
+
+        {!many && resume.progress !== null ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ height: BAR, backgroundColor: withAlpha(t.colors.accent, 0.15) }}
+          >
+            <View
+              style={{
+                width: `${Math.round(resume.progress * 100)}%`,
+                height: BAR,
+                backgroundColor: t.colors.accent,
+              }}
+            />
+          </View>
+        ) : null}
       </AppPressable>
     </Animated.View>
   );
@@ -111,6 +179,7 @@ const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
 export default ResumeChargingBar;
 
 const styles = StyleSheet.create({
+  card: { overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },

@@ -13,6 +13,8 @@ export const CHARGING_HREF = {
 
 export const RESUME_COPY = {
   one: 'Charging in progress',
+  live: (time: string) => `Charging · ${time}`,
+  manyBody: 'Tap to see your sessions',
   many: (n: number) => `${n} sessions charging`,
   view: 'View',
   hint: 'Opens the live charging screen',
