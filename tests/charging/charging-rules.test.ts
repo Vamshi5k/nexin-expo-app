@@ -247,3 +247,25 @@ describe('isMissingConnector / isChargerNotFound', () => {
     expect(isChargerNotFound(null)).toBe(false);
   });
 });
+
+describe('taxLines (the brand tax model)', () => {
+  it('GST_SPLIT: CGST + SGST, the odd paisa to SGST so they add up', () => {
+    expect(taxLines(5401, 18, 'GST_SPLIT')).toEqual([
+      { kind: 'cgst', rate: '9', paise: 2700 },
+      { kind: 'sgst', rate: '9', paise: 2701 },
+    ]);
+    expect(taxLines(3, 5, 'GST_SPLIT').reduce((sum, line) => sum + line.paise, 0)).toBe(3);
+  });
+
+  it('SINGLE: one GST line', () => {
+    expect(taxLines(5400, 18, 'SINGLE')).toEqual([{ kind: 'gst', rate: '18', paise: 5400 }]);
+  });
+
+  it('0%: one GST (0%) line, never two empty halves', () => {
+    expect(taxLines(0, 0, 'GST_SPLIT')).toEqual([{ kind: 'gst', rate: '0', paise: 0 }]);
+  });
+
+  it('no rate from the server: one Tax line with the whole amount', () => {
+    expect(taxLines(5400, null, 'GST_SPLIT')).toEqual([{ kind: 'gst', rate: null, paise: 5400 }]);
+  });
+});

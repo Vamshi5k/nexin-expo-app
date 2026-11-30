@@ -96,7 +96,8 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
   };
   const minutes = minutesFor(estimate.kwh, powerKw);
   const taxes = taxLines(estimate.taxPaise, gstPercent, brand.taxModel);
-  const taxLabel = (kind: 'cgst' | 'sgst' | 'gst', rate: string) => {
+  const taxLabel = (kind: 'cgst' | 'sgst' | 'gst', rate: string | null) => {
+    if (rate === null) return CHARGING_COPY.tax;
     if (kind === 'cgst') return CHARGING_COPY.cgst(rate);
     if (kind === 'sgst') return CHARGING_COPY.sgst(rate);
     return CHARGING_COPY.gst(rate);

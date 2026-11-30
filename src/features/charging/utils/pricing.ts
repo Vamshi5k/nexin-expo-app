@@ -70,17 +70,23 @@ export function estimate({
   };
 }
 
-export type TaxLine = { kind: 'cgst' | 'sgst' | 'gst'; rate: string; paise: number };
+// `rate` is null when the server sent no tax %; the line is then just "Tax".
+export type TaxLine = { kind: 'cgst' | 'sgst' | 'gst'; rate: string | null; paise: number };
 
 const rateText = (n: number) => String(Math.round(n * 100) / 100);
 
-// The odd paisa goes to SGST.
+// The brand's tax model (GST_SPLIT: CGST + SGST, each half; SINGLE: one GST line). The halves
+// always add up to the total: the odd paisa goes to SGST. No rate known: one "Tax" line with the
+// whole amount. 0%: one "GST (0%)" line, never two empty halves.
 export function taxLines(
   taxPaise: number,
-  gstPercent: number,
+  gstPercent: number | null,
   model: 'GST_SPLIT' | 'SINGLE',
 ): TaxLine[] {
-  if (model === 'SINGLE') return [{ kind: 'gst', rate: rateText(gstPercent), paise: taxPaise }];
+  if (gstPercent === null) return [{ kind: 'gst', rate: null, paise: taxPaise }];
+  if (model === 'SINGLE' || gstPercent <= 0) {
+    return [{ kind: 'gst', rate: rateText(Math.max(0, gstPercent)), paise: taxPaise }];
+  }
 
   const half = Math.floor(taxPaise / 2);
   return [

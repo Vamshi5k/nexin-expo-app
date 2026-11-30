@@ -73,9 +73,3 @@ export function formatMonth(iso: string | null, locale: string): string | null {
     ? d.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
     : null;
 }
-
-// "9%" -> "9", "4.5" stays "4.5": half of the total tax rate for SGST and CGST.
-export const halfPercent = (percent: number) => {
-  const half = percent / 2;
-  return Number.isInteger(half) ? String(half) : half.toFixed(1);
-};

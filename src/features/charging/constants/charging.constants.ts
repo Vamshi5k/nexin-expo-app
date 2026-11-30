@@ -120,6 +120,7 @@ export const CHARGING_COPY = {
   cgst: (rate: string) => `CGST (${rate}%)`,
   sgst: (rate: string) => `SGST (${rate}%)`,
   gst: (rate: string) => `GST (${rate}%)`,
+  tax: 'Tax',
   total: 'Total to pay',
   wallet: 'Wallet balance',
   addMoneyLink: 'Add money',

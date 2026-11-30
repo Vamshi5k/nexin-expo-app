@@ -3,9 +3,7 @@ import { File, Paths } from 'expo-file-system';
 import { SESSION_STATUS } from '@/features/charging';
 
 import { api, unwrap, type Envelope } from '@/core/api';
-import { API_URL, CLIENT_TOKEN } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
-import { sessionStore } from '@/core/session';
 
 import type {
   ChargingSession,
@@ -98,6 +96,32 @@ export const toInvoice = (dto: InvoiceDto): Invoice => {
   };
 };
 
+const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46]; // "%PDF"
+
+export const isPdf = (bytes: Uint8Array): boolean => PDF_MAGIC.every((b, i) => bytes[i] === b);
+
+// A JSON error body's `message`, read from the bytes the server sent instead of a PDF.
+export const messageIn = (bytes: Uint8Array): string | null => {
+  const text = String.fromCharCode(...bytes.slice(0, 2000));
+  try {
+    const body = JSON.parse(text) as { message?: unknown };
+    return typeof body.message === 'string' && body.message.trim() ? body.message.trim() : null;
+  } catch {
+    return null;
+  }
+};
+
+export const invoiceNotPdf = (message: string | null) =>
+  Object.assign(new Error(message ?? 'The invoice file is not a PDF'), {
+    name: 'InvoiceNotPdf',
+    serverMessage: message,
+  });
+
+export const isInvoiceNotPdf = (
+  error: unknown,
+): error is Error & { serverMessage: string | null } =>
+  error instanceof Error && error.name === 'InvoiceNotPdf';
+
 export const historyApi = {
   getSessions: async (): Promise<ChargingSession[]> => {
     const res = await api.get<Envelope<{ transactions?: SessionDto[] | null } | null>>(
@@ -111,23 +135,20 @@ export const historyApi = {
     return toInvoice(unwrap(res));
   },
 
-  // Saves the invoice PDF into the app's documents and returns the file's uri. Sent with the
-  // signed-in token like any API call (the summary request just before keeps it fresh).
+  // Through the API client, so an expired token is refreshed like any call. Only real PDF bytes
+  // are saved (an error page never becomes a broken .pdf), into the cache: the share sheet is
+  // where the driver keeps it.
   downloadInvoicePdf: async (transactionId: string, fileName: string): Promise<string> => {
-    const token = sessionStore.getState().tokens?.accessToken;
-    const target = new File(Paths.document, fileName);
-    const file = await File.downloadFileAsync(
-      `${API_URL}${ENDPOINTS.INVOICE.PDF(transactionId)}`,
-      target,
-      {
-        headers: {
-          Accept: 'application/pdf',
-          'x-client-token': CLIENT_TOKEN,
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        idempotent: true,
-      },
-    );
+    const res = await api.get<ArrayBuffer>(ENDPOINTS.INVOICE.PDF(transactionId), {
+      responseType: 'arraybuffer',
+      headers: { Accept: 'application/pdf' },
+    });
+    const bytes = new Uint8Array(res.data);
+    if (!isPdf(bytes)) throw invoiceNotPdf(messageIn(bytes));
+
+    const file = new File(Paths.cache, fileName);
+    file.create({ overwrite: true });
+    await file.write(bytes);
     return file.uri;
   },
 };

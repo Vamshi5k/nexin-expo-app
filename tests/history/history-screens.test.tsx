@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { apiError } from '@/core/api';
 import { ChargingHistoryScreen, InvoiceScreen } from '@/features/history';
-import { historyApi } from '@/features/history/api/history.api';
+import { historyApi, invoiceNotPdf } from '@/features/history/api/history.api';
 import type { ChargingSession, Invoice } from '@/features/history/types/history.types';
 import { toast } from '@/shared/utils/toast';
 
@@ -175,7 +175,8 @@ describe('Invoice', () => {
       'file:///docs/invoice-9001.pdf',
       expect.objectContaining({ mimeType: 'application/pdf' }),
     );
-    expect(toast.success).toHaveBeenCalledWith('Invoice saved');
+    // The share sheet is the confirmation; no "saved" toast after a possible cancel.
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('a failed download says so', async () => {
@@ -186,6 +187,40 @@ describe('Invoice', () => {
     );
     expect(toast.error).toHaveBeenCalledWith("Couldn't download the invoice. Please try again.");
     expect(sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('an invoice the server has not made yet says so', async () => {
+    api.downloadInvoicePdf.mockRejectedValueOnce(apiError('Not found', 'http', 404));
+    await renderWithApp(<InvoiceScreen id="41" />);
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: 'Download Invoice' })),
+    );
+    expect(toast.error).toHaveBeenCalledWith("The invoice isn't ready yet. Try again in a minute.");
+  });
+
+  it('a non-PDF reply shows the server message', async () => {
+    api.downloadInvoicePdf.mockRejectedValueOnce(invoiceNotPdf('Invoice generation failed'));
+    await renderWithApp(<InvoiceScreen id="41" />);
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: 'Download Invoice' })),
+    );
+    expect(toast.error).toHaveBeenCalledWith('Invoice generation failed');
+    expect(sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('GST: halves add up to the total, and a missing rate shows the whole tax once', async () => {
+    api.getInvoice.mockResolvedValueOnce({ ...INVOICE, taxPaise: 5401 });
+    const odd = await renderWithApp(<InvoiceScreen id="41" />);
+    expect(await screen.findByText('CGST (9%)')).toBeTruthy();
+    expect(screen.getByText('₹27')).toBeTruthy();
+    expect(screen.getByText('₹27.01')).toBeTruthy();
+    await odd.unmount();
+
+    api.getInvoice.mockResolvedValueOnce({ ...INVOICE, taxPercent: null });
+    await renderWithApp(<InvoiceScreen id="41" />);
+    expect(await screen.findByText('Tax')).toBeTruthy();
+    expect(screen.getByText('₹54')).toBeTruthy();
+    expect(screen.queryByText(/^[CS]GST/)).toBeNull();
   });
 
   it('an active session shows a note instead of Download', async () => {
