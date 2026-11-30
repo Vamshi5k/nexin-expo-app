@@ -70,6 +70,7 @@ const session = (
       latestTransactionDetail: {
         batteryPercentage: over.batteryPercentage === undefined ? 52 : over.batteryPercentage,
         powerOffered: 24.6,
+        currentImportEv: 61,
       },
     },
     'S-77',
@@ -121,18 +122,18 @@ describe('Active Charging', () => {
     expect(screen.getByText('Kalpa_60KW_01 · CCS2')).toBeTruthy();
     expect(screen.getByLabelText('Charging')).toBeTruthy();
     // No saved limit: the session's own targetKwh is the limit.
-    expect(screen.getAllByText('4.250')).toHaveLength(2); // ring centre and the Energy stat
+    expect(screen.getAllByText('4.250')).toHaveLength(2); // main tile and Energy consumed
     expect(screen.getByText('of 8.930 kWh')).toBeTruthy();
-    expect(screen.getByText('Battery 52%')).toBeTruthy();
+    expect(screen.getByLabelText('Battery level, 52%')).toBeTruthy();
     expect(screen.getByLabelText(/^Elapsed, 00:02:0\d$/)).toBeTruthy();
-    expect(screen.getByLabelText('Energy, 4.250 kWh')).toBeTruthy();
-    expect(screen.getByLabelText('Power, 24.6 kW')).toBeTruthy();
-    expect(screen.getByLabelText('Cost, ₹95.23')).toBeTruthy();
+    // The old app's values.
+    expect(screen.getByLabelText('Amount, ₹95.23')).toBeTruthy();
     expect(screen.getByText('incl. 18% GST')).toBeTruthy();
-    expect(screen.getByLabelText('Rate, ₹18.99/kWh')).toBeTruthy();
-    expect(screen.getByLabelText(/^Started, /)).toBeTruthy();
-    expect(await screen.findByLabelText('Wallet balance, ₹1,000')).toBeTruthy();
-    expect(screen.queryByText(/Start battery|Plug/)).toBeNull();
+    expect(screen.getByLabelText('Energy consumed, 4.250 kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Power offered, 24.60 kW')).toBeTruthy();
+    expect(screen.getByLabelText('Initial charge, 35%')).toBeTruthy();
+    expect(screen.getByLabelText('EV demand, 61.00 kW')).toBeTruthy();
+    expect(screen.getByLabelText(/^Started time, /)).toBeTruthy();
     expect(screen.getByText('Updates live from the charger')).toBeTruthy();
     expect(useKeepAwake).toHaveBeenCalled();
   });
@@ -144,7 +145,7 @@ describe('Active Charging', () => {
     expect(await screen.findByText('of ₹200')).toBeTruthy();
     expect(screen.getAllByText('₹95.23').length).toBeGreaterThan(0);
     expect(screen.getByText('Kalpa_60KW_01 · Connector 1')).toBeTruthy();
-    expect(screen.getByText('Battery 52%')).toBeTruthy();
+    expect(screen.getByLabelText('Battery level, 52%')).toBeTruthy();
   });
 
   it('a battery limit shows the battery against the target and no second battery line', async () => {
@@ -153,7 +154,8 @@ describe('Active Charging', () => {
 
     expect(await screen.findByText('52%')).toBeTruthy();
     expect(screen.getByText('of 80%')).toBeTruthy();
-    expect(screen.queryByText('Battery 52%')).toBeNull();
+    // The main tile is the battery level; no second battery tile.
+    expect(screen.getAllByLabelText(/^Battery level, /)).toHaveLength(1);
   });
 
   it('with no limit known it shows the amount so far', async () => {
@@ -168,28 +170,28 @@ describe('Active Charging', () => {
     getSession.mockResolvedValue(session({ totalWh: 0, batteryPercentage: 0 }));
     await open();
 
-    expect(await screen.findByLabelText('Energy, 0.000 kWh')).toBeTruthy();
-    expect(screen.getByLabelText('Cost, ₹0')).toBeTruthy();
-    expect(screen.queryByText(/^Battery /)).toBeNull();
+    expect(await screen.findByLabelText('Energy consumed, 0.000 kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Amount, ₹0')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Battery level, /)).toBeNull();
   });
 
   it('joins the session room and reloads on every meterValue', async () => {
     await open();
-    await screen.findByText('Battery 52%');
+    await screen.findByLabelText('Battery level, 52%');
     expect(joinedRooms()).toContain('S-77');
 
     getSession.mockResolvedValue(session({ totalWh: 5100, batteryPercentage: 55 }));
     await act(async () => fakeSocket.serverEmit('meterValue', { any: 'payload' }));
 
-    expect(await screen.findByText('Battery 55%')).toBeTruthy();
-    expect(screen.getByLabelText('Energy, 5.100 kWh')).toBeTruthy();
+    expect(await screen.findByLabelText('Battery level, 55%')).toBeTruthy();
+    expect(screen.getByLabelText('Energy consumed, 5.100 kWh')).toBeTruthy();
   });
 
   it('with the socket down the chip says Reconnecting and it checks again every 15 s', async () => {
     jest.useFakeTimers();
     try {
       await open();
-      await screen.findByText('Battery 52%');
+      await screen.findByLabelText('Battery level, 52%');
       await act(async () => fakeSocket.drop());
 
       expect(await screen.findByLabelText('Reconnecting')).toBeTruthy();
@@ -221,14 +223,14 @@ describe('Active Charging', () => {
 
     expect(await screen.findByText("Couldn't load this session")).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
-    await waitFor(() => expect(screen.getByText('Battery 52%')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Battery level, 52%')).toBeTruthy());
   });
 });
 
 describe('Stop', () => {
   const openLive = async () => {
     await open();
-    await screen.findByText('Battery 52%');
+    await screen.findByLabelText('Battery level, 52%');
   };
 
   it('asks first, then stops on StopTransaction and offers Done', async () => {

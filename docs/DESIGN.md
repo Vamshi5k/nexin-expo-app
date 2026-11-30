@@ -120,18 +120,15 @@ the driver find, start, watch or pay for a charge.
   is adjustable for screen readers.
 
 ## Key screens
-- Live charging (Active Charging), immersive: the one place the accent fills a large area (by
-  request). A full-bleed hero under the status bar (light content) in a deep gradient of the
-  brand accent, darkened toward neutral 950 so near-white (neutral 50) type reads in both
-  modes, with a soft radial accent glow behind the car; success colours once ended. On it:
-  translucent solid capsules (no blur) for back and the status chip (Charging, Reconnecting,
-  Stopping, Completed), the station as the title with "charger · Connector n", the chosen-limit
-  metric in the `numeral` type (52 pt, tabular) with its "of ..." caption and the progress %,
-  our own side-view car whose battery pack fills (battery % when sent, else limit progress) with
-  a flowing shine, and capsules for elapsed time, power and battery %. A rounded sheet rises
-  over it: one stats card (Energy, Cost incl. GST, Rate) and details (Started, Wallet balance;
-  rows without data hidden). Stop is pinned at the bottom (danger outline, short caption); Done
-  replaces it once ended.
+- Live charging (Active Charging), bento grid of the old app's values: a solid top bar (round
+  back button, the station as the title with "charger · Connector n", a status chip). Then
+  tiles on raised surfaces with hairlines, each with an icon in a soft accent circle, the label
+  on top and a tabular value at the bottom: one wide accent-soft tile for the main figure
+  (battery level, energy delivered or the amount, toward the chosen limit) in the `numeral`
+  type with its "of ..." caption, progress %, a 6 pt progress bar and the elapsed time; a tall
+  Amount tile (incl. GST) beside Energy consumed over Power offered; then small tiles, two to a
+  row, for Battery level, Initial charge, EV demand and Started time (hidden without data).
+  Stop is pinned at the bottom (danger outline, short caption); Done replaces it once ended.
 - "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
   a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
   that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the

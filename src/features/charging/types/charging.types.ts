@@ -106,6 +106,8 @@ export type ActiveSession = {
   batteryPercent: number | null;
   startSoc: number | null;
   powerKw: number | null;
+  // `currentImportEv`, shown as kW like the old app (#36).
+  evDemandKw: number | null;
   targetKwh: number | null;
   helpNumber: string | null;
 };

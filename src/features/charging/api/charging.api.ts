@@ -109,6 +109,7 @@ export const toActiveSession = (dto: ActiveSessionDto, sessionId: string): Activ
     batteryPercent: num(latest.batteryPercentage) ?? (stopSoc && stopSoc > 0 ? stopSoc : null),
     startSoc: num(tx.startSoc),
     powerKw: num(latest.powerOffered),
+    evDemandKw: num(latest.currentImportEv),
     targetKwh: target && target > 0 ? target : null,
     helpNumber: text(tx.charger?.station?.helpNumber),
   };

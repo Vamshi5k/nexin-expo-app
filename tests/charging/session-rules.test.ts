@@ -61,6 +61,7 @@ describe('toActiveSession', () => {
       batteryPercent: 52,
       startSoc: 35,
       powerKw: 24.6,
+      evDemandKw: 61,
       targetKwh: 8.93,
       helpNumber: '+91 90000 00000',
     });
