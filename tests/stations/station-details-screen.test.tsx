@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
 import { Linking } from 'react-native';
 
 import { StationDetailsScreen } from '@/features/stations';
@@ -101,6 +102,7 @@ describe('StationDetailsScreen', () => {
 
     expect(screen.getByRole('tab', { name: 'Chargers', selected: true })).toBeTruthy();
     expect(screen.getByText('Charger 01')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Charger ID CRZ_01' })).toBeTruthy();
     expect(screen.getByText('DC · 60 kW · ₹18.00/kWh')).toBeTruthy();
     expect(screen.getByText('1/2 free')).toBeTruthy();
     expect(screen.getByLabelText('Connector 1, CCS2, Charging')).toBeTruthy();
@@ -174,6 +176,14 @@ describe('StationDetailsScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Copy Address' }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Address copied'));
+  });
+
+  it('the charger ID copies to the clipboard', async () => {
+    await renderStation();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Charger ID CRZ_01' }));
+
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('CRZ_01');
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Charger ID copied'));
   });
 
   it('a free connector opens charging; a busy one explains why not', async () => {

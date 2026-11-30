@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Check, Copy, EvCharger } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppConnectorIcon, AppPressable, AppText } from '@/shared/components';
@@ -11,6 +13,7 @@ import { useTheme, withAlpha } from '@/shared/theme';
 import { riseIn } from '@/shared/utils/motion';
 
 import {
+  chargerIdLabel,
   chargerName,
   connectorTitle,
   DETAILS_COPY,
@@ -28,6 +31,12 @@ type ChargerGroupProps = {
   charger: Charger;
   index: number;
   onConnectorPress: (charger: Charger, connector: Connector) => void;
+  onCopyId: (charger: Charger) => void;
+};
+
+type ChargerIdChipProps = {
+  id: string;
+  onCopy: () => void;
 };
 
 type ConnectorRowProps = {
@@ -95,19 +104,78 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   );
 };
 
+const COPIED_MS = 1500;
+
+// The id printed on the unit, so a driver can match the card and quote it to support.
+const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
+  const t = useTheme();
+  const [copied, setCopied] = useState(false);
+  const Icon = copied ? Check : Copy;
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  return (
+    <AppPressable
+      onPress={() => {
+        onCopy();
+        setCopied(true);
+      }}
+      feedback="opacity"
+      haptic="selection"
+      accessibilityRole="button"
+      accessibilityLabel={chargerIdLabel(id)}
+      accessibilityHint={DETAILS_COPY.copyChargerIdHint}
+      hitSlop={t.space[2]}
+      style={[
+        styles.row,
+        styles.chip,
+        {
+          gap: t.space[1] + t.space[1] / 2,
+          paddingLeft: t.space[2],
+          paddingRight: t.space[2] - t.space[1] / 2,
+          paddingVertical: t.space[1] / 2,
+          borderRadius: t.radius.pill,
+          borderWidth: t.layout.hairline,
+          borderColor: t.colors.border,
+          backgroundColor: t.colors.surfaceSunken,
+        },
+      ]}
+    >
+      <AppText
+        variant="caption"
+        tabular
+        numberOfLines={1}
+        style={[styles.shrink, { color: t.colors.textSecondary }]}
+      >
+        {id}
+      </AppText>
+      <Icon
+        color={copied ? t.colors.successText : t.colors.textTertiary}
+        size={t.space[3] + t.space[1] / 2}
+        strokeWidth={2}
+      />
+    </AppPressable>
+  );
+};
+
 // One charger as a single card: name and specs with the free count, a hairline, then its
 // connectors as list rows.
-const ChargerGroup = ({ charger, index, onConnectorPress }: ChargerGroupProps) => {
+const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGroupProps) => {
   const t = useTheme();
   const free = freeConnectors(charger);
   const total = charger.connectors.length;
+  const tile = t.space[10];
   const specs = chargerSpecs(charger);
 
   return (
     <Animated.View
       entering={riseIn(index + 1)}
       style={{
-        paddingHorizontal: t.space[3] + t.space[1],
+        paddingHorizontal: t.space[4],
         borderRadius: t.radius.card,
         borderWidth: t.layout.hairline,
         borderColor: t.colors.border,
@@ -115,42 +183,83 @@ const ChargerGroup = ({ charger, index, onConnectorPress }: ChargerGroupProps) =
       }}
     >
       <View
-        style={[
-          styles.row,
-          {
-            gap: t.space[3],
-            paddingVertical: t.space[3],
-            borderBottomWidth: t.layout.hairline,
-            borderBottomColor: t.colors.border,
-          },
-        ]}
+        style={{
+          gap: t.space[3],
+          paddingVertical: t.space[4],
+          borderBottomWidth: t.layout.hairline,
+          borderBottomColor: t.colors.border,
+        }}
       >
-        <View style={styles.grow}>
-          <AppText
-            variant="subhead"
-            numberOfLines={1}
-            style={{ fontFamily: t.type.headline.fontFamily }}
+        <View style={[styles.row, { gap: t.space[3] }]}>
+          <View
+            style={[
+              styles.center,
+              {
+                width: tile,
+                height: tile,
+                borderRadius: t.radius.control,
+                backgroundColor: t.colors.accentSoft,
+              },
+            ]}
           >
-            {chargerName(index)}
-          </AppText>
-          {specs ? (
-            <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
-              {specs}
-            </AppText>
+            <EvCharger
+              color={t.colors.accentText}
+              size={t.icon.control}
+              strokeWidth={t.icon.stroke}
+            />
+          </View>
+          <View style={[styles.grow, { gap: t.space[1] }]}>
+            <View style={[styles.row, { gap: t.space[2] }]}>
+              <AppText
+                variant="subhead"
+                numberOfLines={1}
+                accessibilityRole="header"
+                style={{ fontFamily: t.type.headline.fontFamily }}
+              >
+                {chargerName(index)}
+              </AppText>
+              <ChargerIdChip id={charger.chargerId} onCopy={() => onCopyId(charger)} />
+            </View>
+            {specs ? (
+              <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
+                {specs}
+              </AppText>
+            ) : null}
+          </View>
+          {total ? (
+            <View
+              style={[
+                styles.row,
+                {
+                  gap: t.space[1] + t.space[1] / 2,
+                  paddingHorizontal: t.space[2] + t.space[1] / 2,
+                  paddingVertical: t.space[1],
+                  borderRadius: t.radius.pill,
+                  backgroundColor: free ? t.colors.successSoft : t.colors.surfaceSunken,
+                },
+              ]}
+            >
+              <View
+                style={{
+                  width: t.space[1] + t.space[1] / 2,
+                  height: t.space[1] + t.space[1] / 2,
+                  borderRadius: t.radius.pill,
+                  backgroundColor: free ? t.colors.success : t.colors.textTertiary,
+                }}
+              />
+              <AppText
+                variant="caption"
+                tabular
+                style={{
+                  fontFamily: t.type.headline.fontFamily,
+                  color: free ? t.colors.successText : t.colors.textTertiary,
+                }}
+              >
+                {freeBadge(free, total)}
+              </AppText>
+            </View>
           ) : null}
         </View>
-        {total ? (
-          <AppText
-            variant="caption"
-            tabular
-            style={{
-              fontFamily: t.type.headline.fontFamily,
-              color: free ? t.colors.successText : t.colors.textTertiary,
-            }}
-          >
-            {freeBadge(free, total)}
-          </AppText>
-        ) : null}
       </View>
 
       <View style={{ paddingVertical: t.space[1] }}>
@@ -188,6 +297,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   shrink: {
+    flexShrink: 1,
+  },
+  chip: {
     flexShrink: 1,
   },
 });

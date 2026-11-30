@@ -5,7 +5,7 @@ import { apiError } from '@/core/api';
 import { sessionStore } from '@/core/session';
 import { authApi } from '@/features/auth/api/auth.api';
 import { ChargingSummaryScreen } from '@/features/charging';
-import { chargingApi } from '@/features/charging/api/charging.api';
+import { chargerNotFound, chargingApi } from '@/features/charging/api/charging.api';
 import type { ChargerSummary } from '@/features/charging/types/charging.types';
 import { vehiclesApi } from '@/features/vehicles/api/vehicles.api';
 import type { Vehicle } from '@/features/vehicles/types/vehicles.types';
@@ -263,8 +263,20 @@ describe('Charging Summary', () => {
     expect(screen.getByRole('button', { name: 'Pay ₹200 & start' })).toBeDisabled();
   });
 
+  it('a faulted connector says it is out of service, not busy', async () => {
+    getCharger.mockResolvedValueOnce({
+      ...CHARGER,
+      connectorState: 'faulted',
+      connectorLabel: 'Faulted - Door Open',
+    });
+    await open();
+    expect(await screen.findByText('This connector is out of service right now')).toBeTruthy();
+    expect(screen.getByLabelText('Faulted - Door Open')).toBeTruthy();
+    expect(screen.queryByText('This connector is busy right now')).toBeNull();
+  });
+
   it('error with Retry, and an incomplete link', async () => {
-    getCharger.mockRejectedValueOnce(apiError('Charger not found', 'http', 404));
+    getCharger.mockRejectedValueOnce(apiError('Server error', 'http', 500));
     const failed = await open();
     expect(await screen.findByText("Couldn't load charger")).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Retry' })));
@@ -278,5 +290,40 @@ describe('Charging Summary', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Find a station' }));
     expect(router.replace).toHaveBeenCalledWith('/(app)/(tabs)/home');
     expect(getCharger).toHaveBeenCalledTimes(2);
+  });
+
+  it('an unknown charger from a scan says so and offers the scanner, never a blank screen', async () => {
+    getCharger.mockRejectedValue(apiError('Not found', 'http', 404));
+    await renderWithApp(<ChargingSummaryScreen chargerId="999" connectorId="1" fromScan />);
+
+    expect(await screen.findByText('Charger not found')).toBeTruthy();
+    expect(
+      screen.getByText(
+        "We couldn't find this charger or connector. Check the QR code and scan again.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/undefined/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan again' }));
+    expect(router.replace).toHaveBeenCalledWith('/(app)/scan');
+  });
+
+  it('a missing connector from a station points back to the station list', async () => {
+    getCharger.mockRejectedValue(chargerNotFound());
+    await open();
+
+    expect(await screen.findByText('Charger not found')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Find a station' }));
+    expect(router.replace).toHaveBeenCalledWith('/(app)/(tabs)/home');
+  });
+
+  it('a failed load after a scan offers Retry and the scanner', async () => {
+    getCharger.mockRejectedValue(apiError('Network Error', 'network'));
+    await renderWithApp(<ChargingSummaryScreen chargerId="13" connectorId="1" fromScan />);
+
+    expect(await screen.findByText("Couldn't load charger")).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan again' }));
+    expect(router.replace).toHaveBeenCalledWith('/(app)/scan');
   });
 });

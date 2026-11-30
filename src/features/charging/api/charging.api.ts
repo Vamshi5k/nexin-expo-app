@@ -1,6 +1,6 @@
 import { toConnectorStatus } from '@/features/stations';
 
-import { api, unwrap, type Envelope } from '@/core/api';
+import { api, statusOf, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
 import { rupeesToPaise } from '@/shared/utils/money';
 
@@ -14,6 +14,24 @@ const text = (v: string | number | null | undefined) => {
 const num = (v: number | string | null | undefined) => {
   const n = typeof v === 'string' ? Number(v) : v;
   return typeof n === 'number' && Number.isFinite(n) ? n : null;
+};
+
+export const chargerNotFound = () =>
+  Object.assign(new Error('Charger not found'), { name: 'ChargerNotFound' });
+
+export const isChargerNotFound = (error: unknown): boolean =>
+  (error instanceof Error && error.name === 'ChargerNotFound') || statusOf(error) === 404;
+
+// No charger, or it lists its connectors and the asked one isn't among them (e.g. a QR code for
+// a connector that was removed). Without this the summary would show the first connector.
+export const isMissingConnector = (
+  dto: ChargerSummaryDto | null | undefined,
+  connectorId: string,
+): boolean => {
+  if (!dto) return true;
+
+  const ids = (dto.connectors ?? []).map(c => text(c.connectorId)).filter(Boolean);
+  return ids.length > 0 && !ids.includes(connectorId);
 };
 
 // Fall back to the requested ids when the charger leaves the connector out.
@@ -47,6 +65,8 @@ export const chargingApi = {
     const res = await api.get<Envelope<ChargerSummaryDto>>(ENDPOINTS.STATIONS.CHARGER(chargerId), {
       params: { connectorId },
     });
-    return toChargerSummary(unwrap(res), { chargerId, connectorId });
+    const dto = unwrap(res);
+    if (isMissingConnector(dto, connectorId)) throw chargerNotFound();
+    return toChargerSummary(dto, { chargerId, connectorId });
   },
 };

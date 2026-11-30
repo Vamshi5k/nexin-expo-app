@@ -155,9 +155,11 @@ the driver find, start, watch or pay for a charge.
     tiles; a Route tile ("1.9 km · 4 min drive") with a dark circle that opens directions.
   - Chargers / Info segmented tabs (white track, dark thumb, "04" count) pin under a solid
     header with the name and "● status · address" once scrolled.
-  - Chargers tab: one flat card per charger, no boxes inside it. Header: "Charger 01" and
-    "DC · 60 kW · ₹18.99/kWh", with "1/2 free" as plain text (success when something is free,
-    tertiary when not), then a hairline. Each connector is a list row with dividers inset
+  - Chargers tab: one card per charger. Header: an accent-soft charger tile, "Charger 01"
+    with the charger's id beside it in a sunken pill with a copy icon (tap copies it; the
+    icon turns into a success check), "DC · 60 kW · ₹18.99/kWh" as one caption line under
+    them, and "1/2 free" as a soft pill with a dot on the right (success when something is
+    free, sunken and tertiary when not), then a hairline. Each connector is a list row with dividers inset
     past the icon: the plug on a soft status-tinted circle, the type over a light line
     ("Connector 1", or "20% · time to full" while charging; estimates past a day are
     hidden), and on the right the status as a glowing dot plus coloured text, no pill (the
@@ -183,7 +185,9 @@ the driver find, start, watch or pay for a charge.
   delete, bell). Delete Account is a red row on its own card.
 - Connector status colours come from `brand.connectorStatusColors` (CruzeEV defaults) as
   `t.colors.status.connector.<state>` with `main` (pill dot) and `tint` (card wash); labels
-  follow the CruzeEV app (Suspended EV, Suspended EVSE, Engaged; Offline shows "Unavailable").
+  follow the CruzeEV app (Suspended EV, Suspended EVSE, Engaged), except Offline, which says
+  "Offline". A sub-status keeps its detail ("Faulted-DoorOpen" -> "Faulted - Door Open").
+  Status text uses one shade per colour family (`statusInk`) on every screen.
 
 ## Splash, onboarding, auth and first-run setup (flat)
 - Completely flat: no shadows, glows or blurs. Shape comes from flat fills (accent,

@@ -1,4 +1,10 @@
-import { toChargerSummary } from '@/features/charging/api/charging.api';
+import { apiError } from '@/core/api';
+import {
+  chargerNotFound,
+  isChargerNotFound,
+  isMissingConnector,
+  toChargerSummary,
+} from '@/features/charging/api/charging.api';
 import { BATTERY_DEFAULT } from '@/features/charging/constants/charging.constants';
 import type { ChargeInputs } from '@/features/charging/types/charging.types';
 import {
@@ -216,5 +222,28 @@ describe('toChargerSummary', () => {
       gstPercent: 0,
       connectorState: 'unknown',
     });
+  });
+});
+
+describe('isMissingConnector / isChargerNotFound', () => {
+  it('flags no charger, or a listed charger without the asked connector', () => {
+    expect(isMissingConnector(null, '1')).toBe(true);
+    expect(
+      isMissingConnector({ connectors: [{ connectorId: 1 }, { connectorId: '2' }] }, '3'),
+    ).toBe(true);
+    expect(
+      isMissingConnector({ connectors: [{ connectorId: 1 }, { connectorId: '2' }] }, '2'),
+    ).toBe(false);
+    // Connectors without ids keep the old fallback.
+    expect(isMissingConnector({ connectors: [{ portType: 'CCS2' }] }, '2')).toBe(false);
+    expect(isMissingConnector({}, '2')).toBe(false);
+  });
+
+  it('treats a 404 and the missing-connector error as not found, nothing else', () => {
+    expect(isChargerNotFound(chargerNotFound())).toBe(true);
+    expect(isChargerNotFound(apiError('Not found', 'http', 404))).toBe(true);
+    expect(isChargerNotFound(apiError('Server error', 'http', 500))).toBe(false);
+    expect(isChargerNotFound(apiError('Network Error', 'network'))).toBe(false);
+    expect(isChargerNotFound(null)).toBe(false);
   });
 });

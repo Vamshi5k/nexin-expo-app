@@ -2,28 +2,28 @@
 
 Phase numbers follow the project prompts, not BLUEPRINT.md section 7:
 
-| Phase  | Scope                                                                                     | Blueprint section 7       | Status                                                |
-| ------ | ----------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------- |
-| 0      | Template and white-label brand layer                                                      | part of Phase 0           | Done                                                  |
-| 1      | Foundation (theme, UI kit, core api/session/storage, root layout) + UI refresh            | Phase 0                   | Done, tag `phase-1-done`                              |
-| 2      | Client config and consumer auth (A1-A4, A9)                                               | Phase 1                   | Merged to `main`; device check open                   |
-| fix    | Setup resume, fleet login (F1-F2), shared back button                                     | Phase 1 + part of Phase 8 | Merged to `main` (PR #3)                              |
-| 2b     | First-run setup (A5-A8)                                                                   | Phase 2                   | Merged to `main`; device check open                   |
-| 3a     | Tab bar and Map home (B0, B1)                                                             | Phase 3 (part)            | Merged to `main`                                      |
-| 3b     | Station Details (B3)                                                                      | Phase 3 (part)            | Merged to `main`                                      |
-| 3c     | Stations tab (B2)                                                                         | Phase 3 (part)            | Merged to `main`                                      |
-| 4a     | Wallet, Wallet History, Add Money with Razorpay (D1-D3)                                   | Phase 5                   | Merged to `main`; real payment not run                |
-| 7a, 7b | Profile tab and Edit Profile (E1, E2)                                                     | Phase 7 (part)            | Merged to `main`                                      |
-| 4      | My Vehicles, Add and Edit Vehicle (E3-E5)                                                 | Phase 4                   | Merged to `main` (PR #8)                              |
-| 7c     | Charging History and Invoice (E6, C5)                                                     | Phase 7 + Phase 6 (part)  | Merged to `main` (PR #8)                              |
-| 7d, 7e | Favourite Spots and Notifications (E7, E8)                                                | Phase 7 (part)            | Merged to `main` (PR #8)                              |
-| 6a     | Charging Summary (C2) and the map's nearby sheet                                          | Phase 6 (part)            | Branch `feat/charging-summary`, PR open; Android only |
-| 6b     | Start, socket, QR Scanner, Active Charging, Session Summary, Auto Charge (C1, C3, C4, C6) | Phase 6 (rest)            | Not started                                           |
-| 8      | Fleet Home, Sessions, Invoice, Profile, Edit Profile (F3-F7)                              | Phase 8 (rest)            | Not started; Fleet Home is a placeholder              |
-| 9      | Push (FCM), deep links, update prompt, Sentry, store builds                               | Phase 9                   | Not started                                           |
+| Phase  | Scope                                                                                     | Blueprint section 7       | Status                                          |
+| ------ | ----------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------- |
+| 0      | Template and white-label brand layer                                                      | part of Phase 0           | Done                                            |
+| 1      | Foundation (theme, UI kit, core api/session/storage, root layout) + UI refresh            | Phase 0                   | Done, tag `phase-1-done`                        |
+| 2      | Client config and consumer auth (A1-A4, A9)                                               | Phase 1                   | Merged to `main`; device check open             |
+| fix    | Setup resume, fleet login (F1-F2), shared back button                                     | Phase 1 + part of Phase 8 | Merged to `main` (PR #3)                        |
+| 2b     | First-run setup (A5-A8)                                                                   | Phase 2                   | Merged to `main`; device check open             |
+| 3a     | Tab bar and Map home (B0, B1)                                                             | Phase 3 (part)            | Merged to `main`                                |
+| 3b     | Station Details (B3)                                                                      | Phase 3 (part)            | Merged to `main`                                |
+| 3c     | Stations tab (B2)                                                                         | Phase 3 (part)            | Merged to `main`                                |
+| 4a     | Wallet, Wallet History, Add Money with Razorpay (D1-D3)                                   | Phase 5                   | Merged to `main`; real payment not run          |
+| 7a, 7b | Profile tab and Edit Profile (E1, E2)                                                     | Phase 7 (part)            | Merged to `main`                                |
+| 4      | My Vehicles, Add and Edit Vehicle (E3-E5)                                                 | Phase 4                   | Merged to `main` (PR #8)                        |
+| 7c     | Charging History and Invoice (E6, C5)                                                     | Phase 7 + Phase 6 (part)  | Merged to `main` (PR #8)                        |
+| 7d, 7e | Favourite Spots and Notifications (E7, E8)                                                | Phase 7 (part)            | Merged to `main` (PR #8)                        |
+| 6a     | Charging Summary (C2) and the map's nearby sheet                                          | Phase 6 (part)            | Merged to `main` (PR #9)                        |
+| 6b     | Start, socket, QR Scanner, Active Charging, Session Summary, Auto Charge (C1, C3, C4, C6) | Phase 6 (rest)            | In progress: C1 QR Scanner on `feat/qr-scanner` |
+| 8      | Fleet Home, Sessions, Invoice, Profile, Edit Profile (F3-F7)                              | Phase 8 (rest)            | Not started; Fleet Home is a placeholder        |
+| 9      | Push (FCM), deep links, update prompt, Sentry, store builds                               | Phase 9                   | Not started                                     |
 
-Dark mode polish (palette, dark map style, switch knobs) is on `feat/dark-mode`, not pushed; it
-goes up as its own PR after `feat/charging-summary` is merged.
+Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance are merged
+(PR #10).
 
 ## Pending
 
@@ -31,7 +31,7 @@ goes up as its own PR after `feat/charging-summary` is merged.
 
 - Start a session: `POST /ocpp/start` is behind `START_CHARGING_ENABLED = false` (#31, #32).
 - Socket.IO client (`socket.io-client` not installed), the Preparing sheet with its 90 s timeout.
-- QR Scanner (C1): `/scan` is a placeholder; `expo-camera` is installed. QR id format is #30.
+- QR Scanner (C1): built on `feat/qr-scanner`; the QR format and manual id entry wait on #30.
 - Active Charging (C3): ring, live stats, Stop with confirm, keep-awake, stop timeout fallback.
 - Charging Session Summary (C4) with the receipt PDF; Auto Charge sheet and screen (C6).
 - "Resume charging" on the tabs from the running transaction.
@@ -864,3 +864,30 @@ and Active Charging are phase 6b.
 backend: Demo Charging Station → Connector 1 → the real charger (DC 60 kW CCS2, ₹18.99/kWh),
 ₹500 → ₹423.73 + ₹38.13 + ₹38.14, Battery 25 → 80 % on the primary vehicle, both slider thumbs
 dragged, the Insufficient Balance sheet and Add Money prefilled. Not yet seen on iOS.
+
+## Phase 6b: QR Scanner (C1) (branch `feat/qr-scanner`, 2026-11-30)
+
+- `/scan` opens `QrScannerScreen`: full-screen `CameraView` (QR only), a dimmed scan frame
+  with four static accent corners, Close, the "QR Scanner" title, a torch toggle and the hint
+  "Align QR code within the frame". The controls float on `AppGlass`, so they read in light and
+  dark mode.
+- Camera permission (`useCameraAccess`, on `src/core/permissions.ts`): "Allow Camera" first,
+  "Open Settings" when blocked (with the iOS settings path), "Not now" leaves. It checks again
+  when the app returns from Settings. Copy from screen-audit 4.11 with the runtime brand name.
+- `parseChargerQr` (`charging/utils/qr.ts`) is the only place the QR format lives (#30).
+  Connectors with more than one digit work (the old app took the last character); anything else
+  shows "Not a charger QR code" with Scan again.
+- A valid code: success haptic, then `replace` to Charging Summary with `from=scan`. Only the
+  first read counts. The torch turns off on blur, Close, a scan or the app going to background;
+  the camera pauses while the screen is covered.
+- Charging Summary: a 404, or a charger that lists its connectors without the asked one, now
+  shows "Charger not found" (it used to fall back to the first connector). After a scan its
+  error states offer Scan again; from a station, Find a station.
+- Removed the unused `PLACEHOLDER_COPY` from the home feature.
+
+**Deviations**: no animated laser line (static corners); no manual "Enter charger ID" yet
+(waits on #30).
+
+**Open questions**: #30 (charger id in the QR, connector parameter, real QR samples).
+
+**Verified**: tsc, expo lint, jest (72 suites, 580 tests). Not yet on a device.

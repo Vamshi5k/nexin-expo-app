@@ -4,36 +4,15 @@ import { AppText } from '@/shared/components';
 
 import StatusDot from './StatusDot';
 
-import { useTheme, type Theme } from '@/shared/theme';
+import { useTheme } from '@/shared/theme';
 
 import type { ConnectorState } from '@brand/schema';
+
+import { statusInk } from '../utils/connector';
 
 type StatusLabelProps = {
   label: string;
   state: ConnectorState;
-};
-
-// Text colour per state: a readable shade of the badge's own colour family.
-const inkFor = (t: Theme, state: ConnectorState) => {
-  switch (state) {
-    case 'available':
-      return t.colors.successText;
-    case 'charging':
-    case 'finishing':
-    case 'engaged':
-      return t.colors.accentText;
-    case 'preparing':
-    case 'suspendedEv':
-    case 'suspendedEvse':
-    case 'reserved':
-      return t.colors.warningText;
-    case 'unavailable':
-    case 'faulted':
-    case 'offline':
-      return t.colors.dangerText;
-    default:
-      return t.colors.textSecondary;
-  }
 };
 
 // A glowing dot in the state's colour and the label in a readable shade of it, with no pill
@@ -48,7 +27,7 @@ const StatusLabel = ({ label, state }: StatusLabelProps) => {
       <AppText
         variant="caption"
         numberOfLines={1}
-        style={[styles.shrink, { color: inkFor(t, state) }]}
+        style={[styles.shrink, { color: t.colors[statusInk(state)] }]}
       >
         {label}
       </AppText>

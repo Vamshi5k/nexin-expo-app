@@ -20,28 +20,64 @@ const OCPP: Record<string, ConnectorStatus> = {
   faulted: { state: 'faulted', label: 'Faulted' },
 };
 
-// No heartbeat: the old app had no connector entry and its fallback showed "Unavailable" in red.
+// No heartbeat. The old app showed "Unavailable" here; the driver now sees what it is.
 const OFFLINE_KEYS = ['offline', 'inactive', 'outoforder', 'inoperative', 'removed'];
-const OFFLINE: ConnectorStatus = { state: 'offline', label: 'Unavailable' };
+const OFFLINE: ConnectorStatus = { state: 'offline', label: 'Offline' };
 
 const UNKNOWN_LABEL = 'Unknown';
 
 const key = (value: string) => value.toLowerCase().replace(/[\s_-]/g, '');
 
+// "DoorOpen" -> "Door Open".
+const words = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+
 /**
- * Raw OCPP status -> what the driver sees. "Faulted - Door Open" keeps its full text with the
- * Faulted colours, like the old app; codes nobody knows show their raw text in the unknown grey.
+ * Raw OCPP status -> what the driver sees. A sub-status ("Faulted - Door Open",
+ * "Faulted-DoorOpen") keeps its detail with the main status's colours; codes nobody knows show
+ * their raw text in the unknown grey.
  */
 export function toConnectorStatus(raw: string | null | undefined): ConnectorStatus {
   const text = (raw ?? '').trim();
   const direct = OCPP[key(text)];
   if (direct) return direct;
 
-  const prefix = OCPP[key(text.split(/\s+-\s+|:/)[0] ?? '')];
-  if (prefix && text) return { state: prefix.state, label: text };
+  const [head = '', ...rest] = text.split(/\s*-\s*|:/);
+  const prefix = OCPP[key(head)];
+  if (prefix) {
+    const detail = words(rest.filter(Boolean).join(' '));
+    return { state: prefix.state, label: detail ? `${prefix.label} - ${detail}` : prefix.label };
+  }
 
   if (OFFLINE_KEYS.includes(key(text))) return OFFLINE;
   return { state: 'unknown', label: text || UNKNOWN_LABEL };
+}
+
+export type StatusInk =
+  'successText' | 'accentText' | 'warningText' | 'dangerText' | 'textSecondary';
+
+// Text colour per state, a readable shade of its dot's colour family. Both the Station Details
+// rows and the Charging Summary pill use it, so a status reads the same everywhere.
+const INK: Record<ConnectorState, StatusInk> = {
+  available: 'successText',
+  charging: 'accentText',
+  finishing: 'accentText',
+  engaged: 'accentText',
+  preparing: 'warningText',
+  suspendedEv: 'warningText',
+  suspendedEvse: 'warningText',
+  reserved: 'warningText',
+  unavailable: 'dangerText',
+  faulted: 'dangerText',
+  offline: 'dangerText',
+  unknown: 'textSecondary',
+};
+
+export function statusInk(state: ConnectorState): StatusInk {
+  return INK[state];
+}
+
+export function isOutOfService(state: ConnectorState): boolean {
+  return state === 'unavailable' || state === 'faulted' || state === 'offline';
 }
 
 // Only these two can start a session, same rule as the old app.

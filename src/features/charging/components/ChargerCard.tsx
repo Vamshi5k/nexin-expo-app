@@ -4,6 +4,8 @@ import { Gauge, PlugZap, Tag, Zap } from 'lucide-react-native';
 
 import { AppConnectorIcon, AppText } from '@/shared/components';
 
+import { isOutOfService, statusInk } from '@/features/stations';
+
 import { useTheme, withAlpha } from '@/shared/theme';
 
 import { formatRate } from '@/shared/utils/money';
@@ -18,11 +20,12 @@ type ChargerCardProps = {
 
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const t = useTheme();
-  const ink = t.colors.textPrimary;
+  const strong = t.colors.textPrimary;
   const muted = t.colors.textSecondary;
   const status = t.colors.status.connector[charger.connectorState].main;
-  // Status colours are too light for text on white.
-  const statusInk = startable ? t.colors.successText : t.colors.textSecondary;
+  // Status colours are too light for text on white; same shade as the Station Details rows.
+  const ink = t.colors[statusInk(charger.connectorState)];
+  const down = isOutOfService(charger.connectorState);
   const iconProps = { color: t.colors.accentText, size: 12, strokeWidth: 2 };
   const cells = [
     { label: CHARGING_COPY.type, value: charger.powerType, icon: <Zap {...iconProps} /> },
@@ -56,7 +59,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
     >
       <View style={[styles.top, { gap: t.space[3] }]}>
         <View style={[styles.grow, { gap: t.space[1] }]}>
-          <AppText variant="headline" numberOfLines={2} style={{ color: ink }}>
+          <AppText variant="headline" numberOfLines={2} style={{ color: strong }}>
             {charger.stationName || charger.chargerId}
           </AppText>
           <AppText variant="caption" numberOfLines={1} style={{ color: muted }}>
@@ -94,7 +97,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
           <AppText
             variant="caption"
             numberOfLines={1}
-            style={{ color: statusInk, fontFamily: t.type.headline.fontFamily }}
+            style={{ color: ink, fontFamily: t.type.headline.fontFamily }}
           >
             {charger.connectorLabel}
           </AppText>
@@ -137,7 +140,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
                 tabular
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={{ color: ink, fontFamily: t.type.headline.fontFamily }}
+                style={{ color: strong, fontFamily: t.type.headline.fontFamily }}
               >
                 {cell.value ?? '–'}
               </AppText>
@@ -151,12 +154,14 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
 
       <View style={[styles.row, { gap: t.space[2] }]}>
         <PlugZap
-          color={startable ? t.colors.accentText : t.colors.warningText}
+          color={
+            startable ? t.colors.accentText : down ? t.colors.dangerText : t.colors.warningText
+          }
           size={t.icon.meta}
           strokeWidth={t.icon.stroke}
         />
         <AppText variant="caption" numberOfLines={1} style={[styles.grow, { color: muted }]}>
-          {startable ? CHARGING_COPY.ready : CHARGING_COPY.busy}
+          {startable ? CHARGING_COPY.ready : down ? CHARGING_COPY.outOfService : CHARGING_COPY.busy}
         </AppText>
       </View>
     </View>

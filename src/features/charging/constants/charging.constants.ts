@@ -3,6 +3,41 @@ import type { BatteryRange, ChargeMode } from '../types/charging.types';
 export const CHARGING_HREF = {
   map: '/(app)/(tabs)/home',
   addVehicle: '/(app)/vehicles/add',
+  summary: '/(app)/charging-summary',
+  scan: '/(app)/scan',
+} as const;
+
+// TODO(backend): #30, the exact charger QR format. The old app reads
+// `<host>/charger-details/<chargerId>?connectorId=<n>`.
+export const QR_CHARGER_SEGMENT = 'charger-details';
+export const QR_CONNECTOR_PARAM = 'connectorId';
+
+// Tells Charging Summary the ids came from a scan, so its error states offer the scanner again.
+export const SCAN_SOURCE = 'scan';
+// Share of the screen width the scan window takes.
+export const SCAN_FRAME_RATIO = 0.72;
+
+export const SCANNER_COPY = {
+  title: 'QR Scanner',
+  hint: 'Align QR code within the frame',
+  close: 'Close',
+  torchOn: 'Turn on flashlight',
+  torchOff: 'Turn off flashlight',
+  askLabel: 'Camera Permission',
+  askTitle: 'Scan QR Codes Instantly',
+  askBody: (app: string) =>
+    `${app} uses your camera to scan QR codes in real time. No images are stored or transmitted.`,
+  allow: 'Allow Camera',
+  blockedLabel: 'Access Required',
+  blockedTitle: 'Enable Camera Access',
+  blockedBody: (app: string) =>
+    `Camera access was previously denied. Open Settings and enable camera for ${app} to continue.`,
+  openSettings: 'Open Settings',
+  settingsPath: (app: string) => `Settings › ${app} › Camera`,
+  notNow: 'Not now',
+  invalidTitle: 'Not a charger QR code',
+  invalidBody: "Scan the QR code on the charger's screen or label.",
+  scanAgain: 'Scan again',
 } as const;
 
 // The old app's default range.
@@ -46,6 +81,7 @@ export const CHARGING_COPY = {
   minutes: 'minutes',
   batteryTile: 'Battery',
   busy: 'This connector is busy right now',
+  outOfService: 'This connector is out of service right now',
   vehicle: 'Vehicle',
   noVehicle: 'Add a vehicle',
   noVehicleHint: 'For battery estimates',
@@ -78,6 +114,10 @@ export const CHARGING_COPY = {
   loadError: "Couldn't load charger",
   missing: 'This charger link is incomplete. Pick a connector from the station.',
   backToMap: 'Find a station',
+  notFound: 'Charger not found',
+  notFoundBody: "We couldn't find this charger or connector. Check the QR code and scan again.",
+  notFoundFromStation: "This connector isn't available any more. Pick another from the station.",
+  scanAgain: 'Scan again',
   retry: 'Retry',
   vehiclesError: "Couldn't load your vehicles. Battery estimates may be off.",
   selectVehicle: 'Select vehicle',

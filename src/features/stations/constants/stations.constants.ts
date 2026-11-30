@@ -152,6 +152,8 @@ export const DETAILS_COPY = {
   mapPreview: 'Map preview, opens directions',
   copy: 'Copy',
   copied: 'Address copied',
+  chargerIdCopied: 'Charger ID copied',
+  copyChargerIdHint: 'Copies the charger ID',
   access: 'Access',
   openingHours: 'Opening hours',
   photo: 'Station photo',
@@ -170,6 +172,7 @@ export const chargerTitle = (index: number) => `Charger ${index + 1}`;
 export const chargerName = (index: number) => `Charger ${String(index + 1).padStart(2, '0')}`;
 export const connectorTitle = (connectorId: string) => `Connector ${connectorId}`;
 export const freeBadge = (free: number, total: number) => `${free}/${total} free`;
+export const chargerIdLabel = (id: string) => `Charger ID ${id}`;
 export const connectorBusy = (status: string) => `Connector is currently ${status}`;
 
 export const pageLabel = (page: number, total: number) => `Photo ${page} of ${total}`;

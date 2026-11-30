@@ -3,7 +3,9 @@ import type { Charger } from '@/features/stations/types/stations.types';
 import {
   canStartCharging,
   chargingProgress,
+  isOutOfService,
   sortChargers,
+  statusInk,
   toConnectorStatus,
 } from '@/features/stations/utils/connector';
 import { mapsAppUrls } from '@/features/stations/utils/directions';
@@ -25,7 +27,8 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     ['Engaged', 'engaged', 'Engaged', '#1A8F99', '#00C8D0'],
     ['Unavailable', 'unavailable', 'Unavailable', '#EF4444', '#D32F2F'],
     ['Faulted', 'faulted', 'Faulted', '#D32F2F', '#D32F2F'],
-    ['Offline', 'offline', 'Unavailable', '#D32F2F', '#D32F2F'],
+    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#D32F2F', '#D32F2F'],
+    ['Offline', 'offline', 'Offline', '#D32F2F', '#D32F2F'],
   ])('%s -> %s "%s"', (raw, state, label, main, tint) => {
     const status = toConnectorStatus(raw);
     expect(status).toEqual({ state, label });
@@ -37,11 +40,26 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     expect(toConnectorStatus('FAULTED').state).toBe('faulted');
   });
 
-  it('"Faulted - Door Open" keeps its full text with the Faulted colours', () => {
-    expect(toConnectorStatus('Faulted - Door Open')).toEqual({
-      state: 'faulted',
-      label: 'Faulted - Door Open',
-    });
+  it('a sub-status keeps its detail with the main colours, however it is written', () => {
+    for (const raw of ['Faulted - Door Open', 'Faulted-DoorOpen', 'faulted:DoorOpen']) {
+      expect(toConnectorStatus(raw)).toEqual({ state: 'faulted', label: 'Faulted - Door Open' });
+    }
+    expect(toConnectorStatus('Faulted -')).toEqual({ state: 'faulted', label: 'Faulted' });
+  });
+
+  it('text colour follows the dot colour family, the same on every screen', () => {
+    expect(statusInk('available')).toBe('successText');
+    expect(statusInk('charging')).toBe('accentText');
+    expect(statusInk('finishing')).toBe('accentText');
+    for (const s of ['preparing', 'suspendedEv', 'suspendedEvse', 'reserved'] as const) {
+      expect(statusInk(s)).toBe('warningText');
+    }
+    for (const s of ['unavailable', 'faulted', 'offline'] as const) {
+      expect(statusInk(s)).toBe('dangerText');
+      expect(isOutOfService(s)).toBe(true);
+    }
+    expect(isOutOfService('charging')).toBe(false);
+    expect(statusInk('unknown')).toBe('textSecondary');
   });
 
   it('unknown codes show their raw text in the unknown grey, never crash', () => {
