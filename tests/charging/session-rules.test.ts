@@ -5,7 +5,6 @@ import {
   formatKwh,
   limitView,
   ringCenter,
-  ringProgress,
   shownBattery,
   spentPaise,
   toSessionState,
@@ -103,13 +102,6 @@ describe('session rules', () => {
     expect(spentPaise(4.25, 1899, 18)).toBe(9523);
     expect(spentPaise(0, 1899, 18)).toBe(0);
     expect(spentPaise(1, 1000, 0)).toBe(1000);
-  });
-
-  it('the ring follows battery %, else kWh against the target, else nothing', () => {
-    expect(ringProgress({ batteryPercent: 52, kwh: 4, targetKwh: 10 })).toBe(0.52);
-    expect(ringProgress({ batteryPercent: null, kwh: 4, targetKwh: 10 })).toBe(0.4);
-    expect(ringProgress({ batteryPercent: null, kwh: 12, targetKwh: 10 })).toBe(1);
-    expect(ringProgress({ batteryPercent: null, kwh: 4, targetKwh: null })).toBeNull();
   });
 
   it('elapsed time and kWh read well', () => {

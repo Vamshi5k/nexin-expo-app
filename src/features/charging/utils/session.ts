@@ -17,17 +17,6 @@ export function spentPaise(kwh: number, ratePaise: number, taxPercent: number): 
   return Math.round(kwh * ratePaise * (1 + taxPercent / 100));
 }
 
-// 0..1 for the ring: battery % when the charger reports it (DC), else kWh against the session's
-// target. Null when neither is known; the old app assumed 20 kWh, which made the ring lie.
-export function ringProgress(
-  session: Pick<ActiveSession, 'batteryPercent' | 'kwh' | 'targetKwh'>,
-): number | null {
-  if (session.batteryPercent !== null)
-    return Math.min(1, Math.max(0, session.batteryPercent / 100));
-  if (session.targetKwh) return Math.min(1, session.kwh / session.targetKwh);
-  return null;
-}
-
 // "01:02:03" since the session started.
 export function elapsed(startedAt: number | null, now: number): string {
   const total = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
