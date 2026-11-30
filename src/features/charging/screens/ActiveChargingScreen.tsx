@@ -28,7 +28,7 @@ type ActiveChargingScreenProps = {
 type Figure = { label: string; value: string | null; unit?: string };
 type ShownFigure = Figure & { value: string };
 
-const OVERLAP = 28;
+const OVERLAP = 24;
 
 // Station Details' layout for a live session: the ring is the hero on a brand wash, a rounded
 // sheet rises over it with the station, the amount so far and the figures, and Stop (or Done)
@@ -39,7 +39,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const { width } = useWindowDimensions();
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
-  const ringSize = Math.min(176, Math.round(width * 0.44));
+  const ringSize = Math.min(148, Math.round(width * 0.38));
   const battery = session?.batteryPercent ?? null;
 
   const figures: (Figure | null)[] = session
@@ -92,11 +92,8 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
 
     return (
       <>
-        <Animated.View
-          entering={riseIn(0)}
-          style={{ gap: t.space[1] / 2, marginBottom: t.space[1] }}
-        >
-          <AppText variant="title3" accessibilityRole="header" numberOfLines={2}>
+        <Animated.View entering={riseIn(0)} style={{ gap: t.space[1] / 2 }}>
+          <AppText variant="headline" accessibilityRole="header" numberOfLines={2}>
             {session.stationName || SESSION_COPY.title}
           </AppText>
           <AppText variant="caption" tone="secondary" numberOfLines={1}>
@@ -166,7 +163,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     if (!session) return null;
     if (!live.live) {
       // TODO(phase-6b): step 5 opens the Session Summary here.
-      return <AppButton label={STOP_COPY.done} onPress={live.backToMap} fullWidth />;
+      return <AppButton label={STOP_COPY.done} size="medium" onPress={live.backToMap} fullWidth />;
     }
     if (stop.phase === 'slow') {
       return (
@@ -190,7 +187,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
               {STOP_COPY.slowBody}
             </AppText>
           </View>
-          <AppButton label={STOP_COPY.retry} onPress={stop.retry} fullWidth />
+          <AppButton label={STOP_COPY.retry} size="medium" onPress={stop.retry} fullWidth />
         </View>
       );
     }
@@ -199,6 +196,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
         <AppButton
           label={stop.phase === 'stopping' ? STOP_COPY.stopping : STOP_COPY.stop}
           variant="dangerOutline"
+          size="medium"
           loading={stop.phase === 'stopping'}
           disabled={!stop.canStop}
           onPress={stop.ask}
@@ -247,9 +245,9 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
         />
         <View
           style={{
-            gap: t.space[3],
+            gap: t.space[2],
             marginTop: -OVERLAP,
-            paddingTop: t.space[5],
+            paddingTop: t.space[4],
             paddingHorizontal: t.layout.screenPadding,
             borderTopLeftRadius: t.radius.sheet,
             borderTopRightRadius: t.radius.sheet,
@@ -263,9 +261,9 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
       {footerContent ? (
         <View
           style={{
-            paddingTop: t.space[3],
+            paddingTop: t.space[2],
             paddingHorizontal: t.layout.screenPadding,
-            paddingBottom: Math.max(insets.bottom, t.space[4]),
+            paddingBottom: Math.max(insets.bottom, t.space[3]),
             borderTopWidth: t.layout.hairline,
             borderTopColor: t.colors.border,
             backgroundColor: t.colors.bg,

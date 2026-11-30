@@ -44,7 +44,7 @@ const SessionHero = ({
   const insets = useSafeAreaInsets();
   const ended = state !== null && state !== 'active';
   const pill = {
-    height: t.space[8] + t.space[1],
+    height: t.space[8],
     paddingHorizontal: t.space[3],
     borderRadius: t.radius.pill,
     borderWidth: t.layout.hairline,
@@ -63,8 +63,8 @@ const SessionHero = ({
   return (
     <View
       style={{
-        paddingTop: insets.top + t.space[2],
-        paddingBottom: overlap + t.space[6],
+        paddingTop: insets.top + t.space[1],
+        paddingBottom: overlap + t.space[4],
         backgroundColor: t.colors.bg,
       }}
     >
@@ -124,7 +124,7 @@ const SessionHero = ({
         ) : null}
       </View>
 
-      <View style={[styles.center, { gap: t.space[4], paddingTop: t.space[4] }]}>
+      <View style={[styles.center, { gap: t.space[3], paddingTop: t.space[1] }]}>
         <ChargingRing
           progress={progress}
           size={ringSize}
@@ -132,7 +132,7 @@ const SessionHero = ({
           track={t.colors.surfaceRaised}
         >
           <View style={[styles.center, { gap: t.space[1] / 2 }]}>
-            <AppText variant="hero" tabular accessibilityLiveRegion="polite">
+            <AppText variant="title1" tabular accessibilityLiveRegion="polite">
               {value}
             </AppText>
             <AppText variant="caption" tone="secondary">
@@ -156,7 +156,7 @@ const SessionHero = ({
           {target ? (
             <View style={[styles.row, pill, { gap: t.space[2] }]}>
               <Target color={t.colors.accentText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-              <AppText variant="subhead" tone="secondary">
+              <AppText variant="caption" tone="secondary">
                 {target}
               </AppText>
             </View>

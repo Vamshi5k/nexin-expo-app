@@ -24,7 +24,7 @@ const SessionFigure = ({ label, value, unit }: SessionFigureProps) => {
         {
           gap: t.space[1] / 2,
           paddingHorizontal: t.space[3],
-          paddingVertical: t.space[2] + t.space[1] / 2,
+          paddingVertical: t.space[2],
           borderRadius: t.radius.control,
           borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
@@ -36,7 +36,13 @@ const SessionFigure = ({ label, value, unit }: SessionFigureProps) => {
         {label}
       </AppText>
       <View style={[styles.baseline, { gap: t.space[1] / 2 }]}>
-        <AppText variant="headline" tabular numberOfLines={1} style={styles.shrink}>
+        <AppText
+          variant="subhead"
+          tabular
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[styles.shrink, { fontFamily: t.type.headline.fontFamily }]}
+        >
           {value}
         </AppText>
         {unit ? (
@@ -52,7 +58,8 @@ const SessionFigure = ({ label, value, unit }: SessionFigureProps) => {
 export default SessionFigure;
 
 const styles = StyleSheet.create({
-  tile: { flexBasis: '47%', flexGrow: 1 },
+  // Three to a row.
+  tile: { flexBasis: '30%', flexGrow: 1 },
   baseline: { flexDirection: 'row', alignItems: 'baseline' },
   shrink: { flexShrink: 1 },
 });

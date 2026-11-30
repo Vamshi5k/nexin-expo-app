@@ -29,8 +29,9 @@ const SessionAmountCard = ({ amount, detail, ended }: SessionAmountCardProps) =>
       style={[
         styles.clip,
         {
-          gap: t.space[1],
-          padding: t.space[4],
+          gap: t.space[1] / 2,
+          paddingHorizontal: t.space[4],
+          paddingVertical: t.space[3],
           borderRadius: t.radius.card,
           borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
@@ -50,7 +51,7 @@ const SessionAmountCard = ({ amount, detail, ended }: SessionAmountCardProps) =>
       <AppText variant="caption" tone="secondary" style={styles.overline}>
         {ended ? SESSION_COPY.amountTotal : SESSION_COPY.amountSoFar}
       </AppText>
-      <AppText variant="title1" tabular>
+      <AppText variant="title2" tabular>
         {amount}
       </AppText>
       {detail ? (
