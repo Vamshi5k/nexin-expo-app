@@ -106,6 +106,8 @@ export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
 export const motion = {
   spring: { damping: 20, stiffness: 220, mass: 1 },
   springSnappy: { damping: 16, stiffness: 320, mass: 0.8 },
+  // Bottom sheets: critically damped, settles cleanly with no overshoot.
+  sheetSpring: { damping: 80, stiffness: 500, overshootClamping: true },
   durationFast: 200,
   duration: 260,
   durationSlow: 520,

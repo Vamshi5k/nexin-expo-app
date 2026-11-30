@@ -10,7 +10,6 @@ import { ArrowUpRight, MapPinOff, SlidersHorizontal } from 'lucide-react-native'
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
-  FadeIn,
   cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
@@ -24,7 +23,7 @@ import { AppChip, AppEmptyState, AppPressable, AppText } from '@/shared/componen
 
 import StationListCard from './StationListCard';
 
-import { useTheme, withAlpha, type Theme } from '@/shared/theme';
+import { useTheme, type Theme } from '@/shared/theme';
 
 import { MAP_COPY } from '../constants/stations.constants';
 import { useNearbyFilter } from '../hooks/useNearbyFilter';
@@ -146,12 +145,7 @@ const NearbySheet = ({
   const ref = useRef<BottomSheet>(null);
   const chips = useNearbyFilter(stations);
   const waiting = loading && !stations.length;
-  // Critically damped: settles cleanly with no overshoot.
-  const animationConfigs = useBottomSheetSpringConfigs({
-    damping: 80,
-    stiffness: 500,
-    overshootClamping: true,
-  });
+  const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
 
   useEffect(() => {
     if (collapsed) ref.current?.snapToIndex(0);
@@ -189,6 +183,7 @@ const NearbySheet = ({
       enableDynamicSizing={false}
       animationConfigs={animationConfigs}
       animatedIndex={animatedIndex}
+      enableOverDrag={false}
       topInset={topInset}
       bottomInset={bottomInset}
       onChange={index => index > 0 && onExpand()}
@@ -198,7 +193,6 @@ const NearbySheet = ({
         height: t.space[1] + 1,
         backgroundColor: t.colors.borderStrong,
       }}
-      style={{ boxShadow: `0 -4px 16px ${withAlpha(t.colors.textPrimary, 0.08)}` }}
     >
       <View style={{ gap: t.space[3], paddingBottom: t.space[3] }}>
         <View style={[styles.row, { gap: t.space[3], paddingHorizontal: t.layout.screenPadding }]}>
@@ -253,17 +247,18 @@ const NearbySheet = ({
         data={chips.shown}
         keyExtractor={(station: NearbyStation) => station.id}
         renderItem={({ item }: { item: NearbyStation }) => (
-          <Animated.View entering={FadeIn.duration(200)}>
-            <StationListCard
-              station={item}
-              compact
-              onPress={onPressStation}
-              onDirections={onDirections}
-            />
-          </Animated.View>
+          <StationListCard
+            station={item}
+            compact
+            onPress={onPressStation}
+            onDirections={onDirections}
+          />
         )}
         ListEmptyComponent={empty()}
         showsVerticalScrollIndicator={false}
+        // A short list: render it all at once, nothing mounts or fades in mid-scroll.
+        initialNumToRender={10}
+        windowSize={5}
         contentContainerStyle={{
           gap: t.space[2] + t.space[1] / 2,
           paddingTop: t.space[1],
