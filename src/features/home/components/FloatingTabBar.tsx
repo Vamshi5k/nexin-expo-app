@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppGlass, AppPressable, AppText } from '@/shared/components';
 
+import { ResumeChargingBar } from '@/features/charging';
+
 import { useTheme } from '@/shared/theme';
 
 import { SCAN_HREF, SCAN_ROUTE, TAB_LABELS } from '../constants/home.constants';
@@ -35,6 +37,7 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
         { paddingHorizontal: t.space[4], paddingBottom: Math.max(insets.bottom, t.space[3]) },
       ]}
     >
+      <ResumeChargingBar placement="tabs" style={{ marginBottom: t.space[2] }} />
       <AppGlass
         radius={t.radius.pill}
         style={[styles.bar, { height: barHeight, padding: t.space[1] }]}

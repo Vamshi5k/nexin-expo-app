@@ -50,6 +50,7 @@ const DONE: ChargingSession = {
 const LIVE: ChargingSession = {
   ...DONE,
   id: '42',
+  sessionId: 'S-2',
   status: 'active',
   startedAt: '2026-11-20T10:00:00.000Z',
   stationName: 'Hub Two',
@@ -108,18 +109,24 @@ describe('Charging History', () => {
     expect(screen.getByText('Hub Two')).toBeTruthy();
   });
 
-  it('both completed and active cards open the invoice', async () => {
+  it('an in-progress card opens the live session; a completed one its invoice', async () => {
     await renderWithApp(<ChargingHistoryScreen />);
     await fireEvent.press(await screen.findByLabelText(/^Hub Two, In progress/));
     expect(router.push).toHaveBeenCalledWith({
-      pathname: '/(app)/invoice/[id]',
-      params: { id: '42' },
+      pathname: '/(app)/charging/[sessionId]',
+      params: { sessionId: 'S-2' },
     });
     await fireEvent.press(screen.getByLabelText(/^Hub One, Completed/));
     expect(router.push).toHaveBeenLastCalledWith({
       pathname: '/(app)/invoice/[id]',
       params: { id: '41' },
     });
+  });
+
+  it('opens on In progress when asked to', async () => {
+    await renderWithApp(<ChargingHistoryScreen initialTab="active" />);
+    expect(await screen.findByText('Hub Two')).toBeTruthy();
+    expect(screen.queryByText('Hub One')).toBeNull();
   });
 
   it('empty and error states', async () => {

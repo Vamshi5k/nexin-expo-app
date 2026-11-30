@@ -1,0 +1,125 @@
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+
+import { sessionStore } from '@/core/session';
+import { useAuth } from '@/features/auth';
+import { authApi } from '@/features/auth/api/auth.api';
+import { ResumeChargingBar, ResumeChargingOverlay } from '@/features/charging';
+import { chargingApi } from '@/features/charging/api/charging.api';
+
+import { fakeSocket } from '../helpers/fakeSocket';
+import { renderWithApp } from '../helpers/render';
+
+const mockPath = { current: '/home' };
+
+jest.mock('@/core/log');
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
+  usePathname: () => mockPath.current,
+  useFocusEffect: (effect: () => void | (() => void)) =>
+    jest.requireActual('react').useEffect(effect, [effect]),
+}));
+jest.mock('@/features/auth/api/auth.api', () => ({
+  ...jest.requireActual('@/features/auth/api/auth.api'),
+  authApi: { ...jest.requireActual('@/features/auth/api/auth.api').authApi, getUser: jest.fn() },
+}));
+jest.mock('@/features/charging/api/charging.api', () => ({
+  ...jest.requireActual('@/features/charging/api/charging.api'),
+  chargingApi: { getRunningSessions: jest.fn() },
+}));
+
+const getRunning = jest.mocked(chargingApi.getRunningSessions);
+
+const LoadUser = () => {
+  const { loadUser } = useAuth();
+  useEffect(() => {
+    void loadUser();
+  }, [loadUser]);
+  return null;
+};
+
+const mount = (ui: React.ReactElement) =>
+  renderWithApp(
+    <>
+      <LoadUser />
+      {ui}
+    </>,
+  );
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  fakeSocket.reset();
+  mockPath.current = '/home';
+  getRunning.mockResolvedValue([{ sessionId: 'S-77' }]);
+  jest.mocked(authApi.getUser).mockResolvedValue({
+    id: '1',
+    userId: 'EV1',
+    firstName: 'Test',
+    lastName: 'User',
+    email: null,
+    phone: '9876543210',
+    isFirstLogin: false,
+    walletBalancePaise: 0,
+    isEmailVerified: false,
+    isPhoneVerified: true,
+    gst: null,
+  });
+  await sessionStore.getState().signIn('consumer', { accessToken: 'a', refreshToken: 'r' });
+});
+
+describe('Charging in progress bar', () => {
+  it('shows on the tabs with one session and opens it', async () => {
+    await mount(<ResumeChargingBar placement="tabs" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Charging in progress' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/(app)/charging/[sessionId]',
+      params: { sessionId: 'S-77' },
+    });
+  });
+
+  it('with several sessions it opens History on In progress', async () => {
+    getRunning.mockResolvedValue([{ sessionId: 'S-1' }, { sessionId: 'S-2' }]);
+    await mount(<ResumeChargingBar placement="tabs" />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: '2 sessions charging' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/(app)/charging/history',
+      params: { filter: 'active' },
+    });
+  });
+
+  it('stays hidden with nothing running, and appears on StartTransaction', async () => {
+    getRunning.mockResolvedValue([]);
+    await mount(<ResumeChargingBar placement="tabs" />);
+    await waitFor(() => expect(getRunning).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'Charging in progress' })).toBeNull();
+
+    getRunning.mockResolvedValue([{ sessionId: 'S-9' }]);
+    await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-9'));
+    expect(await screen.findByRole('button', { name: 'Charging in progress' })).toBeTruthy();
+  });
+
+  it('floats on other screens but not over Pay & start or the live screen', async () => {
+    mockPath.current = '/station/9';
+    const shown = await mount(<ResumeChargingOverlay />);
+    expect(await screen.findByRole('button', { name: 'Charging in progress' })).toBeTruthy();
+    await shown.unmount();
+
+    mockPath.current = '/charging-summary';
+    await mount(<ResumeChargingOverlay />);
+    await waitFor(() => expect(getRunning).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'Charging in progress' })).toBeNull();
+  });
+
+  it('is gone after logout', async () => {
+    await mount(<ResumeChargingBar placement="tabs" />);
+    expect(await screen.findByRole('button', { name: 'Charging in progress' })).toBeTruthy();
+
+    await act(async () => sessionStore.getState().signOut());
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Charging in progress' })).toBeNull(),
+    );
+  });
+});

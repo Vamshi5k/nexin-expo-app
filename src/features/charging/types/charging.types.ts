@@ -109,3 +109,9 @@ export type ActiveSession = {
   targetKwh: number | null;
   helpNumber: string | null;
 };
+
+// GET /device-transactions/running-transaction. BLUEPRINT says an array of sessions with
+// `sessionId`; the old app read `data.sessionId` as one object. Both are accepted (#37).
+export type RunningSessionDto = { sessionId?: number | string | null };
+
+export type RunningSession = { sessionId: string };

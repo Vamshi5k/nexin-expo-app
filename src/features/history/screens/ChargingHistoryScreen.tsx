@@ -23,16 +23,21 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { HISTORY_COPY, HISTORY_HREF, HISTORY_TABS } from '../constants/history.constants';
 import { useChargingHistory } from '../hooks/useChargingHistory';
+import type { HistoryTab } from '../types/history.types';
 import { formatMonth } from '../utils/history';
 
 const SKELETONS = 4;
 
 // Charging History (BLUEPRINT E6): All / Completed / Active, newest first under month labels;
 // every card opens its invoice.
-const ChargingHistoryScreen = () => {
+type ChargingHistoryScreenProps = {
+  initialTab?: HistoryTab;
+};
+
+const ChargingHistoryScreen = ({ initialTab = 'all' }: ChargingHistoryScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const history = useChargingHistory();
+  const history = useChargingHistory(initialTab);
 
   const body = () => {
     if (history.loading) {

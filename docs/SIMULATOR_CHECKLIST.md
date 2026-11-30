@@ -45,7 +45,7 @@ Mark each one pass or fail and paste the matching `[charging]` lines.
    pull to refresh. With the socket down the footer says live updates are paused and the
    screen still reloads every 15 s.
 
-### After steps 4 to 6
+### After steps 4 and 5 (item 11 works now)
 
 8. **Stop from the app.** Stop > confirm. Expected: stopping state, `socket <- StopTransaction`,
    then the Session Summary.
@@ -53,8 +53,10 @@ Mark each one pass or fail and paste the matching `[charging]` lines.
    the summary on its own.
 10. **Limit reached.** Start with a small amount (or kWh) and let it run out. Expected: the
     session ends by itself; note what `StopTransaction` carries.
-11. **App killed mid-session.** Kill the app while charging and reopen it. Expected: "Resume
-    charging" on the tabs, and Active Charging shows the live session.
+11. **App killed mid-session.** Kill the app while charging and reopen it. Expected:
+    `[charging] running <-` with the session, the "Charging in progress" bar above the tab bar
+    on every tab (and at the bottom of Station Details, History and similar screens), and the
+    bar opens Active Charging with the live session.
 12. **Network off and on.** During a session turn the emulator's network off for ~30 s, then on.
     Expected: `socket disconnected`, then `socket connected` with the rooms joined again, and
     live updates continue.

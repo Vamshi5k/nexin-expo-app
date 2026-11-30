@@ -8,7 +8,19 @@ export const CHARGING_HREF = {
   summary: '/(app)/charging-summary',
   scan: '/(app)/scan',
   session: '/(app)/charging/[sessionId]',
+  history: '/(app)/charging/history',
 } as const;
+
+export const RESUME_COPY = {
+  one: 'Charging in progress',
+  many: (n: number) => `${n} sessions charging`,
+  view: 'View',
+  hint: 'Opens the live charging screen',
+  hintMany: 'Opens your sessions in progress',
+} as const;
+
+// Re-check running sessions on navigation at most this often.
+export const RUNNING_STALE_MS = 10_000;
 
 // TODO(backend): #30, the exact charger QR format. The old app reads
 // `<host>/charger-details/<chargerId>?connectorId=<n>`.

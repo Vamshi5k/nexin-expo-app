@@ -11,7 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppOfflineBanner, AppPermissionDialog, AppSplashOverlay } from '@/shared/components';
 
 import { AuthProvider, BootErrorScreen, useBoot } from '@/features/auth';
-import { SocketProvider } from '@/features/charging';
+import { RunningSessionsProvider, SocketProvider } from '@/features/charging';
 import { ClientConfigProvider } from '@/features/client-config';
 import { FleetProvider } from '@/features/fleet';
 
@@ -40,11 +40,13 @@ export default function RootLayout() {
           <FleetProvider>
             <AuthProvider>
               <SocketProvider>
-                <ThemeProvider>
-                  <BottomSheetModalProvider>
-                    <AppShell />
-                  </BottomSheetModalProvider>
-                </ThemeProvider>
+                <RunningSessionsProvider>
+                  <ThemeProvider>
+                    <BottomSheetModalProvider>
+                      <AppShell />
+                    </BottomSheetModalProvider>
+                  </ThemeProvider>
+                </RunningSessionsProvider>
               </SocketProvider>
             </AuthProvider>
           </FleetProvider>

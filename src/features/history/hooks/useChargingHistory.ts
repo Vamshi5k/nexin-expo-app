@@ -11,10 +11,10 @@ import type { ChargingSession, HistoryTab } from '../types/history.types';
 import { filterSessions, groupByMonth, sortSessions } from '../utils/history';
 
 // The whole list at once (the API has no paging), newest first, filtered on the device. Coming
-// back refreshes it quietly; every card opens its invoice.
-export const useChargingHistory = () => {
+// back refreshes it quietly. A card opens its invoice, or the live screen while it is charging.
+export const useChargingHistory = (initialTab: HistoryTab = 'all') => {
   const request = useRequest(historyApi.getSessions);
-  const [tab, setTab] = useState<HistoryTab>('all');
+  const [tab, setTab] = useState<HistoryTab>(initialTab);
   const [refreshing, setRefreshing] = useState(false);
   const firstFocus = useRef(true);
   const { refetch } = request;
@@ -56,7 +56,15 @@ export const useChargingHistory = () => {
     refreshing,
     refresh: () => void refresh(),
     retry: () => void refetch(),
-    open: (session: ChargingSession) =>
-      router.push({ pathname: '/(app)/invoice/[id]', params: { id: session.id } }),
+    open: (session: ChargingSession) => {
+      if (session.status === 'active' && session.sessionId) {
+        router.push({
+          pathname: '/(app)/charging/[sessionId]',
+          params: { sessionId: session.sessionId },
+        });
+        return;
+      }
+      router.push({ pathname: '/(app)/invoice/[id]', params: { id: session.id } });
+    },
   };
 };

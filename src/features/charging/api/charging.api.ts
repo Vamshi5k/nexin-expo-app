@@ -15,6 +15,8 @@ import type {
   ActiveSessionDto,
   ChargerSummary,
   ChargerSummaryDto,
+  RunningSession,
+  RunningSessionDto,
 } from '../types/charging.types';
 import { spentPaise, toSessionState } from '../utils/session';
 import type { StartBody } from '../utils/start';
@@ -112,6 +114,15 @@ export const toActiveSession = (dto: ActiveSessionDto, sessionId: string): Activ
   };
 };
 
+export const toRunningSessions = (data: unknown): RunningSession[] => {
+  const items: unknown[] = Array.isArray(data) ? data : data ? [data] : [];
+  const ids = items
+    .map(item => (item && typeof item === 'object' ? (item as RunningSessionDto).sessionId : null))
+    .map(id => text(id ?? null))
+    .filter((id): id is string => !!id);
+  return [...new Set(ids)].map(sessionId => ({ sessionId }));
+};
+
 export const unexpectedStartResponse = () =>
   Object.assign(new Error("The charger didn't return a session. Please try again."), {
     name: 'UnexpectedStartResponse',
@@ -133,6 +144,12 @@ export const chargingApi = {
     const dto = unwrap(res);
     if (isMissingConnector(dto, connectorId)) throw chargerNotFound();
     return toChargerSummary(dto, { chargerId, connectorId });
+  },
+
+  getRunningSessions: async (): Promise<RunningSession[]> => {
+    const res = await api.get<Envelope<unknown>>(ENDPOINTS.CHARGING.RUNNING);
+    logResponse('running', res.status, res.data);
+    return toRunningSessions(unwrap(res));
   },
 
   getSession: async (sessionId: string): Promise<ActiveSession> => {

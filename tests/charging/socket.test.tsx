@@ -117,13 +117,14 @@ describe('socket client', () => {
 
   it('a listener gets the payload and removes only its own handler', async () => {
     const { onA, onB } = await mount();
+    const baseline = fakeSocket.listeners('StartTransaction');
 
     await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-42'));
     expect(onA).toHaveBeenCalledWith('S-42');
     expect(onB).toHaveBeenCalledWith('S-42');
 
     await act(async () => (Probe as unknown as { hideA: () => void }).hideA());
-    await waitFor(() => expect(fakeSocket.listeners('StartTransaction')).toBe(1));
+    await waitFor(() => expect(fakeSocket.listeners('StartTransaction')).toBe(baseline - 1));
     await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-43'));
     expect(onA).toHaveBeenCalledTimes(1);
     expect(onB).toHaveBeenCalledWith('S-43');
