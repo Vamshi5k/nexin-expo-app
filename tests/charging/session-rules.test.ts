@@ -4,6 +4,7 @@ import {
   elapsed,
   formatKwh,
   limitView,
+  ringCenter,
   ringProgress,
   shownBattery,
   spentPaise,
@@ -211,5 +212,43 @@ describe('saved session limits', () => {
     pruneSessionLimits(now);
     expect(readSessionLimit('OLD')).toBeNull();
     expect(readSessionLimit('NEW')).not.toBeNull();
+  });
+});
+
+describe('ringCenter (the charging percentage in the ring)', () => {
+  const base = { spentPaise: 9600, kwh: 4.25, batteryPercent: 60, targetKwh: null };
+  const amount = { mode: 'amount' as const, limit: 20000, connectorId: '1' };
+
+  it('battery % when the charger sends it, against the target on a battery limit', () => {
+    expect(ringCenter(base, amount)).toEqual({
+      value: '60%',
+      caption: 'Battery level',
+      progress: 0.6,
+    });
+    expect(ringCenter(base, { mode: 'battery', limit: 80, connectorId: '1' })).toEqual({
+      value: '60%',
+      caption: 'of 80%',
+      progress: 0.75,
+    });
+  });
+
+  it('else progress toward an amount or kWh limit', () => {
+    expect(ringCenter({ ...base, batteryPercent: null }, amount)).toEqual({
+      value: '48%',
+      caption: 'of ₹200',
+      progress: 0.48,
+    });
+    expect(ringCenter({ ...base, batteryPercent: 0, targetKwh: 8.5 }, null)).toMatchObject({
+      value: '50%',
+      caption: 'of 8.500 kWh',
+    });
+  });
+
+  it('else the kWh delivered with an empty ring', () => {
+    expect(ringCenter({ ...base, batteryPercent: null }, null)).toEqual({
+      value: '4.250',
+      caption: 'Energy delivered',
+      progress: 0,
+    });
   });
 });

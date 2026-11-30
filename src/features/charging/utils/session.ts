@@ -107,3 +107,32 @@ export function limitView(
     progress: 0,
   };
 }
+
+export type RingCenter = { value: string; caption: string; progress: number };
+
+// The ring's middle: the charging percentage. Battery % when the charger sends it (against the
+// target on a battery limit), else progress toward an amount or kWh limit, else the kWh so far.
+export function ringCenter(
+  session: Pick<ActiveSession, 'spentPaise' | 'kwh' | 'batteryPercent' | 'targetKwh'>,
+  saved: SessionLimit | null,
+): RingCenter {
+  const battery = shownBattery(session.batteryPercent);
+  if (battery !== null) {
+    const target = saved?.mode === 'battery' && saved.limit > 0 ? saved.limit : null;
+    return {
+      value: `${battery}%`,
+      caption: target ? SESSION_COPY.of(`${target}%`) : SESSION_COPY.batteryLevel,
+      progress: clamp(battery / (target ?? 100)),
+    };
+  }
+
+  const view = limitView(session, saved);
+  if (view.metric === 'amount' || view.metric === 'energy') {
+    return {
+      value: `${Math.round(view.progress * 100)}%`,
+      caption: view.caption,
+      progress: view.progress,
+    };
+  }
+  return { value: formatKwh(session.kwh), caption: SESSION_COPY.energyDelivered, progress: 0 };
+}
