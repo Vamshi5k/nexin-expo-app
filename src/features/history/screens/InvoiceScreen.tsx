@@ -14,6 +14,7 @@ import {
 } from '@/shared/components';
 
 import InvoiceSection, { type InvoiceLine } from '../components/InvoiceSection';
+import { taxLines, type TaxLine } from '@/features/charging';
 
 import { useTheme, withAlpha } from '@/shared/theme';
 
@@ -28,7 +29,7 @@ import {
   STATUS_COPY,
 } from '../constants/history.constants';
 import { useInvoice } from '../hooks/useInvoice';
-import { formatDateTime, formatDuration, formatKwh, halfPercent } from '../utils/history';
+import { formatDateTime, formatDuration, formatKwh } from '../utils/history';
 
 type InvoiceScreenProps = {
   id: string;
@@ -83,8 +84,14 @@ const InvoiceScreen = ({ id }: InvoiceScreenProps) => {
       : invoice.status === 'failed'
         ? { dot: t.colors.danger, ink: t.colors.dangerText }
         : { dot: t.colors.success, ink: t.colors.successText };
-  const half = invoice.taxPaise !== null ? Math.round(invoice.taxPaise / 2) : null;
-  const percent = invoice.taxPercent !== null ? halfPercent(invoice.taxPercent) : null;
+  const taxes =
+    invoice.taxPaise !== null ? taxLines(invoice.taxPaise, invoice.taxPercent, brand.taxModel) : [];
+  const taxLabel = (line: TaxLine) => {
+    if (line.rate === null) return INVOICE_COPY.tax;
+    if (line.kind === 'cgst') return INVOICE_COPY.cgst(line.rate);
+    if (line.kind === 'sgst') return INVOICE_COPY.sgst(line.rate);
+    return INVOICE_COPY.gst(line.rate);
+  };
   const connector = [
     invoice.connectorType,
     invoice.connectorId ? HISTORY_COPY.connector(invoice.connectorId) : null,
@@ -121,12 +128,7 @@ const InvoiceScreen = ({ id }: InvoiceScreenProps) => {
         invoice.ratePaise !== null ? INVOICE_COPY.ratePerKwh(formatRate(invoice.ratePaise)) : null,
       divider: true,
     },
-    {
-      label: percent ? INVOICE_COPY.sgst(percent) : INVOICE_COPY.tax,
-      value: money(half),
-      divider: true,
-    },
-    ...(percent ? [{ label: INVOICE_COPY.cgst(percent), value: money(half), divider: true }] : []),
+    ...taxes.map(line => ({ label: taxLabel(line), value: money(line.paise), divider: true })),
     { label: INVOICE_COPY.total, value: money(invoice.totalPaise), strong: true, divider: true },
   ];
 

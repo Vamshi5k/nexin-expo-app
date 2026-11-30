@@ -1,10 +1,25 @@
+import { Platform } from 'react-native';
+
+import { isAxiosError } from 'axios';
+
 import { toConnectorStatus } from '@/features/stations';
 
 import { api, statusOf, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
+import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 
-import type { ChargerSummary, ChargerSummaryDto } from '../types/charging.types';
+import { CHARGING_LOG } from '../constants/protocol.constants';
+import type {
+  ActiveSession,
+  ActiveSessionDto,
+  ChargerSummary,
+  ChargerSummaryDto,
+  RunningSession,
+  RunningSessionDto,
+} from '../types/charging.types';
+import { spentPaise, toSessionState } from '../utils/session';
+import type { StartBody } from '../utils/start';
 
 const text = (v: string | number | null | undefined) => {
   const s = v === null || v === undefined ? '' : String(v).trim();
@@ -60,6 +75,68 @@ export const toChargerSummary = (
   };
 };
 
+const time = (v: string | null | undefined) => {
+  const ms = v ? Date.parse(v) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+};
+
+export const toActiveSession = (dto: ActiveSessionDto, sessionId: string): ActiveSession => {
+  const tx = dto.transaction ?? {};
+  const latest = dto.latestTransactionDetail ?? {};
+  const powerType = text(tx.charger?.powerType)?.toUpperCase() ?? null;
+  const kwh = Math.max(0, num(tx.totalWh) ?? 0) / 1000;
+  const ratePaise = rupeesToPaise(num(tx.calcPrice));
+  const taxPercent = Math.max(0, num(tx.calcTaxPercent) ?? 0);
+  const stopSoc = num(tx.stopSoc);
+  const target = num(tx.targetKwh);
+
+  return {
+    sessionId,
+    id: text(tx.id),
+    transactionId: text(tx.transactionId),
+    chargerId: text(tx.chargerId) ?? text(tx.charger?.chargerId) ?? '',
+    chargerName: text(tx.charger?.chargerId) ?? text(tx.chargerId) ?? '',
+    stationName: text(tx.charger?.station?.name) ?? '',
+    powerType,
+    isDc: powerType === 'DC',
+    portType: text(dto.connectorDetails?.[0]?.portType),
+    state: toSessionState(num(tx.status)),
+    startedAt: time(tx.startDate),
+    kwh,
+    ratePaise,
+    taxPercent,
+    spentPaise: spentPaise(kwh, ratePaise, taxPercent),
+    batteryPercent: num(latest.batteryPercentage) ?? (stopSoc && stopSoc > 0 ? stopSoc : null),
+    startSoc: num(tx.startSoc),
+    powerKw: num(latest.powerOffered),
+    evDemandKw: num(latest.currentImportEv),
+    targetKwh: target && target > 0 ? target : null,
+    helpNumber: text(tx.charger?.station?.helpNumber),
+  };
+};
+
+export const toRunningSessions = (data: unknown): RunningSession[] => {
+  const items: unknown[] = Array.isArray(data) ? data : data ? [data] : [];
+  const ids = items
+    .map(item => (item && typeof item === 'object' ? (item as RunningSessionDto).sessionId : null))
+    .map(id => text(id ?? null))
+    .filter((id): id is string => !!id);
+  return [...new Set(ids)].map(sessionId => ({ sessionId }));
+};
+
+export const unexpectedStartResponse = () =>
+  Object.assign(new Error("The charger didn't return a session. Please try again."), {
+    name: 'UnexpectedStartResponse',
+  });
+
+// BLUEPRINT and the old app: `data` is the session id. Anything else is reported, not guessed.
+export const toStartedSessionId = (data: unknown): string | null =>
+  typeof data === 'string' || typeof data === 'number' ? String(data).trim() || null : null;
+
+// Dev builds log every start/stop response for OPEN_QUESTIONS (#34); log drops info in release.
+const logResponse = (label: string, status: number | undefined, data: unknown) =>
+  log.info(`${CHARGING_LOG} ${label} <- ${status ?? 'no response'}`, data);
+
 export const chargingApi = {
   getCharger: async (chargerId: string, connectorId: string): Promise<ChargerSummary> => {
     const res = await api.get<Envelope<ChargerSummaryDto>>(ENDPOINTS.STATIONS.CHARGER(chargerId), {
@@ -68,5 +145,67 @@ export const chargingApi = {
     const dto = unwrap(res);
     if (isMissingConnector(dto, connectorId)) throw chargerNotFound();
     return toChargerSummary(dto, { chargerId, connectorId });
+  },
+
+  getRunningSessions: async (): Promise<RunningSession[]> => {
+    const res = await api.get<Envelope<unknown>>(ENDPOINTS.CHARGING.RUNNING);
+    logResponse('running', res.status, res.data);
+    return toRunningSessions(unwrap(res));
+  },
+
+  // The list can still name a session that has finished (#37), so each one is checked against
+  // its own status; status 1 is "not running" in both the blueprint and the old app (#27). A
+  // check that fails keeps the session: better a bar too many than a lost live session.
+  getLiveSessions: async (): Promise<RunningSession[]> => {
+    const listed = await chargingApi.getRunningSessions();
+    const checked = await Promise.all(
+      listed.map(item =>
+        chargingApi
+          .getSession(item.sessionId)
+          .then(session => (session.state === 'completed' ? null : { ...item, session }))
+          .catch(() => item),
+      ),
+    );
+    return checked.filter((item): item is RunningSession => item !== null);
+  },
+
+  getSession: async (sessionId: string): Promise<ActiveSession> => {
+    const res = await api.get<Envelope<ActiveSessionDto>>(ENDPOINTS.CHARGING.SESSION(sessionId));
+    logResponse(`session ${sessionId}`, res.status, res.data);
+    return toActiveSession(unwrap(res) ?? {}, sessionId);
+  },
+
+  // TODO(backend): #38. The response's data.sessionId is logged, not needed: the app already
+  // knows the session.
+  stopCharging: async (chargerId: string, transactionId: string): Promise<void> => {
+    const body = {
+      transactionId: /^\d+$/.test(transactionId) ? Number(transactionId) : transactionId,
+    };
+    log.info(`${CHARGING_LOG} stop -> ${chargerId}`, body);
+    try {
+      const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.STOP(chargerId), body, {
+        params: { platform: Platform.OS },
+      });
+      logResponse('stop', res.status, res.data);
+    } catch (error) {
+      if (isAxiosError(error)) logResponse('stop', error.response?.status, error.response?.data);
+      throw error;
+    }
+  },
+
+  startCharging: async (chargerId: string, body: StartBody): Promise<string> => {
+    log.info(`${CHARGING_LOG} start -> ${chargerId}`, body);
+    try {
+      const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.START(chargerId), body, {
+        params: { platform: Platform.OS },
+      });
+      logResponse('start', res.status, res.data);
+      const sessionId = toStartedSessionId(unwrap(res));
+      if (!sessionId) throw unexpectedStartResponse();
+      return sessionId;
+    } catch (error) {
+      if (isAxiosError(error)) logResponse('start', error.response?.status, error.response?.data);
+      throw error;
+    }
   },
 };

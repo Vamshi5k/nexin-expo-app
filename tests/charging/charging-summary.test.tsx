@@ -7,10 +7,12 @@ import { authApi } from '@/features/auth/api/auth.api';
 import { ChargingSummaryScreen } from '@/features/charging';
 import { chargerNotFound, chargingApi } from '@/features/charging/api/charging.api';
 import type { ChargerSummary } from '@/features/charging/types/charging.types';
+import { readSessionLimit } from '@/features/charging/utils/sessionLimit';
 import { vehiclesApi } from '@/features/vehicles/api/vehicles.api';
 import type { Vehicle } from '@/features/vehicles/types/vehicles.types';
 import { toast } from '@/shared/utils/toast';
 
+import { fakeSocket, joinedRooms } from '../helpers/fakeSocket';
 import { renderWithApp } from '../helpers/render';
 
 jest.mock('@/core/log');
@@ -26,7 +28,7 @@ jest.mock('@/features/auth/api/auth.api', () => ({
 }));
 jest.mock('@/features/charging/api/charging.api', () => ({
   ...jest.requireActual('@/features/charging/api/charging.api'),
-  chargingApi: { getCharger: jest.fn() },
+  chargingApi: { getCharger: jest.fn(), startCharging: jest.fn() },
 }));
 jest.mock('@/features/vehicles/api/vehicles.api', () => ({
   ...jest.requireActual('@/features/vehicles/api/vehicles.api'),
@@ -34,6 +36,7 @@ jest.mock('@/features/vehicles/api/vehicles.api', () => ({
 }));
 
 const getCharger = jest.mocked(chargingApi.getCharger);
+const startCharging = jest.mocked(chargingApi.startCharging);
 const getVehicles = jest.mocked(vehiclesApi.getVehicles);
 const getUser = jest.mocked(authApi.getUser);
 
@@ -97,6 +100,7 @@ beforeEach(async () => {
   getCharger.mockResolvedValue(CHARGER);
   getVehicles.mockResolvedValue([KONA, NEXON]);
   getUser.mockResolvedValue(user(100000));
+  fakeSocket.reset();
   await sessionStore.getState().signIn('consumer', { accessToken: 'a', refreshToken: 'r' });
 });
 
@@ -239,16 +243,112 @@ describe('Charging Summary', () => {
     });
   });
 
-  it('enough balance: start is not wired yet and says so', async () => {
-    const info = jest.spyOn(toast, 'info').mockImplementation(() => '1');
+  const payFor200 = async () => {
     await open();
     await screen.findByText('Demo Charging Station');
     await waitFor(() => expect(screen.getByLabelText('Wallet balance ₹1,000')).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: '₹200' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Pay ₹200 & start' }));
-    expect(info).toHaveBeenCalledWith(
-      'Starting a session from the app is coming in the next update.',
+  };
+
+  it('start: sends the limit, waits for the charger, and StartTransaction confirms it', async () => {
+    startCharging.mockResolvedValue('S-77');
+    await payFor200();
+
+    expect(startCharging).toHaveBeenCalledWith('Kalpa_60KW_01', {
+      connectorId: 1,
+      amount: 200,
+      energy: expect.closeTo(8.93, 2),
+    });
+    // The chosen limit is kept for Active Charging's ring.
+    await waitFor(() =>
+      expect(readSessionLimit('S-77')).toEqual({ mode: 'amount', limit: 20000, connectorId: '1' }),
     );
+    expect(await screen.findByText('Waiting for the charger')).toBeTruthy();
+    expect(screen.getByText('Request sent')).toBeTruthy();
+    expect(joinedRooms()).toEqual(expect.arrayContaining(['Kalpa_60KW_01', 'S-77']));
+
+    await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-77'));
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname: '/(app)/charging/[sessionId]',
+        params: { sessionId: 'S-77' },
+      }),
+    );
+    expect(startCharging).toHaveBeenCalledTimes(1);
+  });
+
+  it('StartTransaction before the start response: opens the session once the id arrives', async () => {
+    let respond: (id: string) => void = () => undefined;
+    startCharging.mockImplementation(() => new Promise<string>(r => (respond = r)));
+    await payFor200();
+    expect(await screen.findByText('Starting charger')).toBeTruthy();
+
+    await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-80'));
+    expect(router.replace).not.toHaveBeenCalled();
+
+    await act(async () => respond('S-80'));
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname: '/(app)/charging/[sessionId]',
+        params: { sessionId: 'S-80' },
+      }),
+    );
+  });
+
+  it('a rejected start shows the server message and Try again sends it again', async () => {
+    startCharging.mockRejectedValueOnce(apiError('Connector is not ready', 'http', 400));
+    startCharging.mockResolvedValueOnce('S-78');
+    await payFor200();
+
+    expect(await screen.findByText("Couldn't start charging")).toBeTruthy();
+    expect(screen.getByText('Connector is not ready')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('Waiting for the charger')).toBeTruthy();
+    expect(startCharging).toHaveBeenCalledTimes(2);
+  });
+
+  it('no StartTransaction in 90 s: says so, and Keep waiting never sends a second start', async () => {
+    jest.useFakeTimers();
+    try {
+      startCharging.mockResolvedValue('S-79');
+      await payFor200();
+      expect(await screen.findByText('Waiting for the charger')).toBeTruthy();
+
+      await act(async () => {
+        jest.advanceTimersByTime(91_000);
+      });
+      expect(await screen.findByText("The charger hasn't responded")).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Keep waiting' }));
+      expect(await screen.findByText('Waiting for the charger')).toBeTruthy();
+      expect(startCharging).toHaveBeenCalledTimes(1);
+
+      await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-79'));
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname: '/(app)/charging/[sessionId]',
+        params: { sessionId: 'S-79' },
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('a status event on the charger room reloads the connector', async () => {
+    await open();
+    await screen.findByText('Demo Charging Station');
+    const calls = getCharger.mock.calls.length;
+
+    getCharger.mockResolvedValue({
+      ...CHARGER,
+      connectorState: 'charging',
+      connectorLabel: 'Charging',
+    });
+    await act(async () => fakeSocket.serverEmit('status', { connectorId: 1 }));
+
+    expect(getCharger.mock.calls.length).toBe(calls + 1);
+    expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
   });
 
   it('a busy connector cannot start', async () => {
@@ -261,6 +361,30 @@ describe('Charging Summary', () => {
     expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '₹200' }));
     expect(screen.getByRole('button', { name: 'Pay ₹200 & start' })).toBeDisabled();
+  });
+
+  it('pull to refresh reloads the connector, balance and vehicles', async () => {
+    await open();
+    await screen.findByText('Demo Charging Station');
+    const before = {
+      charger: getCharger.mock.calls.length,
+      user: getUser.mock.calls.length,
+      vehicles: getVehicles.mock.calls.length,
+    };
+
+    getCharger.mockResolvedValue({
+      ...CHARGER,
+      connectorState: 'charging',
+      connectorLabel: 'Charging',
+    });
+    await act(async () =>
+      screen.getByTestId('screen-scroll').props.refreshControl.props.onRefresh(),
+    );
+
+    expect(getCharger.mock.calls.length).toBe(before.charger + 1);
+    expect(getUser.mock.calls.length).toBe(before.user + 1);
+    expect(getVehicles.mock.calls.length).toBe(before.vehicles + 1);
+    expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
   });
 
   it('a faulted connector says it is out of service, not busy', async () => {

@@ -5,6 +5,7 @@ import {
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetView,
+  useBottomSheetSpringConfigs,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,6 +34,7 @@ const AppSheet = ({
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const ref = useRef<BottomSheetModal>(null);
+  const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
 
   // dismiss() on a sheet that never opened still fires onDismiss, which would close it again
   // right as it opens. Only a sheet we presented may dismiss or report back.
@@ -73,6 +75,8 @@ const AppSheet = ({
       onDismiss={onDismiss}
       stackBehavior="push"
       enablePanDownToClose={dismissible}
+      animationConfigs={animationConfigs}
+      enableOverDrag={false}
       backdropComponent={backdrop}
       backgroundStyle={{ backgroundColor: t.colors.surfaceRaised, borderRadius: t.radius.sheet }}
       handleIndicatorStyle={{ backgroundColor: t.colors.borderStrong, width: 36 }}

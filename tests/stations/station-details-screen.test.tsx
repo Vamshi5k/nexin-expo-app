@@ -178,6 +178,20 @@ describe('StationDetailsScreen', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Address copied'));
   });
 
+  it('pull to refresh reloads the station and favourites', async () => {
+    await renderStation();
+    expect(getDetails).toHaveBeenCalledTimes(1);
+
+    getDetails.mockResolvedValue({ ...STATION, name: 'Hub One Plus' });
+    await act(async () =>
+      screen.getByTestId('screen-scroll').props.refreshControl.props.onRefresh(),
+    );
+
+    expect(getDetails).toHaveBeenCalledTimes(2);
+    expect(getFavouriteIds).toHaveBeenCalledTimes(2);
+    expect(await screen.findByRole('header', { name: 'Hub One Plus' })).toBeTruthy();
+  });
+
   it('the charger ID copies to the clipboard', async () => {
     await renderStation();
     await fireEvent.press(await screen.findByRole('button', { name: 'Charger ID CRZ_01' }));

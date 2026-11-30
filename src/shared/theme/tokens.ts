@@ -56,6 +56,7 @@ export function fontFamilies(family: string): Record<FontWeightName, string> {
 }
 
 export type TypeVariant =
+  | 'numeral'
   | 'hero'
   | 'display'
   | 'title1'
@@ -70,6 +71,8 @@ export type TypeVariant =
 type TypeSpec = { size: number; line: number; weight: FontWeightName; tracking?: number };
 
 export const TYPE_SCALE: Record<TypeVariant, TypeSpec> = {
+  // One big live figure per screen (Active Charging); tabular by the caller.
+  numeral: { size: 52, line: 58, weight: 'SemiBold', tracking: -1.2 },
   hero: { size: 30, line: 36, weight: 'SemiBold', tracking: -0.8 },
   display: { size: 34, line: 40, weight: 'SemiBold', tracking: -0.5 },
   title1: { size: 28, line: 34, weight: 'SemiBold', tracking: -0.4 },
@@ -103,6 +106,8 @@ export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
 export const motion = {
   spring: { damping: 20, stiffness: 220, mass: 1 },
   springSnappy: { damping: 16, stiffness: 320, mass: 0.8 },
+  // Bottom sheets: critically damped, settles cleanly with no overshoot.
+  sheetSpring: { damping: 80, stiffness: 500, overshootClamping: true },
   durationFast: 200,
   duration: 260,
   durationSlow: 520,

@@ -43,6 +43,7 @@ export const useChargingVehicle = () => {
     vehicles,
     vehicle,
     loading: !request.data && request.loading,
+    refresh: refetch,
     sheetOpen,
     openSheet: () => setSheetOpen(true),
     closeSheet: () => setSheetOpen(false),

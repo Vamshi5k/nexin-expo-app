@@ -77,6 +77,7 @@ export const MAP_COPY = {
   locationError: "Couldn't find your location. Please try again.",
   viewDetails: 'View details',
   nearbyLoading: 'Finding stations around you',
+  locatingYou: 'Finding your location',
   nearbyHeading: (n: number) =>
     n === 1 ? '1 charging station near you' : `${n} charging stations near you`,
   chipAvailable: 'Available',

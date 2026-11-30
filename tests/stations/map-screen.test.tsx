@@ -116,6 +116,60 @@ describe('MapScreen', () => {
     });
   });
 
+  it('location first: waits for the fix, then opens on the user and loads nearby once', async () => {
+    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValueOnce({
+      granted: true,
+      canAskAgain: true,
+    } as Awaited<ReturnType<typeof Location.getForegroundPermissionsAsync>>);
+    let fix: (value: unknown) => void = () => undefined;
+    jest
+      .mocked(Location.getLastKnownPositionAsync)
+      .mockImplementationOnce(() => new Promise(resolve => (fix = resolve)) as never);
+    await renderWithApp(<MapScreen />);
+
+    expect(await screen.findByLabelText('Finding your location')).toBeTruthy();
+    expect(screen.queryByTestId('station-map')).toBeNull();
+    expect(getNearby).not.toHaveBeenCalled();
+    expect(screen.getByText('Finding stations around you')).toBeTruthy();
+
+    await act(async () => fix({ coords: { latitude: 12.97, longitude: 77.59 } }));
+
+    expect(await screen.findByTestId('station-map')).toBeTruthy();
+    expect(screen.getByTestId('station-map').props.initialRegion).toMatchObject({
+      latitude: 12.97,
+      longitude: 77.59,
+    });
+    expect(getNearby).toHaveBeenCalledTimes(1);
+    expect(getNearby).toHaveBeenCalledWith(
+      { latitude: 12.97, longitude: 77.59 },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('no fix in time: opens on the brand region instead of waiting forever', async () => {
+    jest.useFakeTimers();
+    try {
+      jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValueOnce({
+        granted: true,
+        canAskAgain: true,
+      } as Awaited<ReturnType<typeof Location.getForegroundPermissionsAsync>>);
+      jest
+        .mocked(Location.getLastKnownPositionAsync)
+        .mockImplementationOnce(() => new Promise(() => undefined) as never);
+      await renderWithApp(<MapScreen />);
+      expect(screen.getByLabelText('Finding your location')).toBeTruthy();
+
+      await act(async () => {
+        jest.advanceTimersByTime(4000);
+      });
+      expect(await screen.findByTestId('station-map')).toBeTruthy();
+      expect(getNearby).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('the search pill opens the Stations tab with the search field focused', async () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available');

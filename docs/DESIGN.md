@@ -120,9 +120,32 @@ the driver find, start, watch or pay for a charge.
   is adjustable for screen readers.
 
 ## Key screens
-- Live charging: one hero ring (thick stroke, rounded caps, accent with a soft gradient),
-  big tabular % or kWh in the centre, elapsed time under it, a 2x3 grid of quiet stat
-  tiles, Stop as a full-width danger-outline button.
+- Live charging (Active Charging) fills the screen with no scrolling (pull to refresh still
+  works), flat and professional: no gradients. Under a solid top bar (round back button, the
+  station as the title with "charger · Connector n", a status chip): a dial of 56 radial capsule bars (160 to 230 pt, centred in the spare height) around a raised
+  inner disc with a hairline: filled bars are longer and shade from the deep to the bright
+  accent (success once ended), the rest stay short and faint, and the leading bar is the
+  longest and breathes while charging. The charging percentage sits in the middle in display
+  size and a caption under it: battery % when the charger sends it ("of 80%" on a battery
+  limit), else progress toward the amount or kWh limit ("of ₹500"), else the kWh delivered with
+  an empty ring. Under it compact cards, two to a row at their natural height: raised surface,
+  hairline, control radius; icon (one accent, soft circle) and caption label on one line, a
+  headline tabular value, an optional note. Cards: Amount (with the amount limit and GST),
+  Energy consumed (with the kWh limit), Power offered, Elapsed (no cross-fade, it ticks),
+  Initial charge, EV demand, Started time; up to six, without data left out. Stop is pinned at
+  the bottom; Done replaces it once ended.
+- "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
+  a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
+  that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the
+  amount so far on the right, a chevron in a sunken circle, and a 3 pt accent progress line
+  toward the chosen limit along the bottom. Several sessions show a count and "Tap to see your
+  sessions".
+- Preparing sheet (after Pay & start): centred. A 112 pt thin ring around a soft badge: a short
+  accent arc turns while the request is sent, the ring empties with the 90 s wait (time left in
+  a sunken pill under the title), and ends full in the outcome's colour (success check, danger
+  alert, warning clock). The badge breathes slightly while busy. Title, charger line, one line
+  of body text, then a two-segment strip (Request sent, Charger confirms; accent while active,
+  success when done) and a quiet "keep the app open" note. Real progress only.
 - Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
   the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in

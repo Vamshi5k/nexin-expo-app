@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
@@ -20,6 +27,9 @@ export type AppScreenProps = {
   // The tab screens' soft brand wash behind the top of the screen, status bar included.
   wash?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  // Pull to refresh; only with `scroll`.
+  refreshing?: boolean;
+  onRefresh?: () => void;
 };
 
 const AppScreen = ({
@@ -32,6 +42,8 @@ const AppScreen = ({
   background = 'bg',
   wash = false,
   contentStyle,
+  refreshing = false,
+  onRefresh,
 }: AppScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -45,10 +57,22 @@ const AppScreen = ({
 
   const body = scroll ? (
     <ScrollView
+      testID="screen-scroll"
       style={styles.flex}
       contentContainerStyle={[padding, { paddingBottom: t.space[8] }, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={t.colors.accentText}
+            colors={[t.colors.accentText]}
+            progressBackgroundColor={t.colors.surfaceRaised}
+          />
+        ) : undefined
+      }
     >
       {children}
     </ScrollView>

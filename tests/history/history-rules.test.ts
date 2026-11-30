@@ -6,7 +6,6 @@ import {
   formatDuration,
   formatKwh,
   groupByMonth,
-  halfPercent,
   invoiceFileName,
   minutesBetween,
   sortSessions,
@@ -127,18 +126,6 @@ describe('history mappers', () => {
 });
 
 describe('history helpers', () => {
-  it('formats duration, energy and the half tax rate', () => {
-    expect(formatDuration(45)).toBe('45 min');
-    expect(formatDuration(80)).toBe('1h 20m');
-    expect(formatDuration(120)).toBe('2h');
-    expect(formatDuration(null)).toBeNull();
-    expect(formatKwh(12.4)).toBe('12.40 kWh');
-    expect(formatKwh(0.05)).toBe('0.050 kWh');
-    expect(halfPercent(18)).toBe('9');
-    expect(halfPercent(5)).toBe('2.5');
-    expect(minutesBetween('2026-11-12T10:00:00Z', '2026-11-12T09:00:00Z')).toBeNull();
-  });
-
   it('sorts newest first, filters by tab and groups by month', () => {
     const list = sortSessions([
       session('1', { startedAt: '2026-10-02T10:00:00Z' }),

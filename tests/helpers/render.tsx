@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/features/auth';
+import { RunningSessionsProvider, SocketProvider } from '@/features/charging';
 import { ClientConfigProvider, usePrimeClientConfig } from '@/features/client-config';
 import { FleetProvider } from '@/features/fleet';
 import { ThemeProvider } from '@/shared/theme';
@@ -37,9 +38,13 @@ export function AppProviders({
           {primeConfig ? <PrimeClientConfig /> : null}
           <FleetProvider>
             <AuthProvider>
-              <ThemeProvider>
-                <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
-              </ThemeProvider>
+              <SocketProvider>
+                <RunningSessionsProvider>
+                  <ThemeProvider>
+                    <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+                  </ThemeProvider>
+                </RunningSessionsProvider>
+              </SocketProvider>
             </AuthProvider>
           </FleetProvider>
         </ClientConfigProvider>

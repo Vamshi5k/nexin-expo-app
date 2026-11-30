@@ -1,3 +1,5 @@
+import { APP_ENV } from '@/core/config';
+
 import type { BatteryRange, ChargeMode } from '../types/charging.types';
 
 export const CHARGING_HREF = {
@@ -5,7 +7,22 @@ export const CHARGING_HREF = {
   addVehicle: '/(app)/vehicles/add',
   summary: '/(app)/charging-summary',
   scan: '/(app)/scan',
+  session: '/(app)/charging/[sessionId]',
+  history: '/(app)/charging/history',
 } as const;
+
+export const RESUME_COPY = {
+  one: 'Charging in progress',
+  live: (time: string) => `Charging · ${time}`,
+  manyBody: 'Tap to see your sessions',
+  many: (n: number) => `${n} sessions charging`,
+  view: 'View',
+  hint: 'Opens the live charging screen',
+  hintMany: 'Opens your sessions in progress',
+} as const;
+
+// Re-check running sessions on navigation at most this often.
+export const RUNNING_STALE_MS = 10_000;
 
 // TODO(backend): #30, the exact charger QR format. The old app reads
 // `<host>/charger-details/<chargerId>?connectorId=<n>`.
@@ -52,8 +69,8 @@ export const ENERGY_STEP_KWH = 1;
 export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
 
-// TODO(phase-6b): turn on with POST /ocpp/start, the socket and the Preparing sheet.
-export const START_CHARGING_ENABLED = false;
+// Development builds only until a real charger has been tested; release builds keep the toast.
+export const START_CHARGING_ENABLED = APP_ENV === 'development';
 
 export const MODE_LABEL: Record<ChargeMode, string> = {
   amount: 'Amount',
@@ -103,6 +120,7 @@ export const CHARGING_COPY = {
   cgst: (rate: string) => `CGST (${rate}%)`,
   sgst: (rate: string) => `SGST (${rate}%)`,
   gst: (rate: string) => `GST (${rate}%)`,
+  tax: 'Tax',
   total: 'Total to pay',
   wallet: 'Wallet balance',
   addMoneyLink: 'Add money',
@@ -133,4 +151,68 @@ export const CHARGING_COPY = {
   amountNeeded: 'Amount needed',
   cancel: 'Cancel',
   addMoney: (amount: string) => `Add ${amount}`,
+} as const;
+
+export const SESSION_COPY = {
+  title: 'Charging',
+  elapsed: 'Elapsed',
+  amountSoFar: 'Amount so far',
+  of: (limit: string) => `of ${limit}`,
+  energyConsumed: 'Energy consumed',
+  energyDelivered: 'Energy delivered',
+  powerOffered: 'Power offered',
+  evDemand: 'EV demand',
+  amount: 'Amount',
+  batteryLevel: 'Battery level',
+  initialCharge: 'Initial charge',
+  startedTime: 'Started time',
+  gst: (gst: string) => `incl. ${gst}% GST`,
+  connector: (id: string) => `Connector ${id}`,
+  live: 'Charging',
+  reconnecting: 'Reconnecting',
+  stopping: 'Stopping',
+  completed: 'Completed',
+  failed: 'Stopped',
+  completedTitle: 'Session completed',
+  completedBody: 'This charging session has stopped.',
+  liveNote: 'Updates live from the charger',
+  reconnectingNote: 'Reconnecting to live updates',
+  loadError: "Couldn't load this session",
+  retry: 'Retry',
+} as const;
+
+export const STOP_COPY = {
+  stop: 'Stop charging',
+  stopping: 'Stopping…',
+  confirmTitle: 'Stop charging?',
+  confirmBody: (amount: string, kwh: string) =>
+    `You'll pay for what you've used so far: ${amount} for ${kwh} kWh.`,
+  confirm: 'Stop now',
+  keepCharging: 'Keep charging',
+  slowTitle: 'Still stopping',
+  slowBody: "The charger hasn't confirmed yet. Check the charger, or try again.",
+  retry: 'Try again',
+  stoppedByCharger: 'Charging stopped',
+  done: 'Done',
+} as const;
+
+export const PREPARING_COPY = {
+  startingTitle: 'Starting charger',
+  startingBody: 'Sending your request to the charger.',
+  waitingTitle: 'Waiting for the charger',
+  waitingBody: 'The charger is getting ready. This can take up to a minute and a half.',
+  stepSent: 'Request sent',
+  stepConfirm: 'Charger confirms',
+  timeLeft: (time: string) => `${time} left`,
+  keepOpen: 'Keep the app open while the charger gets ready',
+  startedTitle: 'Charging started',
+  startedBody: (charger: string) => `${charger} has started charging your vehicle.`,
+  done: 'Done',
+  failedTitle: "Couldn't start charging",
+  retry: 'Try again',
+  timeoutTitle: "The charger hasn't responded",
+  timeoutBody:
+    "The charger didn't respond in time. Check the cable is plugged in. If the charger starts later, the session will appear in Charging History.",
+  keepWaiting: 'Keep waiting',
+  close: 'Close',
 } as const;

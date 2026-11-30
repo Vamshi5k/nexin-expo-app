@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { apiError } from '@/core/api';
 import { ChargingHistoryScreen, InvoiceScreen } from '@/features/history';
-import { historyApi } from '@/features/history/api/history.api';
+import { historyApi, invoiceNotPdf } from '@/features/history/api/history.api';
 import type { ChargingSession, Invoice } from '@/features/history/types/history.types';
 import { toast } from '@/shared/utils/toast';
 
@@ -50,6 +50,7 @@ const DONE: ChargingSession = {
 const LIVE: ChargingSession = {
   ...DONE,
   id: '42',
+  sessionId: 'S-2',
   status: 'active',
   startedAt: '2026-11-20T10:00:00.000Z',
   stationName: 'Hub Two',
@@ -108,18 +109,24 @@ describe('Charging History', () => {
     expect(screen.getByText('Hub Two')).toBeTruthy();
   });
 
-  it('both completed and active cards open the invoice', async () => {
+  it('an in-progress card opens the live session; a completed one its invoice', async () => {
     await renderWithApp(<ChargingHistoryScreen />);
     await fireEvent.press(await screen.findByLabelText(/^Hub Two, In progress/));
     expect(router.push).toHaveBeenCalledWith({
-      pathname: '/(app)/invoice/[id]',
-      params: { id: '42' },
+      pathname: '/(app)/charging/[sessionId]',
+      params: { sessionId: 'S-2' },
     });
     await fireEvent.press(screen.getByLabelText(/^Hub One, Completed/));
     expect(router.push).toHaveBeenLastCalledWith({
       pathname: '/(app)/invoice/[id]',
       params: { id: '41' },
     });
+  });
+
+  it('opens on In progress when asked to', async () => {
+    await renderWithApp(<ChargingHistoryScreen initialTab="active" />);
+    expect(await screen.findByText('Hub Two')).toBeTruthy();
+    expect(screen.queryByText('Hub One')).toBeNull();
   });
 
   it('empty and error states', async () => {
@@ -168,7 +175,8 @@ describe('Invoice', () => {
       'file:///docs/invoice-9001.pdf',
       expect.objectContaining({ mimeType: 'application/pdf' }),
     );
-    expect(toast.success).toHaveBeenCalledWith('Invoice saved');
+    // The share sheet is the confirmation; no "saved" toast after a possible cancel.
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('a failed download says so', async () => {
@@ -179,6 +187,40 @@ describe('Invoice', () => {
     );
     expect(toast.error).toHaveBeenCalledWith("Couldn't download the invoice. Please try again.");
     expect(sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('an invoice the server has not made yet says so', async () => {
+    api.downloadInvoicePdf.mockRejectedValueOnce(apiError('Not found', 'http', 404));
+    await renderWithApp(<InvoiceScreen id="41" />);
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: 'Download Invoice' })),
+    );
+    expect(toast.error).toHaveBeenCalledWith("The invoice isn't ready yet. Try again in a minute.");
+  });
+
+  it('a non-PDF reply shows the server message', async () => {
+    api.downloadInvoicePdf.mockRejectedValueOnce(invoiceNotPdf('Invoice generation failed'));
+    await renderWithApp(<InvoiceScreen id="41" />);
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: 'Download Invoice' })),
+    );
+    expect(toast.error).toHaveBeenCalledWith('Invoice generation failed');
+    expect(sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('GST: halves add up to the total, and a missing rate shows the whole tax once', async () => {
+    api.getInvoice.mockResolvedValueOnce({ ...INVOICE, taxPaise: 5401 });
+    const odd = await renderWithApp(<InvoiceScreen id="41" />);
+    expect(await screen.findByText('CGST (9%)')).toBeTruthy();
+    expect(screen.getByText('₹27')).toBeTruthy();
+    expect(screen.getByText('₹27.01')).toBeTruthy();
+    await odd.unmount();
+
+    api.getInvoice.mockResolvedValueOnce({ ...INVOICE, taxPercent: null });
+    await renderWithApp(<InvoiceScreen id="41" />);
+    expect(await screen.findByText('Tax')).toBeTruthy();
+    expect(screen.getByText('₹54')).toBeTruthy();
+    expect(screen.queryByText(/^[CS]GST/)).toBeNull();
   });
 
   it('an active session shows a note instead of Download', async () => {

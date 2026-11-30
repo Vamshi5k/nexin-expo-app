@@ -8,7 +8,8 @@ import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/st
 import type { Coordinates, StationFilters } from '../types/stations.types';
 import { withNearbyStatus } from '../utils/status';
 
-export const useMapStations = (center: Coordinates, filters: StationFilters) => {
+// `enabled` holds the nearby list back until the map knows where the user is, so it loads once.
+export const useMapStations = (center: Coordinates, filters: StationFilters, enabled = true) => {
   const { latitude, longitude } = center;
 
   const loadPins = useCallback(() => stationsApi.getLocations(filters), [filters]);
@@ -18,7 +19,7 @@ export const useMapStations = (center: Coordinates, filters: StationFilters) => 
   );
 
   const pins = useRequest(loadPins);
-  const nearby = useRequest(loadNearby);
+  const nearby = useRequest(loadNearby, { enabled });
 
   const failed = Boolean(pins.error || nearby.error);
   const lastToastAt = useRef(0);
@@ -49,7 +50,7 @@ export const useMapStations = (center: Coordinates, filters: StationFilters) => 
   return {
     pins: pinList,
     nearby: nearbyList,
-    loadingNearby: nearby.loading,
+    loadingNearby: !enabled || nearby.loading,
     failed,
     retry,
   };
