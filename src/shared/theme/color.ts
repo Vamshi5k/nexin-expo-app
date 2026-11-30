@@ -25,6 +25,14 @@ export function mix(a: string, b: string, t: number): string {
   return rgbToHex([ra + (rb - ra) * t, ga + (gb - ga) * t, ba + (bb - ba) * t]);
 }
 
+// Same perceived lightness, no hue.
+export function toGray(hex: string): string {
+  const [r, g, b] = hexToRgb(hex);
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  return rgbToHex([y, y, y]);
+}
+
 export function withAlpha(hex: string, alpha: number): string {
   const [r, g, b] = hexToRgb(hex);
 

@@ -47,6 +47,10 @@ goes up as its own PR after `feat/charging-summary` is merged.
 - Deep links and iOS Associated Domains; test every path while logged out.
 - App update prompt from the backend `minVersion`; Sentry (not installed).
 - EAS project id and owner (#2), store builds.
+- iOS Google Maps key: set `GOOGLE_MAPS_IOS_KEY` (EAS secret) and rebuild. Without it iOS uses
+  Apple Maps, which ignores custom styles: the grayscale and dark maps show only on Android,
+  and iOS gets the `mutedStandard` map type instead. With the key, iOS switches to Google and
+  the brand's `mapStyle` applies with no code change (`googleMapsOnIos` in src/core/config.ts).
 
 **Smaller gaps**
 

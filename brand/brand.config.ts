@@ -40,6 +40,7 @@ const brandConfig = {
 
   // Light only until dark colour tokens exist (the old app had no dark theme).
   appearance: 'light',
+  mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#FFFFFF' },
   splash: { imageWidth: 200, backgroundColor: '#FFFFFF' },
 

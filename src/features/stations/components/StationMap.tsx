@@ -8,11 +8,11 @@ import StationMarker from './StationMarker';
 
 import { useTheme } from '@/shared/theme';
 
-import { googleMapsOnIos, mapStyle } from '@/core/config';
+import { brand, googleMapsOnIos, mapBaseStyle } from '@/core/config';
 
 import type { Coordinates, MapRegion, StationPin } from '../types/stations.types';
 import type { MapItem } from '../utils/clusters';
-import { darkMapStyle } from '../utils/mapStyle';
+import { mapStyleFor } from '../utils/mapStyle';
 
 export type StationMapProps = {
   mapRef: RefObject<MapView | null>;
@@ -29,6 +29,8 @@ export type StationMapProps = {
 };
 
 const USE_GOOGLE = Platform.OS === 'android' || googleMapsOnIos;
+// Apple Maps takes no custom style; its muted type is the closest to grayscale.
+const APPLE_MAP_TYPE = brand.mapStyle === 'grayscale' ? 'mutedStandard' : 'standard';
 
 const StationMap = ({
   mapRef,
@@ -45,7 +47,7 @@ const StationMap = ({
 }: StationMapProps) => {
   const t = useTheme();
   const dark = t.scheme === 'dark';
-  const style = dark ? darkMapStyle(mapStyle, t.colors) : mapStyle;
+  const style = mapStyleFor(brand.mapStyle, mapBaseStyle, t.colors);
 
   return (
     <MapView
@@ -54,6 +56,7 @@ const StationMap = ({
       style={StyleSheet.absoluteFill}
       provider={USE_GOOGLE ? PROVIDER_GOOGLE : undefined}
       customMapStyle={USE_GOOGLE ? style : undefined}
+      mapType={USE_GOOGLE ? 'standard' : APPLE_MAP_TYPE}
       userInterfaceStyle={dark ? 'dark' : 'light'}
       initialRegion={initialRegion}
       mapPadding={padding}

@@ -52,7 +52,7 @@ export const brand: BrandConfig = parseBrand(readExtra().brand);
 
 export const phonePattern = new RegExp(brand.phoneRegex);
 
-export const mapStyle = brandMapStyle;
+export const mapBaseStyle = brandMapStyle;
 
 const MapsExtraSchema = z
   .object({ googleOnIos: z.boolean(), googleOnAndroid: z.boolean() })

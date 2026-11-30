@@ -85,6 +85,19 @@ describe('appearance', () => {
   });
 });
 
+describe('mapStyle', () => {
+  it("defaults to 'default' and rejects unknown values", () => {
+    const { mapStyle, ...rest } = brandConfig;
+    void mapStyle;
+    expect(parseBrand(rest).mapStyle).toBe('default');
+    expect(BrandSchema.safeParse({ ...brandConfig, mapStyle: 'sepia' }).success).toBe(false);
+  });
+
+  it('is grayscale for Cruze EV', () => {
+    expect(parseBrand(brandConfig).mapStyle).toBe('grayscale');
+  });
+});
+
 describe('accentText', () => {
   it('keeps an explicit accentText', () => {
     expect(parseBrand(brandConfig).colors.accentText).toBe(brandConfig.colors.accentText);
