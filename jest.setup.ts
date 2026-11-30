@@ -88,3 +88,13 @@ jest.mock('react-native-maps', () => {
 
 // The native maps module and keys don't exist in Jest; the mock above stands in for the map.
 jest.mock('@/core/maps', () => ({ mapsSupport: 'ready' }));
+
+// No real socket in tests: every test shares one fake (tests/helpers/fakeSocket.ts).
+jest.mock('@/core/socket', () => ({
+  createSocket: () => jest.requireActual('./tests/helpers/fakeSocket').fakeSocket,
+}));
+
+// The socket provider listens to NetInfo on every screen; tests use the package's own mock.
+jest.mock('@react-native-community/netinfo', () =>
+  jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock.js'),
+);

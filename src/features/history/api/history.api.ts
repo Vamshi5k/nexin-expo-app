@@ -1,5 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 
+import { SESSION_STATUS } from '@/features/charging';
+
 import { api, unwrap, type Envelope } from '@/core/api';
 import { API_URL, CLIENT_TOKEN } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
@@ -30,13 +32,12 @@ const paise = (v: number | string | null | undefined): number | null => {
   return n === null ? null : Math.round(n * 100);
 };
 
-// TODO(backend): the blueprint says 1 completed, 2 in progress; the old app treated 0 as in
-// progress and the rest as failed. Both 0 and 2 count as active (OPEN_QUESTIONS #27).
+// Codes live with the charging protocol (OPEN_QUESTIONS #27).
 export const toStatus = (code: number | string | null | undefined): SessionStatus | null => {
   const n = num(code);
   if (n === null) return null;
-  if (n === 1) return 'completed';
-  if (n === 0 || n === 2) return 'active';
+  if ((SESSION_STATUS.completed as readonly number[]).includes(n)) return 'completed';
+  if ((SESSION_STATUS.active as readonly number[]).includes(n)) return 'active';
   return 'failed';
 };
 
