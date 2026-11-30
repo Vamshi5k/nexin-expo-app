@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Check, Copy, EvCharger, Gauge, Tag, Zap } from 'lucide-react-native';
+import { Check, Copy, EvCharger } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppConnectorIcon, AppPressable, AppText } from '@/shared/components';
@@ -10,11 +10,9 @@ import StatusLabel from './StatusLabel';
 
 import { useTheme, withAlpha } from '@/shared/theme';
 
-import { formatRate } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
 import {
-  CARD_COPY,
   chargerIdLabel,
   chargerName,
   connectorTitle,
@@ -22,7 +20,12 @@ import {
   freeBadge,
 } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
-import { canStartCharging, chargingProgress, freeConnectors } from '../utils/connector';
+import {
+  canStartCharging,
+  chargerSpecs,
+  chargingProgress,
+  freeConnectors,
+} from '../utils/connector';
 
 type ChargerGroupProps = {
   charger: Charger;
@@ -34,10 +37,6 @@ type ChargerGroupProps = {
 type ChargerIdChipProps = {
   id: string;
   onCopy: () => void;
-};
-
-type SpecStripProps = {
-  charger: Charger;
 };
 
 type ConnectorRowProps = {
@@ -163,68 +162,6 @@ const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
   );
 };
 
-// Type, power and rate as three quiet cells, like the Charging Summary card.
-const SpecStrip = ({ charger }: SpecStripProps) => {
-  const t = useTheme();
-  const iconProps = { color: t.colors.accentText, size: t.space[3], strokeWidth: 2 };
-  const cells = [
-    { label: DETAILS_COPY.specType, value: charger.powerType, icon: <Zap {...iconProps} /> },
-    {
-      label: DETAILS_COPY.specPower,
-      value: charger.capacityKw !== null ? `${charger.capacityKw} kW` : null,
-      icon: <Gauge {...iconProps} />,
-    },
-    {
-      label: DETAILS_COPY.specRate,
-      value:
-        charger.pricePerKwhPaise !== null
-          ? `${formatRate(charger.pricePerKwhPaise)}${CARD_COPY.price}`
-          : null,
-      icon: <Tag {...iconProps} />,
-    },
-  ].filter(cell => cell.value !== null);
-
-  if (!cells.length) return null;
-
-  return (
-    <View style={[styles.row, { gap: t.space[2] }]}>
-      {cells.map(cell => (
-        <View
-          key={cell.label}
-          accessible
-          accessibilityLabel={`${cell.label}, ${cell.value}`}
-          style={[
-            styles.grow,
-            {
-              gap: t.space[1],
-              paddingHorizontal: t.space[2] + t.space[1] / 2,
-              paddingVertical: t.space[2],
-              borderRadius: t.radius.control,
-              backgroundColor: t.colors.surfaceSunken,
-            },
-          ]}
-        >
-          <View style={[styles.row, { gap: t.space[1] }]}>
-            {cell.icon}
-            <AppText variant="caption" tone="tertiary" numberOfLines={1}>
-              {cell.label}
-            </AppText>
-          </View>
-          <AppText
-            variant="subhead"
-            tabular
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={{ fontFamily: t.type.headline.fontFamily }}
-          >
-            {cell.value}
-          </AppText>
-        </View>
-      ))}
-    </View>
-  );
-};
-
 // One charger as a single card: name and specs with the free count, a hairline, then its
 // connectors as list rows.
 const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGroupProps) => {
@@ -232,6 +169,7 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
   const free = freeConnectors(charger);
   const total = charger.connectors.length;
   const tile = t.space[10];
+  const specs = chargerSpecs(charger);
 
   return (
     <Animated.View
@@ -271,15 +209,22 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
             />
           </View>
           <View style={[styles.grow, { gap: t.space[1] }]}>
-            <AppText
-              variant="subhead"
-              numberOfLines={1}
-              accessibilityRole="header"
-              style={{ fontFamily: t.type.headline.fontFamily }}
-            >
-              {chargerName(index)}
-            </AppText>
-            <ChargerIdChip id={charger.chargerId} onCopy={() => onCopyId(charger)} />
+            <View style={[styles.row, { gap: t.space[2] }]}>
+              <AppText
+                variant="subhead"
+                numberOfLines={1}
+                accessibilityRole="header"
+                style={{ fontFamily: t.type.headline.fontFamily }}
+              >
+                {chargerName(index)}
+              </AppText>
+              <ChargerIdChip id={charger.chargerId} onCopy={() => onCopyId(charger)} />
+            </View>
+            {specs ? (
+              <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
+                {specs}
+              </AppText>
+            ) : null}
           </View>
           {total ? (
             <View
@@ -315,7 +260,6 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
             </View>
           ) : null}
         </View>
-        <SpecStrip charger={charger} />
       </View>
 
       <View style={{ paddingVertical: t.space[1] }}>
@@ -356,7 +300,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   chip: {
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
+    flexShrink: 1,
   },
 });

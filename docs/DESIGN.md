@@ -156,10 +156,10 @@ the driver find, start, watch or pay for a charge.
   - Chargers / Info segmented tabs (white track, dark thumb, "04" count) pin under a solid
     header with the name and "● status · address" once scrolled.
   - Chargers tab: one card per charger. Header: an accent-soft charger tile, "Charger 01"
-    over the charger's id in a sunken pill with a copy icon (tap copies it; the icon turns
-    into a success check), and "1/2 free" as a soft pill with a dot on the right (success
-    when something is free, sunken and tertiary when not). Under it a Type / Power / Rate
-    strip of sunken cells (accent icon and caption label over the value), then a hairline. Each connector is a list row with dividers inset
+    with the charger's id beside it in a sunken pill with a copy icon (tap copies it; the
+    icon turns into a success check), "DC · 60 kW · ₹18.99/kWh" as one caption line under
+    them, and "1/2 free" as a soft pill with a dot on the right (success when something is
+    free, sunken and tertiary when not), then a hairline. Each connector is a list row with dividers inset
     past the icon: the plug on a soft status-tinted circle, the type over a light line
     ("Connector 1", or "20% · time to full" while charging; estimates past a day are
     hidden), and on the right the status as a glowing dot plus coloured text, no pill (the

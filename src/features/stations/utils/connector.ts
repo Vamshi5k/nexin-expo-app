@@ -1,5 +1,7 @@
+import { formatRate } from '@/shared/utils/money';
 import type { ConnectorState } from '@brand/schema';
 
+import { CARD_COPY } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
 
 export type ConnectorStatus = { state: ConnectorState; label: string };
@@ -83,3 +85,14 @@ export function chargingProgress(connector: Connector): string | null {
 }
 
 // "DC · 60 kW · ₹18.00/kWh", leaving out whatever the charger does not report.
+export function chargerSpecs(charger: Charger): string {
+  return [
+    charger.powerType,
+    charger.capacityKw !== null ? `${charger.capacityKw} kW` : null,
+    charger.pricePerKwhPaise !== null
+      ? `${formatRate(charger.pricePerKwhPaise)}${CARD_COPY.price}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
