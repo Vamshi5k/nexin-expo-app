@@ -39,7 +39,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const { width } = useWindowDimensions();
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
-  const ringSize = Math.min(232, Math.round(width * 0.56));
+  const ringSize = Math.min(176, Math.round(width * 0.44));
   const battery = session?.batteryPercent ?? null;
 
   const figures: (Figure | null)[] = session

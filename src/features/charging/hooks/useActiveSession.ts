@@ -88,7 +88,6 @@ export const useActiveSession = (sessionId: string) => {
   return {
     session,
     stop,
-    // StopTransaction can land before the session's status catches up.
     state: session && stop.ended && session.state === 'active' ? 'completed' : session?.state,
     live,
     loading: !session && request.loading,
