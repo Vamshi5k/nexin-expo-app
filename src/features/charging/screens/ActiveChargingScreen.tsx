@@ -13,11 +13,19 @@ import {
 } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import { AppBackButton, AppErrorState, AppScreen, AppSkeleton, AppText } from '@/shared/components';
+import {
+  AppBackButton,
+  AppButton,
+  AppErrorState,
+  AppScreen,
+  AppSkeleton,
+  AppText,
+} from '@/shared/components';
 
 import ChargingRing from '../components/ChargingRing';
 import SessionStat from '../components/SessionStat';
 import SessionStatusChip from '../components/SessionStatusChip';
+import StopSheet from '../components/StopSheet';
 
 import { useTheme } from '@/shared/theme';
 
@@ -25,7 +33,7 @@ import { brand } from '@/core/config';
 import { formatPaise, formatRate } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
-import { CHARGING_HREF, SESSION_COPY } from '../constants/charging.constants';
+import { CHARGING_HREF, SESSION_COPY, STOP_COPY } from '../constants/charging.constants';
 import { useActiveSession } from '../hooks/useActiveSession';
 import { clockTime, elapsed, formatKwh, ringProgress } from '../utils/session';
 
@@ -40,7 +48,8 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const live = useActiveSession(sessionId);
-  const { session } = live;
+  const { session, stop } = live;
+  const state = live.state ?? 'unknown';
   const ringSize = Math.min(240, Math.round(width * 0.58));
 
   const header = (
@@ -56,7 +65,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           </AppText>
         ) : null}
       </View>
-      {session ? <SessionStatusChip state={session.state} /> : null}
+      {session ? <SessionStatusChip state={state} /> : null}
     </View>
   );
 
@@ -188,7 +197,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           </View>
         </Animated.View>
 
-        {session.state !== 'active' ? (
+        {!live.live ? (
           <Animated.View
             entering={riseIn(2)}
             accessibilityRole="alert"
@@ -230,6 +239,54 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     );
   };
 
+  const footer = () => {
+    if (!live.live) {
+      // TODO(phase-6b): step 5 opens the Session Summary here.
+      return <AppButton label={STOP_COPY.done} onPress={live.backToMap} fullWidth />;
+    }
+    if (stop.phase === 'slow') {
+      return (
+        <View style={{ gap: t.space[3] }}>
+          <View
+            accessibilityRole="alert"
+            style={{
+              gap: t.space[1],
+              padding: t.space[3],
+              borderRadius: t.radius.control,
+              backgroundColor: t.colors.warningSoft,
+            }}
+          >
+            <AppText
+              variant="subhead"
+              style={{ color: t.colors.warningText, fontFamily: t.type.headline.fontFamily }}
+            >
+              {STOP_COPY.slowTitle}
+            </AppText>
+            <AppText variant="caption" tone="secondary">
+              {STOP_COPY.slowBody}
+            </AppText>
+          </View>
+          <AppButton label={STOP_COPY.retry} onPress={stop.retry} fullWidth />
+        </View>
+      );
+    }
+    return (
+      <View style={{ gap: t.space[2] }}>
+        <AppButton
+          label={stop.phase === 'stopping' ? STOP_COPY.stopping : STOP_COPY.stop}
+          variant="dangerOutline"
+          loading={stop.phase === 'stopping'}
+          disabled={!stop.canStop}
+          onPress={stop.ask}
+          fullWidth
+        />
+        <AppText variant="caption" tone="tertiary" align="center">
+          {live.connected ? SESSION_COPY.liveNote : SESSION_COPY.offlineNote}
+        </AppText>
+      </View>
+    );
+  };
+
   return (
     <AppScreen
       scroll
@@ -237,15 +294,18 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
       onRefresh={live.refresh}
       header={header}
       contentStyle={{ gap: t.space[3], paddingTop: t.space[1] }}
-      footer={
-        session?.state === 'active' ? (
-          <AppText variant="caption" tone="tertiary" align="center">
-            {live.connected ? SESSION_COPY.liveNote : SESSION_COPY.offlineNote}
-          </AppText>
-        ) : null
-      }
+      footer={session ? footer() : null}
     >
       {body()}
+      {session ? (
+        <StopSheet
+          open={stop.phase === 'confirm'}
+          amount={formatPaise(session.spentPaise)}
+          kwh={formatKwh(session.kwh)}
+          onConfirm={stop.confirm}
+          onClose={stop.cancel}
+        />
+      ) : null}
     </AppScreen>
   );
 };

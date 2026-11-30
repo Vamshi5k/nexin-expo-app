@@ -30,5 +30,10 @@ export const START_TIMEOUT_MS = 90_000;
 // Active Charging re-fetches this often while the socket is down (meterValue can't arrive).
 export const SESSION_POLL_MS = 15_000;
 
+// After Stop: re-check the session this often, and say it is slow after this long. The old app
+// waited for StopTransaction forever.
+export const STOP_POLL_MS = 3_000;
+export const STOP_TIMEOUT_MS = 60_000;
+
 // Prefix for the dev-only charging logs (socket events, start/stop responses).
 export const CHARGING_LOG = '[charging]';

@@ -45,12 +45,13 @@ Mark each one pass or fail and paste the matching `[charging]` lines.
    pull to refresh. With the socket down the footer says live updates are paused and the
    screen still reloads every 15 s.
 
-### After steps 4 and 5 (item 11 works now)
+### Stop and after (Session Summary comes with step 5; until then Done goes to the map)
 
-8. **Stop from the app.** Stop > confirm. Expected: stopping state, `socket <- StopTransaction`,
-   then the Session Summary.
-9. **Stop from the charger.** Stop on the simulator. Expected: the app leaves Active Charging for
-   the summary on its own.
+8. **Stop from the app.** Stop charging > Stop now. Expected: `stop ->`, `stop <- 200`, the
+   button shows Stopping…, `socket <- StopTransaction`, then "Session completed" with Done. If it
+   takes over 60 s: "Still stopping" with Try again (note the timing in #38).
+9. **Stop from the charger.** Stop on the simulator. Expected: a "Charging stopped" toast and
+   "Session completed" on its own, no Stop button; paste what `StopTransaction` carried.
 10. **Limit reached.** Start with a small amount (or kWh) and let it run out. Expected: the
     session ends by itself; note what `StopTransaction` carries.
 11. **App killed mid-session.** Kill the app while charging and reopen it. Expected:

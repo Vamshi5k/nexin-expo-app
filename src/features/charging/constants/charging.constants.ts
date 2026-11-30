@@ -177,6 +177,21 @@ export const SESSION_COPY = {
   backToMap: 'Back to map',
 } as const;
 
+export const STOP_COPY = {
+  stop: 'Stop charging',
+  stopping: 'Stopping…',
+  confirmTitle: 'Stop charging?',
+  confirmBody: (amount: string, kwh: string) =>
+    `You'll pay for what you've used so far: ${amount} for ${kwh} kWh.`,
+  confirm: 'Stop now',
+  keepCharging: 'Keep charging',
+  slowTitle: 'Still stopping',
+  slowBody: "The charger hasn't confirmed yet. Check the charger, or try again.",
+  retry: 'Try again',
+  stoppedByCharger: 'Charging stopped',
+  done: 'Done',
+} as const;
+
 export const PREPARING_COPY = {
   startingTitle: 'Starting charger',
   startingBody: 'Sending your request to the charger.',

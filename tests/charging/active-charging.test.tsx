@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useEffect } from 'react';
 
 import { apiError } from '@/core/api';
+import { toast } from '@/shared/utils/toast';
 import { sessionStore } from '@/core/session';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
@@ -13,6 +14,7 @@ import { renderWithApp } from '../helpers/render';
 
 jest.mock('@/core/log');
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
   useFocusEffect: (effect: () => void | (() => void)) =>
@@ -24,10 +26,11 @@ jest.mock('@/features/auth/api/auth.api', () => ({
 }));
 jest.mock('@/features/charging/api/charging.api', () => ({
   ...jest.requireActual('@/features/charging/api/charging.api'),
-  chargingApi: { getSession: jest.fn() },
+  chargingApi: { getSession: jest.fn(), stopCharging: jest.fn() },
 }));
 
 const getSession = jest.mocked(chargingApi.getSession);
+const stopCharging = jest.mocked(chargingApi.stopCharging);
 const { useKeepAwake } = jest.requireMock<{ useKeepAwake: jest.Mock }>('expo-keep-awake');
 
 const session = (
@@ -171,5 +174,116 @@ describe('Active Charging', () => {
     expect(await screen.findByText("Couldn't load this session")).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.getByText('52%')).toBeTruthy());
+  });
+});
+
+describe('Stop', () => {
+  const openLive = async () => {
+    await open();
+    await screen.findByText('52%');
+  };
+
+  it('asks first, then stops on StopTransaction and offers Done', async () => {
+    stopCharging.mockResolvedValue(undefined);
+    await openLive();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop charging' }));
+    expect(await screen.findByText('Stop charging?')).toBeTruthy();
+    expect(
+      screen.getByText("You'll pay for what you've used so far: ₹95.23 for 4.250 kWh."),
+    ).toBeTruthy();
+    expect(stopCharging).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop now' }));
+    expect(stopCharging).toHaveBeenCalledWith('Kalpa_60KW_01', '9001');
+    expect(await screen.findByRole('button', { name: 'Stopping…' })).toBeTruthy();
+
+    getSession.mockResolvedValue(session({ status: 1 }));
+    await act(async () => fakeSocket.serverEmit('StopTransaction', 'S-77'));
+    expect(await screen.findByText('Session completed')).toBeTruthy();
+    expect(screen.getByLabelText('Completed')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(
+      jest.requireMock<{ router: { replace: jest.Mock } }>('expo-router').router.replace,
+    ).toHaveBeenCalledWith('/(app)/(tabs)/home');
+  });
+
+  it('Keep charging closes the sheet without stopping', async () => {
+    await openLive();
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop charging' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Keep charging' }));
+
+    // The sheet mock keeps its content mounted; the confirm must be dead once cancelled.
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop now' }));
+    expect(stopCharging).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Stop charging' })).toBeEnabled();
+  });
+
+  it('a failed stop says why and keeps the session live', async () => {
+    const error = jest.spyOn(toast, 'error').mockImplementation(() => '1');
+    stopCharging.mockRejectedValue(apiError('Charger is offline', 'http', 503));
+    await openLive();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Stop charging' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Stop now' }));
+
+    await waitFor(() => expect(error).toHaveBeenCalledWith('Charger is offline'));
+    expect(await screen.findByRole('button', { name: 'Stop charging' })).toBeEnabled();
+  });
+
+  it('while stopping it re-checks every 3 s; after 60 s it says so and Try again resends', async () => {
+    jest.useFakeTimers();
+    try {
+      stopCharging.mockResolvedValue(undefined);
+      await openLive();
+      await fireEvent.press(screen.getByRole('button', { name: 'Stop charging' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Stop now' }));
+      const calls = getSession.mock.calls.length;
+
+      await act(async () => {
+        jest.advanceTimersByTime(3_000);
+      });
+      expect(getSession.mock.calls.length).toBe(calls + 1);
+
+      await act(async () => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(await screen.findByText('Still stopping')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+      expect(stopCharging).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('a poll that finds the session finished ends it even without StopTransaction', async () => {
+    jest.useFakeTimers();
+    try {
+      stopCharging.mockResolvedValue(undefined);
+      await openLive();
+      await fireEvent.press(screen.getByRole('button', { name: 'Stop charging' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Stop now' }));
+
+      getSession.mockResolvedValue(session({ status: 1 }));
+      await act(async () => {
+        jest.advanceTimersByTime(3_000);
+      });
+      expect(await screen.findByText('Session completed')).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('the charger stopping on its own ends the session and says so', async () => {
+    const info = jest.spyOn(toast, 'info').mockImplementation(() => '1');
+    await openLive();
+
+    getSession.mockResolvedValue(session({ status: 1 }));
+    await act(async () => fakeSocket.serverEmit('StopTransaction', { reason: 'EVDisconnected' }));
+
+    expect(await screen.findByText('Session completed')).toBeTruthy();
+    expect(info).toHaveBeenCalledWith('Charging stopped');
+    expect(screen.queryByRole('button', { name: 'Stop charging' })).toBeNull();
   });
 });

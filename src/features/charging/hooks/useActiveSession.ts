@@ -9,6 +9,7 @@ import { useRequest } from '@/core/request';
 
 import { useSocket } from './useSocket';
 import { useSocketEvent } from './useSocketEvent';
+import { useStopCharging } from './useStopCharging';
 import { chargingApi } from '../api/charging.api';
 import { CHARGING_HREF } from '../constants/charging.constants';
 import { SESSION_POLL_MS } from '../constants/protocol.constants';
@@ -27,7 +28,8 @@ export const useActiveSession = (sessionId: string) => {
   const [now, setNow] = useState(() => Date.now());
   const firstFocus = useRef(true);
   const session = request.data ?? null;
-  const live = session?.state === 'active';
+  const stop = useStopCharging(session, refetch);
+  const live = session?.state === 'active' && !stop.ended;
 
   useEffect(() => {
     if (sessionId) join(sessionId);
@@ -77,6 +79,10 @@ export const useActiveSession = (sessionId: string) => {
 
   return {
     session,
+    stop,
+    // StopTransaction can land before the session's status catches up.
+    state: session && stop.ended && session.state === 'active' ? 'completed' : session?.state,
+    live,
     loading: !session && request.loading,
     failed: !session && !request.loading && !!request.error,
     errorMessage: getErrorMessage(request.error),

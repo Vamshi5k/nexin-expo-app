@@ -158,6 +158,24 @@ export const chargingApi = {
     return toActiveSession(unwrap(res) ?? {}, sessionId);
   },
 
+  // TODO(backend): #38. The response's data.sessionId is logged, not needed: the app already
+  // knows the session.
+  stopCharging: async (chargerId: string, transactionId: string): Promise<void> => {
+    const body = {
+      transactionId: /^\d+$/.test(transactionId) ? Number(transactionId) : transactionId,
+    };
+    log.info(`${CHARGING_LOG} stop -> ${chargerId}`, body);
+    try {
+      const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.STOP(chargerId), body, {
+        params: { platform: Platform.OS },
+      });
+      logResponse('stop', res.status, res.data);
+    } catch (error) {
+      if (isAxiosError(error)) logResponse('stop', error.response?.status, error.response?.data);
+      throw error;
+    }
+  },
+
   startCharging: async (chargerId: string, body: StartBody): Promise<string> => {
     log.info(`${CHARGING_LOG} start -> ${chargerId}`, body);
     try {
