@@ -42,7 +42,8 @@ const brandConfig = {
   appearance: 'system',
   mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#FFFFFF' },
-  splash: { imageWidth: 200, backgroundColor: '#FFFFFF' },
+  // darkBackgroundColor is the dark theme's bg (src/shared/theme/palette.ts) for primary #00C8D0.
+  splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0F0F' },
 
   fontFamily: 'Inter',
   locale: 'en-IN',
