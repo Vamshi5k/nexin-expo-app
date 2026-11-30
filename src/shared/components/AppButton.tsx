@@ -69,7 +69,11 @@ const AppButton = ({
   const inactive = disabled || loading;
   const filled = variant === 'primary' || variant === 'danger';
   const { bg, fg, border, borderWidth } = colorsFor(variant, t.colors);
-  const off = { bg: t.colors.surfaceSunken, fg: t.colors.textTertiary };
+  // Sunken is nearly the page colour in dark mode, so a disabled button would disappear there.
+  const off = {
+    bg: t.scheme === 'dark' ? t.colors.surfaceRaised : t.colors.surfaceSunken,
+    fg: t.colors.textTertiary,
+  };
   const large = size === 'large';
   const stretch = fullWidth ?? large;
 

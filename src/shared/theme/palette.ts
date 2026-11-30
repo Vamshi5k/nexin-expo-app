@@ -39,6 +39,8 @@ export type Palette = {
   status: { connector: Record<ConnectorState, { main: string; tint: string }> };
   neutral: Record<NeutralStep, string>;
   overlay: string;
+  // Switch thumbs: always the lightest colour, so they stand out on the track in both schemes.
+  knob: string;
   skeleton: string;
   skeletonHighlight: string;
 };
@@ -68,6 +70,37 @@ export function neutralScale(primary: string): Record<NeutralStep, string> {
   ) as Record<NeutralStep, string>;
 }
 
+type DarkNeutrals = {
+  bg: string;
+  surface: string;
+  surfaceRaised: string;
+  surfaceSunken: string;
+  border: string;
+  borderStrong: string;
+  textPrimary: string;
+  textSecondary: string;
+  textTertiary: string;
+};
+
+// Near-black with a trace of the brand hue, surfaces a small even step apart, edges as faint
+// light, and off-white text, so dark mode reads deep rather than grey.
+function darkNeutrals(primary: string): DarkNeutrals {
+  const h = hue(primary);
+  const surfaceRaised = hslToHex(h, 0.12, 0.115);
+
+  return {
+    bg: hslToHex(h, 0.2, 0.05),
+    surface: hslToHex(h, 0.15, 0.085),
+    surfaceRaised,
+    surfaceSunken: hslToHex(h, 0.18, 0.06),
+    border: mix(surfaceRaised, '#FFFFFF', 0.07),
+    borderStrong: mix(surfaceRaised, '#FFFFFF', 0.14),
+    textPrimary: hslToHex(h, 0.12, 0.95),
+    textSecondary: hslToHex(h, 0.08, 0.72),
+    textTertiary: hslToHex(h, 0.07, 0.56),
+  };
+}
+
 function onFill(fill: string, darkText: string): string {
   const pick = readableOn(fill, darkText);
 
@@ -84,7 +117,7 @@ function status(
 ): StatusTokens {
   const dir = scheme === 'light' ? 'darken' : 'lighten';
   const base = ensureContrast(color, surfaces, AA_UI, dir);
-  const soft = mix(surface, base, scheme === 'light' ? 0.12 : 0.2);
+  const soft = mix(surface, base, scheme === 'light' ? 0.12 : 0.15);
   const text = ensureContrast(base, [...surfaces, soft], AA_TEXT, dir);
 
   return { base, soft, text };
@@ -96,23 +129,23 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
   const light = scheme === 'light';
   const dir = light ? 'darken' : 'lighten';
 
-  const bg = light ? (c.background ?? mix(neutral[50], neutral[100], 0.7)) : neutral[950];
-  const surface = light ? (c.surface ?? '#FFFFFF') : neutral[900];
-  const surfaceRaised = light ? surface : neutral[800];
-  const surfaceSunken = light
-    ? mix(neutral[100], neutral[200], 0.45)
-    : mix(neutral[950], '#000000', 0.4);
+  const dark = darkNeutrals(c.primary);
+
+  const bg = light ? (c.background ?? mix(neutral[50], neutral[100], 0.7)) : dark.bg;
+  const surface = light ? (c.surface ?? '#FFFFFF') : dark.surface;
+  const surfaceRaised = light ? surface : dark.surfaceRaised;
+  const surfaceSunken = light ? mix(neutral[100], neutral[200], 0.45) : dark.surfaceSunken;
   const surfaces = [bg, surface, surfaceRaised, surfaceSunken];
 
   const accent = light
     ? c.accentFill
     : ensureContrast(c.accentFill, [bg, surface], AA_UI, 'lighten');
-  const accentSoft = mix(surface, accent, light ? 0.12 : 0.22);
+  const accentSoft = mix(surface, accent, light ? 0.12 : 0.16);
   const accentText = light
     ? ensureContrast(c.accentText, [bg, surface, surfaceRaised, accentSoft], AA_TEXT, 'darken')
     : ensureContrast(accent, [bg, surface, surfaceRaised, accentSoft], AA_TEXT, 'lighten');
 
-  const textPrimary = light ? c.textPrimary : neutral[50];
+  const textPrimary = light ? c.textPrimary : dark.textPrimary;
   const darkText = light ? c.textPrimary : neutral[950];
   const onAccent = onFill(accent, darkText);
 
@@ -126,11 +159,21 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
     surface,
     surfaceRaised,
     surfaceSunken,
-    border: light ? (c.border ?? neutral[200]) : mix(neutral[800], neutral[700], 0.5),
-    borderStrong: light ? neutral[300] : neutral[600],
+    border: light ? (c.border ?? neutral[200]) : dark.border,
+    borderStrong: light ? neutral[300] : dark.borderStrong,
     textPrimary: ensureContrast(textPrimary, surfaces, AA_TEXT, dir),
-    textSecondary: ensureContrast(light ? c.textSecondary : neutral[300], surfaces, AA_TEXT, dir),
-    textTertiary: ensureContrast(light ? c.textTertiary : neutral[400], surfaces, AA_TEXT, dir),
+    textSecondary: ensureContrast(
+      light ? c.textSecondary : dark.textSecondary,
+      surfaces,
+      AA_TEXT,
+      dir,
+    ),
+    textTertiary: ensureContrast(
+      light ? c.textTertiary : dark.textTertiary,
+      surfaces,
+      AA_TEXT,
+      dir,
+    ),
     accent,
     accentPressed: mix(accent, light ? '#000000' : '#FFFFFF', 0.12),
     accentSoft,
@@ -152,8 +195,11 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
     ) as Record<ConnectorStatus, string>,
     status: { connector: brand.connectorStatusColors },
     neutral,
-    overlay: withAlpha(neutral[950], light ? 0.45 : 0.6),
-    skeleton: light ? mix(surface, neutral[300], 0.45) : neutral[800],
-    skeletonHighlight: light ? mix(surface, neutral[300], 0.15) : neutral[700],
+    overlay: light ? withAlpha(neutral[950], 0.45) : withAlpha('#000000', 0.7),
+    knob: light ? surface : dark.textPrimary,
+    skeleton: light ? mix(surface, neutral[300], 0.45) : mix(surfaceRaised, '#FFFFFF', 0.05),
+    skeletonHighlight: light
+      ? mix(surface, neutral[300], 0.15)
+      : mix(surfaceRaised, '#FFFFFF', 0.1),
   };
 }

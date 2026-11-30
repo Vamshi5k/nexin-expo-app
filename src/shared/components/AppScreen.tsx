@@ -48,6 +48,7 @@ const AppScreen = ({
       style={styles.flex}
       contentContainerStyle={[padding, { paddingBottom: t.space[8] }, contentStyle]}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     >
       {children}
     </ScrollView>

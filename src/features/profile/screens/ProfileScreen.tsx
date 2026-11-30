@@ -225,7 +225,7 @@ const ProfileScreen = () => {
                     disabled: !profile.notifications.known || profile.notifications.busy,
                   }}
                   trackColor={{ false: t.colors.surfaceSunken, true: t.colors.accent }}
-                  thumbColor={t.colors.surface}
+                  thumbColor={t.colors.knob}
                   ios_backgroundColor={t.colors.surfaceSunken}
                 />
               }
