@@ -16,14 +16,27 @@ type BentoTileProps = {
   note?: string;
   // 0..1: a thin bar under the value when there is something to measure against.
   bar?: number | null;
+  // Taller tiles (fewer of them) get a bigger figure.
+  emphasis?: 'regular' | 'medium' | 'large';
   style?: StyleProp<ViewStyle>;
 };
 
+const VALUE = { regular: 'title3', medium: 'title1', large: 'display' } as const;
+
 const BAR = 4;
 
-// A tile of the live grid: the icon, the label under it (full width, so it isn't cut), the
-// value (tabular, cross-fading) and an optional bar.
-const BentoTile = ({ icon: Icon, label, value, unit, note, bar, style }: BentoTileProps) => {
+// A tile of the live grid: the icon on top; the label (full width, so it isn't cut), the value
+// (tabular, cross-fading) and an optional bar at the bottom.
+const BentoTile = ({
+  icon: Icon,
+  label,
+  value,
+  unit,
+  note,
+  bar,
+  emphasis = 'regular',
+  style,
+}: BentoTileProps) => {
   const t = useTheme();
   const spoken = unit ? `${value}${/^[%/]/.test(unit) ? '' : ' '}${unit}` : value;
 
@@ -32,9 +45,10 @@ const BentoTile = ({ icon: Icon, label, value, unit, note, bar, style }: BentoTi
       accessible
       accessibilityLabel={`${label}, ${spoken}`}
       style={[
+        styles.tile,
         {
           gap: t.space[2],
-          padding: t.space[4],
+          padding: t.space[3] + t.space[1],
           borderRadius: t.radius.card,
           borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
@@ -61,7 +75,12 @@ const BentoTile = ({ icon: Icon, label, value, unit, note, bar, style }: BentoTi
           {label}
         </AppText>
         <View style={[styles.baseline, { gap: t.space[1] / 2 }]}>
-          <LiveValue variant="title3" numberOfLines={1} adjustsFontSizeToFit style={styles.shrink}>
+          <LiveValue
+            variant={VALUE[emphasis]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={styles.shrink}
+          >
             {value}
           </LiveValue>
           {unit ? (
@@ -75,28 +94,28 @@ const BentoTile = ({ icon: Icon, label, value, unit, note, bar, style }: BentoTi
             {note}
           </AppText>
         ) : null}
-      </View>
-      {bar !== undefined && bar !== null ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{
-            height: BAR,
-            borderRadius: t.radius.pill,
-            backgroundColor: withAlpha(t.colors.accent, 0.15),
-            overflow: 'hidden',
-          }}
-        >
+        {bar !== undefined && bar !== null ? (
           <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
             style={{
-              width: `${Math.round(Math.min(1, Math.max(0, bar)) * 100)}%`,
               height: BAR,
               borderRadius: t.radius.pill,
-              backgroundColor: t.colors.accent,
+              backgroundColor: withAlpha(t.colors.accent, 0.15),
+              overflow: 'hidden',
             }}
-          />
-        </View>
-      ) : null}
+          >
+            <View
+              style={{
+                width: `${Math.round(Math.min(1, Math.max(0, bar)) * 100)}%`,
+                height: BAR,
+                borderRadius: t.radius.pill,
+                backgroundColor: t.colors.accent,
+              }}
+            />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 };
@@ -104,6 +123,8 @@ const BentoTile = ({ icon: Icon, label, value, unit, note, bar, style }: BentoTi
 export default BentoTile;
 
 const styles = StyleSheet.create({
+  // Icon at the top, the figure at the bottom: balanced at any height.
+  tile: { justifyContent: 'space-between' },
   center: { alignItems: 'center', justifyContent: 'center' },
   baseline: { flexDirection: 'row', alignItems: 'baseline' },
   shrink: { flexShrink: 1 },

@@ -120,16 +120,19 @@ the driver find, start, watch or pay for a charge.
   is adjustable for screen readers.
 
 ## Key screens
-- Live charging (Active Charging), bento grid of the old app's values: a solid top bar (round
-  back button, the station as the title with "charger · Connector n", a status chip). Then one
-  accent-soft card for the main figure (battery level, energy delivered or the amount): a
-  112 pt circular bar toward the chosen limit (progress % inside; easing, rounded caps) beside
-  the label, the value in display size, its "of ..." caption, GST when it is the amount, and
-  the elapsed time. Under it equal half-width tiles (icon in a soft accent circle, the label
-  under it, a tabular value, a thin 4 pt bar when there is something to measure against): the
-  Amount (only when it isn't the main figure), Energy consumed (only when it isn't), Power
-  offered, Battery level, Initial charge, EV demand and Started time. Tiles without data are
-  left out; no placeholders. Stop is pinned at the bottom; Done replaces it once ended.
+- Live charging (Active Charging) fills the screen with no scrolling (pull to refresh still
+  works). Under a solid top bar (round back button, the station as the title with "charger ·
+  Connector n", a status chip): one accent-soft card for the main figure (battery level, energy
+  delivered or the amount) with a circular bar toward the chosen limit (progress % inside,
+  easing, rounded caps), its label, the value in display size, the "of ..." caption, GST when it
+  is the amount, and the elapsed time. The card takes the larger share of the height (more when
+  there are fewer tiles); once it is taller than 320 pt the ring (up to 220 pt) stacks over the
+  centred figures, otherwise it sits beside them and sizes to the card. The old app's values sit
+  in rows of two equal tiles that stretch to share the rest (icon on top; label, value and an
+  optional 4 pt bar at the bottom; a lone tile keeps half the width; bigger figures when there
+  are fewer rows): Amount (unless it is the main figure), Energy consumed (unless it is), Power
+  offered, Battery level, Initial charge, EV demand, Started time. Tiles without data are left
+  out. Stop is pinned at the bottom; Done replaces it once ended.
 - "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
   a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
   that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the

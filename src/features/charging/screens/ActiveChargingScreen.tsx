@@ -1,4 +1,5 @@
-import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import {
   Activity,
@@ -47,18 +48,31 @@ type Tile = {
 };
 type ShownTile = Tile & { value: string };
 
-const RING = 112;
+const RING_MIN = 88;
+const RING_MAX = 168;
+const RING_MAX_STACKED = 220;
+// Above this card height the ring stacks over the figures, centred.
+const STACK_AT = 320;
+// The main card's share of the height, by rows of tiles: fewer tiles, bigger card.
+const MAIN_FLEX = [1, 1.8, 1.4, 1.1];
 
-// The main figure in a card with a circular bar toward the chosen limit and the elapsed time,
-// then equal tiles with the old app's values (a thin bar where there is something to measure
-// against). Nothing repeats the main figure, and tiles without data are left out.
+// Fills the screen with no scrolling: the main card (a circular bar toward the chosen limit, the
+// figure, the elapsed time) takes the larger share of the height and sizes its ring to it; the
+// old app's values sit in rows of two equal tiles that share the rest. Nothing repeats the main
+// figure, and tiles without data are left out.
 const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
-  const tileWidth = (width - t.layout.screenPadding * 2 - t.space[2]) / 2;
+  const [cardHeight, setCardHeight] = useState(0);
+  const stacked = cardHeight > STACK_AT;
+  const ring = Math.round(
+    stacked
+      ? Math.min(RING_MAX_STACKED, cardHeight * 0.5)
+      : Math.min(RING_MAX, Math.max(RING_MIN, cardHeight - t.space[4] * 2)),
+  );
+  const onCardLayout = (event: LayoutChangeEvent) => setCardHeight(event.nativeEvent.layout.height);
 
   const view = session ? limitView(session, live.limit) : null;
   const battery = shownBattery(session?.batteryPercent ?? null);
@@ -142,18 +156,14 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     }
     if (!session || !view) {
       return (
-        <View testID="session-loading" style={{ gap: t.space[2] }}>
-          <AppSkeleton height={RING + t.space[8]} radius={t.radius.card} />
-          <View style={[styles.wrap, { gap: t.space[2] }]}>
-            {[0, 1, 2, 3].map(i => (
-              <AppSkeleton
-                key={i}
-                width={tileWidth}
-                height={t.space[12] * 2 + t.space[4]}
-                radius={t.radius.card}
-              />
-            ))}
-          </View>
+        <View testID="session-loading" style={[styles.grow, { gap: t.space[2] }]}>
+          <AppSkeleton height={0} radius={t.radius.card} style={{ flex: 1.3 }} />
+          {[0, 1].map(i => (
+            <View key={i} style={[styles.row, styles.grow, { gap: t.space[2] }]}>
+              <AppSkeleton width={0} height={0} radius={t.radius.card} style={styles.grow} />
+              <AppSkeleton width={0} height={0} radius={t.radius.card} style={styles.grow} />
+            </View>
+          ))}
         </View>
       );
     }
@@ -162,8 +172,11 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     const pct = `${Math.round(view.progress * 100)}%`;
     const hasLimit = view.metric !== 'none';
 
+    const rows: ShownTile[][] = [];
+    for (let i = 0; i < shown.length; i += 2) rows.push(shown.slice(i, i + 2));
+
     return (
-      <View style={{ gap: t.space[2] }}>
+      <View style={[styles.grow, { gap: t.space[2] }]}>
         {!live.live ? (
           <Animated.View
             entering={riseIn(0)}
@@ -199,6 +212,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
 
         <Animated.View
           entering={riseIn(1)}
+          onLayout={onCardLayout}
           accessible
           accessibilityLabel={[
             `${mainLabel}, ${view.value}`,
@@ -209,9 +223,10 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
             .filter(Boolean)
             .join(', ')}
           style={[
-            styles.row,
+            stacked ? styles.stack : styles.row,
             {
-              gap: t.space[4],
+              flex: MAIN_FLEX[Math.min(rows.length, MAIN_FLEX.length - 1)],
+              gap: stacked ? t.space[3] : t.space[4],
               padding: t.space[4],
               borderRadius: t.radius.card,
               backgroundColor: t.colors.accentSoft,
@@ -220,11 +235,11 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
         >
           <ProgressRing
             progress={view.progress}
-            size={RING}
+            size={ring}
             tone={live.live ? 'accent' : 'success'}
           >
             {hasLimit ? (
-              <LiveValue variant="title3">{pct}</LiveValue>
+              <LiveValue variant={stacked ? 'title1' : 'title3'}>{pct}</LiveValue>
             ) : (
               <IndianRupee
                 color={t.colors.accentText}
@@ -234,7 +249,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
             )}
           </ProgressRing>
 
-          <View style={[styles.grow, { gap: t.space[1] }]}>
+          <View style={[stacked ? styles.centered : styles.grow, { gap: t.space[1] }]}>
             <AppText variant="caption" tone="secondary" numberOfLines={1}>
               {mainLabel}
             </AppText>
@@ -267,9 +282,13 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           </View>
         </Animated.View>
 
-        {shown.length ? (
-          <Animated.View entering={riseIn(2)} style={[styles.wrap, { gap: t.space[2] }]}>
-            {shown.map(tile => (
+        {rows.map((row, index) => (
+          <Animated.View
+            key={row.map(tile => tile.label).join()}
+            entering={riseIn(2 + index)}
+            style={[styles.row, styles.grow, styles.stretch, { gap: t.space[2] }]}
+          >
+            {row.map(tile => (
               <BentoTile
                 key={tile.label}
                 icon={tile.icon}
@@ -278,11 +297,14 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
                 unit={tile.unit}
                 note={tile.note}
                 bar={tile.bar}
-                style={{ width: tileWidth }}
+                emphasis={rows.length === 1 ? 'large' : rows.length === 2 ? 'medium' : 'regular'}
+                style={styles.grow}
               />
             ))}
+            {/* A lone tile keeps half the width. */}
+            {row.length === 1 ? <View style={styles.grow} /> : null}
           </Animated.View>
-        ) : null}
+        ))}
       </View>
     );
   };
@@ -351,10 +373,12 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
       <ScrollView
         testID="screen-scroll"
         style={styles.flex}
+        // The content fits the screen, so it doesn't scroll; pulling down still refreshes.
         contentContainerStyle={{
+          flexGrow: 1,
           paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[2],
-          paddingBottom: t.space[4],
+          paddingTop: t.space[1],
+          paddingBottom: t.space[3],
         }}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -404,5 +428,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  stretch: { alignItems: 'stretch' },
+  stack: { alignItems: 'center', justifyContent: 'center' },
+  centered: { alignItems: 'center' },
 });
