@@ -120,9 +120,14 @@ the driver find, start, watch or pay for a charge.
   is adjustable for screen readers.
 
 ## Key screens
-- Live charging: one hero ring (thick stroke, rounded caps, accent with a soft gradient),
-  big tabular % or kWh in the centre, elapsed time under it, a 2x3 grid of quiet stat
-  tiles, Stop as a full-width danger-outline button.
+- Live charging (Active Charging) follows Station Details: the hero is a brand wash under the
+  status bar (success once ended) with a glass back button and a glass status capsule, and
+  the ring in the middle (thick stroke, rounded caps, accent gradient on a white track; big
+  tabular % or kWh inside), the elapsed time and the stop target under it. A rounded sheet
+  rises over it: station name (title3) and "charger · plug", an "AMOUNT SO FAR" card with the
+  corner glow (title1 amount, kWh and GST under it), then Station Details figure tiles
+  (Energy, Power, Rate, Started, Start battery, Plug). Stop is pinned at the bottom as a
+  full-width danger-outline button; Done replaces it once the session ends.
 - Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
   the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in

@@ -100,5 +100,9 @@ export const useActiveSession = (sessionId: string) => {
     connected,
     now: live ? now : (session?.startedAt ?? now),
     backToMap: () => router.replace(CHARGING_HREF.map),
+    goBack: () => {
+      if (router.canGoBack()) router.back();
+      else router.replace(CHARGING_HREF.map);
+    },
   };
 };

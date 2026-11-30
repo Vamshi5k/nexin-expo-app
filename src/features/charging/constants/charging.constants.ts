@@ -156,7 +156,9 @@ export const SESSION_COPY = {
   delivered: 'kWh delivered',
   elapsed: 'Elapsed',
   amountSoFar: 'Amount so far',
-  inclGst: (gst: string) => `incl. ${gst}% GST`,
+  amountTotal: 'Total',
+  amountDetail: (kwh: string, gst: string | null) =>
+    gst ? `${kwh} kWh · incl. ${gst}% GST` : `${kwh} kWh`,
   target: (kwh: string) => `Stops at ${kwh} kWh`,
   energy: 'Energy',
   power: 'Power',
