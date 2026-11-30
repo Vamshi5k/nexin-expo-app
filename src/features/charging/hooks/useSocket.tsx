@@ -54,12 +54,15 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
     if (!userId) return;
 
     const client = socket();
-    rooms.current = new Set([userId]);
+    const joined = rooms.current;
+    // Screens' effects run before this one, so rooms they joined are already here; keep them.
+    joined.delete(userId);
 
     const onConnect = () => {
       setConnected(true);
-      log.info(`${CHARGING_LOG} socket connected`, { rooms: [...rooms.current] });
-      rooms.current.forEach(room => client.emit(SOCKET_EVENTS.join, room));
+      const all = [userId, ...joined];
+      log.info(`${CHARGING_LOG} socket connected`, { rooms: all });
+      all.forEach(room => client.emit(SOCKET_EVENTS.join, room));
     };
     const onDisconnect = (reason: string) => {
       setConnected(false);
@@ -88,14 +91,14 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
       client.off('connect_error', onError);
       if (__DEV__) client.offAny(onAny);
       client.disconnect();
-      rooms.current.clear();
+      joined.clear();
       setConnected(false);
     };
   }, [userId, socket]);
 
   const join = useCallback(
     (room: string) => {
-      if (!userId || !room || rooms.current.has(room)) return;
+      if (!userId || !room || room === userId || rooms.current.has(room)) return;
 
       rooms.current.add(room);
       const client = socket();

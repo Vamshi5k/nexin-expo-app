@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { router, useFocusEffect } from 'expo-router';
 
@@ -10,14 +10,18 @@ import { WALLET_HREF } from '@/features/wallet';
 import { getErrorMessage } from '@/core/api';
 import { brand } from '@/core/config';
 import { useRequest } from '@/core/request';
-import { rupeesToPaise } from '@/shared/utils/money';
+import { formatPaise, rupeesToPaise } from '@/shared/utils/money';
 import { toast } from '@/shared/utils/toast';
 
 import { useChargeInput } from './useChargeInput';
 import { useChargingVehicle } from './useChargingVehicle';
+import { useSocket } from './useSocket';
+import { useSocketEvent } from './useSocketEvent';
+import { useStartCharging } from './useStartCharging';
 import { chargingApi, isChargerNotFound } from '../api/charging.api';
 import { CHARGING_COPY, START_CHARGING_ENABLED } from '../constants/charging.constants';
 import { belowMinimum, topUpFor } from '../utils/pricing';
+import { startBody } from '../utils/start';
 
 type ChargingSummaryParams = { chargerId?: string; connectorId?: string };
 
@@ -41,6 +45,18 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   const [refreshing, setRefreshing] = useState(false);
   const firstFocus = useRef(true);
   const { refetch } = charger;
+  const { join } = useSocket();
+  const displayId = charger.data?.chargerId ?? null;
+  const starter = useStartCharging(displayId);
+
+  // The charger's room carries its `status` events (connector state), as in the old app.
+  useEffect(() => {
+    if (displayId) join(displayId);
+  }, [displayId, join]);
+
+  useSocketEvent('status', () => {
+    void refetch();
+  });
 
   // Fresh balance on every visit, e.g. back from Add Money.
   useFocusEffect(
@@ -67,7 +83,26 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
       setShortfallOpen(true);
       return;
     }
-    if (!START_CHARGING_ENABLED) toast.info(CHARGING_COPY.startSoon);
+    if (!START_CHARGING_ENABLED || !charger.data) {
+      toast.info(CHARGING_COPY.startSoon);
+      return;
+    }
+
+    starter.begin(
+      startBody({
+        connectorId: charger.data.connectorId,
+        mode: input.mode,
+        estimate: input.estimate,
+        battery: input.inputs.battery,
+      }),
+    );
+  };
+
+  const closePreparing = () => {
+    const started = starter.phase === 'started';
+    starter.close();
+    // TODO(phase-6b): step 3 opens Active Charging here instead.
+    if (started) void refetch();
   };
 
   // Pull to refresh: connector status, balance and vehicles together.
@@ -103,6 +138,18 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     shortfallPaise,
     topUpPaise,
     closeShortfall: () => setShortfallOpen(false),
+    preparing: {
+      phase: starter.phase,
+      error: starter.error,
+      secondsLeft: starter.secondsLeft,
+      chargerId: displayId ?? '',
+      chargerLine: [charger.data?.stationName, displayId, formatPaise(totalPaise)]
+        .filter(Boolean)
+        .join(' · '),
+      retry: starter.retry,
+      keepWaiting: starter.keepWaiting,
+      close: closePreparing,
+    },
     help: supportUrl ? () => void openLegal(supportUrl) : undefined,
     addMoney: () =>
       router.push(

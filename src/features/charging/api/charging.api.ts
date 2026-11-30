@@ -1,10 +1,17 @@
+import { Platform } from 'react-native';
+
+import { isAxiosError } from 'axios';
+
 import { toConnectorStatus } from '@/features/stations';
 
 import { api, statusOf, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
+import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 
+import { CHARGING_LOG } from '../constants/protocol.constants';
 import type { ChargerSummary, ChargerSummaryDto } from '../types/charging.types';
+import type { StartBody } from '../utils/start';
 
 const text = (v: string | number | null | undefined) => {
   const s = v === null || v === undefined ? '' : String(v).trim();
@@ -60,6 +67,19 @@ export const toChargerSummary = (
   };
 };
 
+export const unexpectedStartResponse = () =>
+  Object.assign(new Error("The charger didn't return a session. Please try again."), {
+    name: 'UnexpectedStartResponse',
+  });
+
+// BLUEPRINT and the old app: `data` is the session id. Anything else is reported, not guessed.
+export const toStartedSessionId = (data: unknown): string | null =>
+  typeof data === 'string' || typeof data === 'number' ? String(data).trim() || null : null;
+
+// Dev builds log every start/stop response for OPEN_QUESTIONS (#34); log drops info in release.
+const logResponse = (label: string, status: number | undefined, data: unknown) =>
+  log.info(`${CHARGING_LOG} ${label} <- ${status ?? 'no response'}`, data);
+
 export const chargingApi = {
   getCharger: async (chargerId: string, connectorId: string): Promise<ChargerSummary> => {
     const res = await api.get<Envelope<ChargerSummaryDto>>(ENDPOINTS.STATIONS.CHARGER(chargerId), {
@@ -68,5 +88,21 @@ export const chargingApi = {
     const dto = unwrap(res);
     if (isMissingConnector(dto, connectorId)) throw chargerNotFound();
     return toChargerSummary(dto, { chargerId, connectorId });
+  },
+
+  startCharging: async (chargerId: string, body: StartBody): Promise<string> => {
+    log.info(`${CHARGING_LOG} start -> ${chargerId}`, body);
+    try {
+      const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.START(chargerId), body, {
+        params: { platform: Platform.OS },
+      });
+      logResponse('start', res.status, res.data);
+      const sessionId = toStartedSessionId(unwrap(res));
+      if (!sessionId) throw unexpectedStartResponse();
+      return sessionId;
+    } catch (error) {
+      if (isAxiosError(error)) logResponse('start', error.response?.status, error.response?.data);
+      throw error;
+    }
   },
 };

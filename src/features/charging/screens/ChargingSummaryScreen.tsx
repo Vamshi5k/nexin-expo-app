@@ -16,6 +16,7 @@ import ChargeInputCard from '../components/ChargeInputCard';
 import ChargerCard from '../components/ChargerCard';
 import EstimateCard from '../components/EstimateCard';
 import InsufficientBalanceSheet from '../components/InsufficientBalanceSheet';
+import PreparingSheet from '../components/PreparingSheet';
 import SetupHeader from '../components/SetupHeader';
 import StartFooter from '../components/StartFooter';
 import VehicleRow from '../components/VehicleRow';
@@ -175,6 +176,16 @@ const ChargingSummaryScreen = ({
         topUpPaise={summary.topUpPaise}
         onTopUp={summary.topUp}
         onClose={summary.closeShortfall}
+      />
+      <PreparingSheet
+        phase={summary.preparing.phase}
+        chargerLine={summary.preparing.chargerLine}
+        chargerId={summary.preparing.chargerId}
+        error={summary.preparing.error}
+        secondsLeft={summary.preparing.secondsLeft}
+        onRetry={summary.preparing.retry}
+        onKeepWaiting={summary.preparing.keepWaiting}
+        onClose={summary.preparing.close}
       />
     </AppScreen>
   );

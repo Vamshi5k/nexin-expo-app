@@ -1,3 +1,5 @@
+import { APP_ENV } from '@/core/config';
+
 import type { BatteryRange, ChargeMode } from '../types/charging.types';
 
 export const CHARGING_HREF = {
@@ -52,8 +54,8 @@ export const ENERGY_STEP_KWH = 1;
 export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
 
-// TODO(phase-6b): turn on with POST /ocpp/start, the socket and the Preparing sheet.
-export const START_CHARGING_ENABLED = false;
+// Development builds only until a real charger has been tested; release builds keep the toast.
+export const START_CHARGING_ENABLED = APP_ENV === 'development';
 
 export const MODE_LABEL: Record<ChargeMode, string> = {
   amount: 'Amount',
@@ -133,4 +135,25 @@ export const CHARGING_COPY = {
   amountNeeded: 'Amount needed',
   cancel: 'Cancel',
   addMoney: (amount: string) => `Add ${amount}`,
+} as const;
+
+export const PREPARING_COPY = {
+  startingTitle: 'Starting charger',
+  startingBody: 'Sending your request to the charger.',
+  waitingTitle: 'Waiting for the charger',
+  waitingBody: 'The charger is getting ready. This can take up to a minute and a half.',
+  stepSent: 'Request sent',
+  stepConfirm: 'Charger confirms the session',
+  timeLeft: (time: string) => `${time} left`,
+  keepOpen: 'Keep the app open while the charger gets ready',
+  startedTitle: 'Charging started',
+  startedBody: (charger: string) => `${charger} has started charging your vehicle.`,
+  done: 'Done',
+  failedTitle: "Couldn't start charging",
+  retry: 'Try again',
+  timeoutTitle: "The charger hasn't responded",
+  timeoutBody:
+    "The charger didn't respond in time. Check the cable is plugged in. If the charger starts later, the session will appear in Charging History.",
+  keepWaiting: 'Keep waiting',
+  close: 'Close',
 } as const;
