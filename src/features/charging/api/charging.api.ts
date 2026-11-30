@@ -152,6 +152,22 @@ export const chargingApi = {
     return toRunningSessions(unwrap(res));
   },
 
+  // The list can still name a session that has finished (#37), so each one is checked against
+  // its own status; status 1 is "not running" in both the blueprint and the old app (#27). A
+  // check that fails keeps the session: better a bar too many than a lost live session.
+  getLiveSessions: async (): Promise<RunningSession[]> => {
+    const listed = await chargingApi.getRunningSessions();
+    const checked = await Promise.all(
+      listed.map(item =>
+        chargingApi
+          .getSession(item.sessionId)
+          .then(session => (session.state === 'completed' ? null : item))
+          .catch(() => item),
+      ),
+    );
+    return checked.filter((item): item is RunningSession => item !== null);
+  },
+
   getSession: async (sessionId: string): Promise<ActiveSession> => {
     const res = await api.get<Envelope<ActiveSessionDto>>(ENDPOINTS.CHARGING.SESSION(sessionId));
     logResponse(`session ${sessionId}`, res.status, res.data);

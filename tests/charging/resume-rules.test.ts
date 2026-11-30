@@ -1,4 +1,8 @@
-import { toRunningSessions } from '@/features/charging/api/charging.api';
+import {
+  chargingApi,
+  toActiveSession,
+  toRunningSessions,
+} from '@/features/charging/api/charging.api';
 import { showResumeBar } from '@/features/charging/utils/resume';
 
 describe('toRunningSessions (#37: array per BLUEPRINT, object per the old app)', () => {
@@ -53,5 +57,24 @@ describe('showResumeBar', () => {
   ])('stays out of the way on %s', path => {
     expect(showResumeBar(path, 'screen')).toBe(false);
     expect(showResumeBar(path, 'tabs')).toBe(false);
+  });
+});
+
+describe('getLiveSessions', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('drops listed sessions whose own status says finished, keeps live and unknown ones', async () => {
+    jest
+      .spyOn(chargingApi, 'getRunningSessions')
+      .mockResolvedValue([{ sessionId: 'LIVE' }, { sessionId: 'DONE' }, { sessionId: 'FLAKY' }]);
+    jest.spyOn(chargingApi, 'getSession').mockImplementation(async id => {
+      if (id === 'FLAKY') throw new Error('timeout');
+      return toActiveSession({ transaction: { status: id === 'DONE' ? 1 : 2 } }, id);
+    });
+
+    await expect(chargingApi.getLiveSessions()).resolves.toEqual([
+      { sessionId: 'LIVE' },
+      { sessionId: 'FLAKY' },
+    ]);
   });
 });

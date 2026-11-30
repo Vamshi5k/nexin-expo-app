@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { sessionStore } from '@/core/session';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
-import { ResumeChargingBar, ResumeChargingOverlay } from '@/features/charging';
+import { ResumeChargingBar, ResumeChargingOverlay, useRunningSessions } from '@/features/charging';
 import { chargingApi } from '@/features/charging/api/charging.api';
 
 import { fakeSocket } from '../helpers/fakeSocket';
@@ -26,10 +26,10 @@ jest.mock('@/features/auth/api/auth.api', () => ({
 }));
 jest.mock('@/features/charging/api/charging.api', () => ({
   ...jest.requireActual('@/features/charging/api/charging.api'),
-  chargingApi: { getRunningSessions: jest.fn() },
+  chargingApi: { getLiveSessions: jest.fn() },
 }));
 
-const getRunning = jest.mocked(chargingApi.getRunningSessions);
+const getRunning = jest.mocked(chargingApi.getLiveSessions);
 
 const LoadUser = () => {
   const { loadUser } = useAuth();
@@ -111,6 +111,28 @@ describe('Charging in progress bar', () => {
     await mount(<ResumeChargingOverlay />);
     await waitFor(() => expect(getRunning).toHaveBeenCalled());
     expect(screen.queryByRole('button', { name: 'Charging in progress' })).toBeNull();
+  });
+
+  it('a session the app saw end disappears at once, even while the server still lists it', async () => {
+    let end: (id: string) => void = () => undefined;
+    const Ender = () => {
+      end = useRunningSessions().markEnded;
+      return null;
+    };
+    await mount(
+      <>
+        <Ender />
+        <ResumeChargingBar placement="tabs" />
+      </>,
+    );
+    expect(await screen.findByRole('button', { name: 'Charging in progress' })).toBeTruthy();
+
+    const before = getRunning.mock.calls.length;
+    await act(async () => end('S-77'));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Charging in progress' })).toBeNull(),
+    );
+    expect(getRunning.mock.calls.length).toBe(before + 1);
   });
 
   it('is gone after logout', async () => {

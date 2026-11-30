@@ -26,7 +26,11 @@ jest.mock('@/features/auth/api/auth.api', () => ({
 }));
 jest.mock('@/features/charging/api/charging.api', () => ({
   ...jest.requireActual('@/features/charging/api/charging.api'),
-  chargingApi: { getSession: jest.fn(), stopCharging: jest.fn() },
+  chargingApi: {
+    getSession: jest.fn(),
+    stopCharging: jest.fn(),
+    getLiveSessions: jest.fn(async () => []),
+  },
 }));
 
 const getSession = jest.mocked(chargingApi.getSession);

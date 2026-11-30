@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
@@ -22,6 +23,7 @@ type RunningSessionsContextType = {
   sessions: RunningSession[];
   reload: () => void;
   reloadIfStale: () => void;
+  markEnded: (sessionId: string) => void;
 };
 
 const RunningSessionsContext = createContext<RunningSessionsContextType | undefined>(undefined);
@@ -31,9 +33,12 @@ const RunningSessionsContext = createContext<RunningSessionsContextType | undefi
 export const RunningSessionsProvider = ({ children }: { children: ReactNode }) => {
   const { mode, user } = useAuth();
   const signedIn = mode === 'consumer' && !!user;
-  const running = useSessionData(chargingApi.getRunningSessions);
+  const running = useSessionData(chargingApi.getLiveSessions);
   const { load } = running;
   const loadedAt = useRef(0);
+  // Sessions this app saw end; hidden even if the server still lists them for a while. Session
+  // ids are unique, so the set needn't reset between accounts.
+  const [ended, setEnded] = useState<ReadonlySet<string>>(() => new Set());
 
   const reload = useCallback(() => {
     if (!signedIn) return;
@@ -50,6 +55,14 @@ export const RunningSessionsProvider = ({ children }: { children: ReactNode }) =
     else loadedAt.current = 0;
   }, [signedIn, reload]);
 
+  const markEnded = useCallback(
+    (sessionId: string) => {
+      setEnded(current => (current.has(sessionId) ? current : new Set(current).add(sessionId)));
+      reload();
+    },
+    [reload],
+  );
+
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') reload();
@@ -60,10 +73,13 @@ export const RunningSessionsProvider = ({ children }: { children: ReactNode }) =
   useSocketEvent('StartTransaction', reload);
   useSocketEvent('StopTransaction', reload);
 
-  const sessions = useMemo(() => (signedIn ? (running.data ?? []) : []), [signedIn, running.data]);
+  const sessions = useMemo(
+    () => (signedIn ? (running.data ?? []).filter(item => !ended.has(item.sessionId)) : []),
+    [signedIn, running.data, ended],
+  );
   const value = useMemo(
-    () => ({ sessions, reload, reloadIfStale }),
-    [sessions, reload, reloadIfStale],
+    () => ({ sessions, reload, reloadIfStale, markEnded }),
+    [sessions, reload, reloadIfStale, markEnded],
   );
 
   return (

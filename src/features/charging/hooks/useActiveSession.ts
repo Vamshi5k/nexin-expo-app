@@ -7,6 +7,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { getErrorMessage } from '@/core/api';
 import { useRequest } from '@/core/request';
 
+import { useRunningSessions } from './useRunningSessions';
 import { useSocket } from './useSocket';
 import { useSocketEvent } from './useSocketEvent';
 import { useStopCharging } from './useStopCharging';
@@ -30,6 +31,13 @@ export const useActiveSession = (sessionId: string) => {
   const session = request.data ?? null;
   const stop = useStopCharging(session, refetch);
   const live = session?.state === 'active' && !stop.ended;
+  const finished = !!session && !live && session.state !== 'unknown';
+  const { markEnded } = useRunningSessions();
+
+  // However it ended (Stop, the charger, a poll), the "Charging in progress" bar drops it now.
+  useEffect(() => {
+    if (finished) markEnded(sessionId);
+  }, [finished, sessionId, markEnded]);
 
   useEffect(() => {
     if (sessionId) join(sessionId);
