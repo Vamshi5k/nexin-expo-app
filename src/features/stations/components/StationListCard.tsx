@@ -129,7 +129,8 @@ const StationListCard = ({
         <CardGradient
           color={tone.dot}
           id={`nearby-card-${station.id}`}
-          strength={0.7}
+          // Colour glares on a dark card, so the tint is softer there.
+          strength={t.scheme === 'dark' ? 0.32 : 0.7}
           direction="corner"
         />
       ) : null}

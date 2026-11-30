@@ -38,10 +38,12 @@ const brandConfig = {
     Unknown: '#9E9E9E',
   },
 
-  // Light only until dark colour tokens exist (the old app had no dark theme).
-  appearance: 'light',
+  // Follows the phone until the driver picks Light or Dark in Profile.
+  appearance: 'system',
+  mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#FFFFFF' },
-  splash: { imageWidth: 200, backgroundColor: '#FFFFFF' },
+  // darkBackgroundColor is the dark theme's bg (src/shared/theme/palette.ts) for primary #00C8D0.
+  splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0F0F' },
 
   fontFamily: 'Inter',
   locale: 'en-IN',

@@ -230,7 +230,7 @@ const VehicleCard = ({
           accessibilityLabel={`${VEHICLES_COPY.autoCharge}, ${title}`}
           accessibilityState={{ disabled: !eligible || busy, checked: on }}
           trackColor={{ false: t.colors.surfaceSunken, true: t.colors.accent }}
-          thumbColor={t.colors.surface}
+          thumbColor={t.colors.knob}
           ios_backgroundColor={t.colors.surfaceSunken}
         />
       </View>

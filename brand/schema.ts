@@ -155,6 +155,12 @@ const BrandObjectSchema = z.object({
    * force one. Maps to Expo's userInterfaceStyle (system -> automatic).
    */
   appearance: z.enum(['system', 'light', 'dark']).default('system'),
+  /**
+   * Station map look. 'default' keeps Google's colours (themed in dark mode); 'grayscale' draws
+   * the map in neutral greys so the coloured pins stand out. Custom styles need the Google
+   * provider; Apple Maps (iOS without a Google key) falls back to its muted map type.
+   */
+  mapStyle: z.enum(['default', 'grayscale']).default('default'),
 
   /** Android adaptive icon. The foreground image is brand/assets/adaptive-icon.png. */
   adaptiveIcon: z.object({ backgroundColor: hex }).default({ backgroundColor: '#FFFFFF' }),
