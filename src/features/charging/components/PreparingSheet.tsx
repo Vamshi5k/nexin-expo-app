@@ -1,20 +1,15 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import {
-  Check,
-  CircleAlert,
-  CircleCheck,
-  Clock,
-  Wifi,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { Wifi } from 'lucide-react-native';
 
 import { AppButton, AppSheet, AppText } from '@/shared/components';
+
+import PreparingVisual from './PreparingVisual';
 
 import { useTheme } from '@/shared/theme';
 
 import { PREPARING_COPY } from '../constants/charging.constants';
+import { START_TIMEOUT_MS } from '../constants/protocol.constants';
 import type { StartPhase } from '../hooks/useStartCharging';
 import { clock } from '../utils/start';
 
@@ -29,61 +24,52 @@ type PreparingSheetProps = {
   onClose: () => void;
 };
 
-type StepProps = {
-  label: string;
-  state: 'done' | 'active' | 'pending';
+type StepState = 'done' | 'active' | 'pending';
+
+type StepsProps = {
+  first: StepState;
+  second: StepState;
 };
 
-const Step = ({ label, state }: StepProps) => {
+// Two segments that fill as the start moves on, labels under them.
+const Steps = ({ first, second }: StepsProps) => {
   const t = useTheme();
-  const dot = t.space[6];
+  const steps: [string, StepState][] = [
+    [PREPARING_COPY.stepSent, first],
+    [PREPARING_COPY.stepConfirm, second],
+  ];
+  const color = (state: StepState) =>
+    state === 'done'
+      ? t.colors.success
+      : state === 'active'
+        ? t.colors.accent
+        : t.colors.surfaceSunken;
 
   return (
-    <View style={[styles.row, { gap: t.space[3] }]}>
-      <View
-        style={[
-          styles.center,
-          {
-            width: dot,
-            height: dot,
-            borderRadius: t.radius.pill,
-            backgroundColor: state === 'done' ? t.colors.successSoft : t.colors.surfaceSunken,
-          },
-        ]}
-      >
-        {state === 'done' ? (
-          <Check color={t.colors.successText} size={t.icon.meta} strokeWidth={2} />
-        ) : state === 'active' ? (
-          <ActivityIndicator size="small" color={t.colors.accentText} />
-        ) : null}
-      </View>
-      <AppText
-        variant="subhead"
-        tone={state === 'pending' ? 'tertiary' : 'primary'}
-        style={styles.grow}
-      >
-        {label}
-      </AppText>
+    <View style={[styles.row, { gap: t.space[2] }]}>
+      {steps.map(([label, state]) => (
+        <View
+          key={label}
+          style={[styles.grow, { gap: t.space[2] }]}
+          accessible
+          accessibilityLabel={`${label}, ${state}`}
+        >
+          <View style={{ height: 4, borderRadius: t.radius.pill, backgroundColor: color(state) }} />
+          <AppText
+            variant="caption"
+            tone={state === 'pending' ? 'tertiary' : state === 'done' ? 'success' : 'primary'}
+            numberOfLines={1}
+          >
+            {label}
+          </AppText>
+        </View>
+      ))}
     </View>
   );
 };
 
-type Look = {
-  icon: LucideIcon;
-  bg: 'accentSoft' | 'successSoft' | 'dangerSoft' | 'warningSoft';
-  fg: 'accentText' | 'successText' | 'dangerText' | 'warningText';
-};
-
-const LOOK: Record<Exclude<StartPhase, 'idle'>, Look> = {
-  starting: { icon: Zap, bg: 'accentSoft', fg: 'accentText' },
-  waiting: { icon: Zap, bg: 'accentSoft', fg: 'accentText' },
-  started: { icon: CircleCheck, bg: 'successSoft', fg: 'successText' },
-  failed: { icon: CircleAlert, bg: 'dangerSoft', fg: 'dangerText' },
-  timeout: { icon: Clock, bg: 'warningSoft', fg: 'warningText' },
-};
-
-// Real progress only: "Request sent" ticks when the server accepts the start, and the second
-// step when the charger's StartTransaction arrives (the old sheet ticked on a timer).
+// Real progress only: "Request sent" fills when the server accepts the start, "Charger
+// confirms" when StartTransaction arrives. Centred: the live visual, the words, then actions.
 const PreparingSheet = ({
   phase,
   chargerLine,
@@ -96,8 +82,6 @@ const PreparingSheet = ({
 }: PreparingSheetProps) => {
   const t = useTheme();
   const busy = phase === 'starting' || phase === 'waiting';
-  const look = phase === 'idle' ? LOOK.starting : LOOK[phase];
-  const Icon = look.icon;
 
   const text = {
     idle: { title: '', body: '' },
@@ -110,78 +94,78 @@ const PreparingSheet = ({
 
   return (
     <AppSheet open={phase !== 'idle'} onClose={onClose} dismissible={!busy}>
-      <View style={{ gap: t.space[4] }} accessibilityLiveRegion="polite">
-        <View style={[styles.row, { gap: t.space[3] }]}>
-          <View
-            style={[
-              styles.center,
-              styles.badge,
-              { borderRadius: t.radius.pill, backgroundColor: t.colors[look.bg] },
-            ]}
-          >
-            <Icon color={t.colors[look.fg]} size={t.icon.nav} strokeWidth={t.icon.stroke} />
-          </View>
-          <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-            <AppText variant="title3" accessibilityRole="header">
-              {text.title}
-            </AppText>
-            <AppText variant="caption" tone="secondary" numberOfLines={1}>
+      <View
+        style={[styles.center, { gap: t.space[4], paddingTop: t.space[2] }]}
+        accessibilityLiveRegion="polite"
+      >
+        <PreparingVisual phase={phase} remaining={(secondsLeft * 1000) / START_TIMEOUT_MS} />
+
+        <View style={[styles.center, { gap: t.space[1] }]}>
+          <AppText variant="title3" align="center" accessibilityRole="header">
+            {text.title}
+          </AppText>
+          {chargerLine ? (
+            <AppText variant="caption" tone="secondary" align="center" tabular numberOfLines={1}>
               {chargerLine}
             </AppText>
-          </View>
+          ) : null}
         </View>
 
-        <AppText variant="callout" tone="secondary">
-          {text.body}
-        </AppText>
-
-        {busy ? (
+        {phase === 'waiting' ? (
           <View
             style={{
-              gap: t.space[3],
-              padding: t.space[4],
-              borderRadius: t.radius.control,
+              paddingHorizontal: t.space[3],
+              paddingVertical: t.space[1],
+              borderRadius: t.radius.pill,
               backgroundColor: t.colors.surfaceSunken,
             }}
           >
-            <Step label={PREPARING_COPY.stepSent} state={phase === 'waiting' ? 'done' : 'active'} />
-            <Step
-              label={PREPARING_COPY.stepConfirm}
-              state={phase === 'waiting' ? 'active' : 'pending'}
-            />
-            {phase === 'waiting' ? (
-              <AppText variant="caption" tone="tertiary" tabular>
-                {PREPARING_COPY.timeLeft(clock(secondsLeft))}
-              </AppText>
-            ) : null}
-          </View>
-        ) : null}
-
-        {busy ? (
-          <View style={[styles.row, { gap: t.space[2] }]}>
-            <Wifi color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-            <AppText variant="caption" tone="tertiary" style={styles.grow}>
-              {PREPARING_COPY.keepOpen}
+            <AppText variant="caption" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
+              {PREPARING_COPY.timeLeft(clock(secondsLeft))}
             </AppText>
           </View>
         ) : null}
 
-        {phase === 'started' ? (
-          <AppButton label={PREPARING_COPY.done} onPress={onClose} fullWidth />
-        ) : null}
-        {phase === 'failed' ? (
-          <View style={{ gap: t.space[2] }}>
-            <AppButton label={PREPARING_COPY.retry} onPress={onRetry} fullWidth />
-            <AppButton label={PREPARING_COPY.close} variant="ghost" onPress={onClose} fullWidth />
-          </View>
-        ) : null}
-        {phase === 'timeout' ? (
-          <View style={{ gap: t.space[2] }}>
-            <AppButton label={PREPARING_COPY.keepWaiting} onPress={onKeepWaiting} fullWidth />
-            <AppButton label={PREPARING_COPY.close} variant="ghost" onPress={onClose} fullWidth />
-          </View>
-        ) : null}
+        <AppText
+          variant="callout"
+          tone="secondary"
+          align="center"
+          style={{ paddingHorizontal: t.space[2] }}
+        >
+          {text.body}
+        </AppText>
       </View>
+
+      {busy ? (
+        <View style={{ gap: t.space[4] }}>
+          <Steps
+            first={phase === 'waiting' ? 'done' : 'active'}
+            second={phase === 'waiting' ? 'active' : 'pending'}
+          />
+          <View style={[styles.row, styles.centerRow, { gap: t.space[2] }]}>
+            <Wifi color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+            <AppText variant="caption" tone="tertiary">
+              {PREPARING_COPY.keepOpen}
+            </AppText>
+          </View>
+        </View>
+      ) : null}
+
+      {phase === 'started' ? (
+        <AppButton label={PREPARING_COPY.done} onPress={onClose} fullWidth />
+      ) : null}
+      {phase === 'failed' ? (
+        <View style={{ gap: t.space[2] }}>
+          <AppButton label={PREPARING_COPY.retry} onPress={onRetry} fullWidth />
+          <AppButton label={PREPARING_COPY.close} variant="ghost" onPress={onClose} fullWidth />
+        </View>
+      ) : null}
+      {phase === 'timeout' ? (
+        <View style={{ gap: t.space[2] }}>
+          <AppButton label={PREPARING_COPY.keepWaiting} onPress={onKeepWaiting} fullWidth />
+          <AppButton label={PREPARING_COPY.close} variant="ghost" onPress={onClose} fullWidth />
+        </View>
+      ) : null}
     </AppSheet>
   );
 };
@@ -189,8 +173,8 @@ const PreparingSheet = ({
 export default PreparingSheet;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center' },
-  center: { alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  centerRow: { justifyContent: 'center', alignItems: 'center' },
+  center: { alignItems: 'center' },
   grow: { flex: 1 },
-  badge: { width: 48, height: 48 },
 });

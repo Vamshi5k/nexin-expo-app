@@ -200,7 +200,7 @@ export const PREPARING_COPY = {
   waitingTitle: 'Waiting for the charger',
   waitingBody: 'The charger is getting ready. This can take up to a minute and a half.',
   stepSent: 'Request sent',
-  stepConfirm: 'Charger confirms the session',
+  stepConfirm: 'Charger confirms',
   timeLeft: (time: string) => `${time} left`,
   keepOpen: 'Keep the app open while the charger gets ready',
   startedTitle: 'Charging started',

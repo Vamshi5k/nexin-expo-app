@@ -137,6 +137,12 @@ the driver find, start, watch or pay for a charge.
   amount so far on the right, a chevron in a sunken circle, and a 3 pt accent progress line
   toward the chosen limit along the bottom. Several sessions show a count and "Tap to see your
   sessions".
+- Preparing sheet (after Pay & start): centred. A 112 pt thin ring around a soft badge: a short
+  accent arc turns while the request is sent, the ring empties with the 90 s wait (time left in
+  a sunken pill under the title), and ends full in the outcome's colour (success check, danger
+  alert, warning clock). The badge breathes slightly while busy. Title, charger line, one line
+  of body text, then a two-segment strip (Request sent, Charger confirms; accent while active,
+  success when done) and a quiet "keep the app open" note. Real progress only.
 - Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
   the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in
