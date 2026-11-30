@@ -1,13 +1,20 @@
 import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { CircleCheck, Clock, IndianRupee, Timer, Wallet } from 'lucide-react-native';
+import {
+  BatteryCharging,
+  CircleCheck,
+  Clock,
+  IndianRupee,
+  Timer,
+  Wallet,
+} from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton, AppErrorState, AppSkeleton, AppText } from '@/shared/components';
 
-import ChargingRing from '../components/ChargingRing';
 import LiveValue from '../components/LiveValue';
+import SessionCarVisual from '../components/SessionCarVisual';
 import SessionDetails, { type SessionDetail } from '../components/SessionDetails';
 import SessionStatsCard from '../components/SessionStatsCard';
 import SessionTopBar from '../components/SessionTopBar';
@@ -36,7 +43,15 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const { width } = useWindowDimensions();
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
-  const ringSize = Math.min(208, Math.round(width * 0.52));
+  const carWidth = Math.min(360, width - t.layout.screenPadding * 2);
+  const pill = {
+    height: t.space[8],
+    paddingHorizontal: t.space[3],
+    borderRadius: t.radius.pill,
+    borderWidth: t.layout.hairline,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surfaceRaised,
+  };
 
   const view = session ? limitView(session, live.limit) : null;
   const battery = shownBattery(session?.batteryPercent ?? null);
@@ -89,7 +104,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           testID="session-loading"
           style={[styles.center, { gap: t.space[4], paddingTop: t.space[6] }]}
         >
-          <AppSkeleton width={ringSize} height={ringSize} radius={t.radius.pill} />
+          <AppSkeleton width={carWidth} height={carWidth * 0.42} radius={t.radius.card} />
           <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
           <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
         </View>
@@ -102,41 +117,55 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           entering={riseIn(0)}
           style={[styles.hero, styles.center, { gap: t.space[3] }]}
         >
-          <ChargingRing
-            progress={view.progress}
-            size={ringSize}
+          <SessionCarVisual
+            progress={battery !== null ? battery / 100 : view.progress}
             tone={live.live ? 'accent' : 'success'}
-          >
-            <View style={[styles.center, { gap: t.space[1] / 2, maxWidth: ringSize * 0.7 }]}>
-              <LiveValue
-                variant="display"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                accessibilityLiveRegion="polite"
-              >
-                {view.value}
-              </LiveValue>
-              <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
-                {view.caption}
-              </AppText>
-              {battery !== null && view.metric !== 'battery' ? (
-                <AppText variant="caption" tone="tertiary" tabular>
+            live={live.live}
+            width={carWidth}
+          />
+
+          <View style={[styles.center, { gap: t.space[1] / 2 }]}>
+            <LiveValue
+              variant="display"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              accessibilityLiveRegion="polite"
+            >
+              {view.value}
+            </LiveValue>
+            <AppText variant="subhead" tone="secondary" tabular numberOfLines={1}>
+              {view.caption}
+            </AppText>
+          </View>
+
+          <View style={[styles.row, { gap: t.space[3] }]}>
+            {battery !== null && view.metric !== 'battery' ? (
+              <View style={[styles.row, pill, { gap: t.space[1] + t.space[1] / 2 }]}>
+                <BatteryCharging
+                  color={t.colors.accentText}
+                  size={t.icon.meta}
+                  strokeWidth={t.icon.stroke}
+                />
+                <AppText
+                  variant="caption"
+                  tabular
+                  style={{ fontFamily: t.type.headline.fontFamily }}
+                >
                   {SESSION_COPY.batteryLine(battery)}
                 </AppText>
-              ) : null}
+              </View>
+            ) : null}
+            <View style={[styles.row, pill, { gap: t.space[1] + t.space[1] / 2 }]}>
+              <Timer color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+              <AppText
+                variant="subhead"
+                tabular
+                accessibilityLabel={`${SESSION_COPY.elapsed}, ${elapsed(session.startedAt, live.now)}`}
+                style={{ fontFamily: t.type.headline.fontFamily }}
+              >
+                {elapsed(session.startedAt, live.now)}
+              </AppText>
             </View>
-          </ChargingRing>
-
-          <View style={[styles.row, { gap: t.space[2] }]}>
-            <Timer color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-            <AppText
-              variant="subhead"
-              tabular
-              accessibilityLabel={`${SESSION_COPY.elapsed}, ${elapsed(session.startedAt, live.now)}`}
-              style={{ fontFamily: t.type.headline.fontFamily }}
-            >
-              {elapsed(session.startedAt, live.now)}
-            </AppText>
           </View>
         </Animated.View>
 

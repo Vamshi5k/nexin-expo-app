@@ -122,15 +122,17 @@ the driver find, start, watch or pay for a charge.
 ## Key screens
 - Live charging (Active Charging): a solid top bar (round back button, the station as the
   title with "charger · Connector n" under it, a status chip: Charging, Reconnecting, Stopping,
-  Completed). The segmented battery ring shows progress toward the limit chosen on Charging
-  Summary, with that metric large in the centre ("₹7.43" / "of ₹200", "4.2" / "of 10 kWh",
-  "60%" / "of 80%"; the amount and an empty ring when no limit is known) and the battery as a
-  small line only when the charger sends it. The ring takes the spare height, with the elapsed
-  time under it. Then one stats card (Energy, Power, Cost incl. GST, columns split by
-  hairlines) and a compact details list (rate, start time, wallet balance; rows without data
-  hidden). Live numbers are tabular and cross-fade on change. Stop is pinned at the bottom as a
-  danger-outline button with a short caption (no trailing period); Done replaces it once the
-  session ends.
+  Completed). The hero is our own side-view car (theme tokens only: raised-surface body with a
+  hairline, tinted glass, accent headlight, a charge port glowing on the rear panel with its
+  cable leaving the frame). Its battery pack between the wheels fills left to right (battery %
+  when the charger sends it, else progress toward the chosen limit), deep to bright accent, with
+  a soft shine flowing through the filled part while charging (still under Reduce Motion;
+  success colours once ended). Under it the chosen-limit metric large ("₹7.43" / "of ₹200",
+  "4.2" / "of 10 kWh", "60%" / "of 80%"; the amount when no limit is known), then pills for the
+  battery % (only when sent) and the elapsed time. Then one stats card (Energy, Power, Cost incl.
+  GST, hairline columns) and a compact details list (rate, start time, wallet balance; rows
+  without data hidden). Live numbers are tabular and cross-fade on change. Stop is pinned at
+  the bottom as a danger-outline button with a short caption; Done replaces it once ended.
 - "Charging in progress" bar (above the tab bar on every tab, at the bottom of other screens):
   a solid raised card with a hairline (borderStrong), an accent bolt badge with a soft halo
   that breathes outward, "Charging · 00:20:19" in accent caption over the station name, the
