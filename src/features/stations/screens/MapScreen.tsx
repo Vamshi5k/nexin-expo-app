@@ -1,5 +1,5 @@
-import { useContext, useState, type ComponentType } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useContext, type ComponentType } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
 import Animated from 'react-native-reanimated';
@@ -11,7 +11,8 @@ import FiltersSheet from '../components/FiltersSheet';
 import MapLocateButton from '../components/MapLocateButton';
 import MapTopBar, { mapTopBarHeight } from '../components/MapTopBar';
 import MapUnavailable from '../components/MapUnavailable';
-import NearbyCarousel from '../components/NearbyCarousel';
+import NearbySheet, { nearbySheetPeek } from '../components/NearbySheet';
+import StationCard from '../components/StationCard';
 import type { StationMapProps } from '../components/StationMap';
 import StationPeekCard from '../components/StationPeekCard';
 
@@ -34,15 +35,12 @@ const MapScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? insets.bottom;
-  const [overlayHeight, setOverlayHeight] = useState(0);
-  const { mapRef, carouselRef, ...map } = useMapScreen();
+  const { width } = useWindowDimensions();
+  const { mapRef, ...map } = useMapScreen();
+  const top = insets.top + mapTopBarHeight(t) + t.space[2];
+  const peek = nearbySheetPeek(t);
 
-  const mapPadding = {
-    top: insets.top + mapTopBarHeight(t) + t.space[2],
-    right: 0,
-    bottom: tabBarHeight + overlayHeight,
-    left: 0,
-  };
+  const mapPadding = { top, right: 0, bottom: tabBarHeight + peek, left: 0 };
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.surfaceSunken }]}>
@@ -72,10 +70,9 @@ const MapScreen = () => {
 
       <View
         pointerEvents="box-none"
-        onLayout={event => setOverlayHeight(event.nativeEvent.layout.height)}
         style={[
           styles.bottom,
-          { bottom: tabBarHeight, gap: t.space[3], paddingBottom: t.space[3] },
+          { bottom: tabBarHeight + peek, gap: t.space[3], paddingBottom: t.space[3] },
         ]}
       >
         <Animated.View
@@ -108,27 +105,41 @@ const MapScreen = () => {
           </View>
         ) : null}
 
-        <View>
-          <NearbyCarousel
-            listRef={carouselRef}
-            stations={map.nearby}
-            loading={map.loadingNearby}
-            hidden={map.peekPin !== null}
-            selectedId={map.selectedId}
-            hasFilters={map.activeFilterCount > 0}
-            onFocus={map.onCardFocus}
-            onPressStation={map.openStation}
-            onDirections={map.openDirections}
-            onViewAll={map.openStationList}
-            onClearFilters={map.onClearFilters}
-          />
-          {map.peekPin ? (
-            <View pointerEvents="box-none" style={[styles.peek, { paddingHorizontal: t.space[4] }]}>
-              <StationPeekCard key={map.peekPin.id} pin={map.peekPin} onPress={map.openStation} />
-            </View>
-          ) : null}
-        </View>
+        {map.selectedStation ? (
+          <Animated.View
+            key={map.selectedStation.id}
+            entering={riseIn(0)}
+            style={{ paddingHorizontal: t.space[4] }}
+          >
+            <StationCard
+              station={map.selectedStation}
+              selected
+              width={width - t.space[4] * 2}
+              onPress={map.openStation}
+              onDirections={map.openDirections}
+            />
+          </Animated.View>
+        ) : null}
+        {map.peekPin ? (
+          <View style={{ paddingHorizontal: t.space[4] }}>
+            <StationPeekCard key={map.peekPin.id} pin={map.peekPin} onPress={map.openStation} />
+          </View>
+        ) : null}
       </View>
+
+      <NearbySheet
+        stations={map.nearby}
+        loading={map.loadingNearby}
+        hasFilters={map.activeFilterCount > 0}
+        collapsed={map.selectedId !== null}
+        topInset={top}
+        bottomInset={tabBarHeight}
+        onExpand={map.clearSelection}
+        onPressStation={map.openStation}
+        onDirections={map.openDirections}
+        onViewAll={map.openStationList}
+        onClearFilters={map.onClearFilters}
+      />
 
       <FiltersSheet
         open={map.filtersOpen}
@@ -161,11 +172,5 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
-  },
-  peek: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
 });

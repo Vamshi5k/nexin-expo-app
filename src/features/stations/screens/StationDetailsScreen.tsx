@@ -7,7 +7,6 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { StatusBar } from 'expo-status-bar';
 import { PlugZap } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,6 +32,7 @@ import { getErrorMessage } from '@/core/api';
 import { riseIn } from '@/shared/utils/motion';
 
 import { DETAILS_COPY, pad2, type DetailsTab } from '../constants/stations.constants';
+import { useFocusedStatusBar } from '../hooks/useFocusedStatusBar';
 import { useHeaderReveal } from '../hooks/useHeaderReveal';
 import { useHeroImages } from '../hooks/useHeroImages';
 import { useHeroParallax } from '../hooks/useHeroParallax';
@@ -45,14 +45,9 @@ type StationDetailsScreenProps = {
   stationId: string;
 };
 
-// The photo takes about a third of the screen at a fixed size, so images never push the
-// page around.
 const HERO_RATIO = 0.32;
-// Until the tabs are measured they never pin.
 const NOT_MEASURED = Number.MAX_SAFE_INTEGER;
 
-// Photo panel, then the name and the figures that matter (free connectors, power, price,
-// route), then Chargers / Info tabs that pin under a header with the name, status and address.
 const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -72,6 +67,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   );
   const hero = useHeroImages(station?.imageUrls ?? []);
   const overPhoto = hero.images.length > 0 && !header.revealed;
+  useFocusedStatusBar(overPhoto);
 
   const onTabsLayout = (event: LayoutChangeEvent) => {
     const { y } = event.nativeEvent.layout;
@@ -153,8 +149,6 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <StatusBar style={overPhoto || t.scheme === 'dark' ? 'light' : 'dark'} />
-
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={header.onScroll}
@@ -206,7 +200,6 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
           {tabsBar}
         </View>
 
-        {/* At least a screen tall, so switching to a short tab never unpins the tabs. */}
         <View
           style={{
             minHeight: screenHeight - top,

@@ -53,6 +53,7 @@ const brandConfig = {
   taxModel: 'GST_SPLIT',
 
   minTopUpRupees: 100,
+  minChargeRupees: 100,
   quickTopUpRupees: [100, 200, 500, 1000],
   quickChargeRupees: [100, 200, 500, 1000],
   quickChargeKwh: [5, 10, 20, 30],

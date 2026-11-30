@@ -11,6 +11,8 @@ import { useTheme } from '@/shared/theme';
 export type AppScreenProps = {
   children: ReactNode;
   scroll?: boolean;
+  // Pinned above the scroll.
+  header?: ReactNode;
   footer?: ReactNode;
   padded?: boolean;
   edges?: Edge[];
@@ -23,6 +25,7 @@ export type AppScreenProps = {
 const AppScreen = ({
   children,
   scroll,
+  header,
   footer,
   padded = true,
   edges = ['top'],
@@ -33,9 +36,7 @@ const AppScreen = ({
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const bg = t.colors[background];
-  // Keyboard height from Reanimated, on both platforms: edge-to-edge Android no longer resizes
-  // the window or sends keyboard events, so KeyboardAvoidingView left the footer covered there.
-  // The bottom inset sits under the keyboard, so it is not counted twice.
+
   const keyboard = useAnimatedKeyboard();
   const keyboardRoom = useAnimatedStyle(() => ({
     paddingBottom: Math.max(0, keyboard.height.value - insets.bottom),
@@ -62,6 +63,17 @@ const AppScreen = ({
         </View>
       ) : null}
       <Animated.View style={[styles.flex, keyboardRoom]}>
+        {header ? (
+          <View
+            style={{
+              paddingHorizontal: t.layout.screenPadding,
+              paddingTop: t.space[2],
+              paddingBottom: t.space[2],
+            }}
+          >
+            {header}
+          </View>
+        ) : null}
         {body}
         {footer ? (
           <View

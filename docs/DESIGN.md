@@ -95,11 +95,12 @@ the driver find, start, watch or pay for a charge.
   soft surface-to-clear diagonal gradient, a surface ring, a filled bolt and a short pointer,
   all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
   33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
-- Nearby station cards on the map: one surface with a soft vertical gradient of the station's
-  status colour fading to white (`CardGradient`, an exception to the no-gradient rule chosen
-  for this card), dark text, a white status pill and a "⚡ 60 kW" pill, the name (up to two
-  lines) and address, `ChargerArt` (a flat charger in theme colours with a status-colour glow),
-  and a footer that blends in: "59 km · 1h 58m", the rate per kWh and a dark "Go" pill.
+- Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the page grey on
+  Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
+  quick filters (Available, AC, DC; they narrow the loaded list only). Stations use the
+  Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
+  station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)
+  (green free, red unavailable, amber maintenance). Tapping a pin collapses the sheet and floats that station's card.
 - Tab bar: a floating glass capsule inset 16 from the screen edges, above the home indicator.
   Labels always visible; the active tab sits in an accentSoft pill with accentText icon and
   label. Scan is an accent circle with an onAccent icon in the middle of the capsule. Tab
@@ -109,13 +110,26 @@ the driver find, start, watch or pay for a charge.
   all times and only changes its colour, so nothing shifts on select.
 - Status chips: soft tinted background + coloured dot + text label. Colour is never the
   only signal.
+- Choice pills come in two kinds. `AppChip`: a white pill with a hairline edge that turns
+  dark (textPrimary) when selected, with an optional quiet count, for filters that scroll
+  sideways (Notifications). `AppQuickPicks`: equal grey (surfaceSunken) pills filling one row
+  for preset values, the matching one dark (Add Money amounts; Charging Summary amounts, kWh
+  and battery targets).
+- `AppRangeSlider`: two white thumbs with an accent ring on a sunken track, the range between
+  them in the accent, snapping to a step; drag anywhere to move the nearer thumb. Each thumb
+  is adjustable for screen readers.
 
 ## Key screens
 - Live charging: one hero ring (thick stroke, rounded caps, accent with a soft gradient),
   big tabular % or kWh in the centre, elapsed time under it, a 2x3 grid of quiet stat
   tiles, Stop as a full-width danger-outline button.
-- Charging summary: the total to pay is the most prominent number on screen; amount
-  inputs are large chips; the price breakdown is collapsed by default.
+- Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
+  charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
+  the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in
+  hint. Then the vehicle row, "How much to charge?" (tabs, the value large between − and +
+  with what it buys below, outlined quick picks), and "You'll get" (kWh, battery gain, or
+  start → end on the Battery % tab, ~minutes as white tiles, each with a soft wash and an icon circle in its own colour: accent, success, warning; then the total, breakdown
+  collapsed). The footer holds the wallet balance with Add money and "Pay ₹x & start".
 - Wallet: the balance card is the hero (large tabular number) on surfaceRaised with a soft
   accent wash and glow, never a dark ink slab, so it follows light and dark mode. Add Money
   looks like the Wallet tab: the brand wash at the top (`AppScreen wash`), a filled back

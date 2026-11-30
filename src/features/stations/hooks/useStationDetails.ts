@@ -96,7 +96,8 @@ export const useStationDetails = (stationId: string) => {
 
     router.push({
       pathname: DETAILS_HREF.chargingSummary,
-      params: { stationId, chargerId: charger.chargerId, connectorId: connector.connectorId },
+      // The charger endpoint takes the charger's database id, not its display id (as the old app).
+      params: { stationId, chargerId: charger.id, connectorId: connector.connectorId },
     });
   };
 

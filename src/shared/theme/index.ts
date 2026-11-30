@@ -19,6 +19,7 @@ export {
   tabularNums,
   fontFamilies,
   FONT_WEIGHTS,
+  TYPE_SCALE,
   type TypeVariant,
 } from './tokens';
 export { withAlpha, contrastRatio } from './color';

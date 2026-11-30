@@ -2,14 +2,79 @@
 
 Phase numbers follow the project prompts, not BLUEPRINT.md section 7:
 
-| Phase | Scope                                                                          | Blueprint section 7       | Status                              |
-| ----- | ------------------------------------------------------------------------------ | ------------------------- | ----------------------------------- |
-| 0     | Template and white-label brand layer                                           | part of Phase 0           | Done                                |
-| 1     | Foundation (theme, UI kit, core api/session/storage, root layout) + UI refresh | Phase 0                   | Done, tag `phase-1-done`            |
-| 2     | Client config and consumer auth (A1-A4, A9)                                    | Phase 1                   | Merged to `main`; device check open |
-| fix   | Setup resume, fleet login (F1-F2), shared back button                          | Phase 1 + part of Phase 8 | Merged to `main` (PR #3)            |
-| 3a    | Tab bar and Map home (B0, B1)                                                  | Phase 3 (part)            | Branch `feat/tabs-map`              |
-| 3b    | Station Details (B3)                                                           | Phase 3 (part)            | Branch `feat/station-details`       |
+| Phase  | Scope                                                                                     | Blueprint section 7       | Status                                                |
+| ------ | ----------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------- |
+| 0      | Template and white-label brand layer                                                      | part of Phase 0           | Done                                                  |
+| 1      | Foundation (theme, UI kit, core api/session/storage, root layout) + UI refresh            | Phase 0                   | Done, tag `phase-1-done`                              |
+| 2      | Client config and consumer auth (A1-A4, A9)                                               | Phase 1                   | Merged to `main`; device check open                   |
+| fix    | Setup resume, fleet login (F1-F2), shared back button                                     | Phase 1 + part of Phase 8 | Merged to `main` (PR #3)                              |
+| 2b     | First-run setup (A5-A8)                                                                   | Phase 2                   | Merged to `main`; device check open                   |
+| 3a     | Tab bar and Map home (B0, B1)                                                             | Phase 3 (part)            | Merged to `main`                                      |
+| 3b     | Station Details (B3)                                                                      | Phase 3 (part)            | Merged to `main`                                      |
+| 3c     | Stations tab (B2)                                                                         | Phase 3 (part)            | Merged to `main`                                      |
+| 4a     | Wallet, Wallet History, Add Money with Razorpay (D1-D3)                                   | Phase 5                   | Merged to `main`; real payment not run                |
+| 7a, 7b | Profile tab and Edit Profile (E1, E2)                                                     | Phase 7 (part)            | Merged to `main`                                      |
+| 4      | My Vehicles, Add and Edit Vehicle (E3-E5)                                                 | Phase 4                   | Merged to `main` (PR #8)                              |
+| 7c     | Charging History and Invoice (E6, C5)                                                     | Phase 7 + Phase 6 (part)  | Merged to `main` (PR #8)                              |
+| 7d, 7e | Favourite Spots and Notifications (E7, E8)                                                | Phase 7 (part)            | Merged to `main` (PR #8)                              |
+| 6a     | Charging Summary (C2) and the map's nearby sheet                                          | Phase 6 (part)            | Branch `feat/charging-summary`, PR open; Android only |
+| 6b     | Start, socket, QR Scanner, Active Charging, Session Summary, Auto Charge (C1, C3, C4, C6) | Phase 6 (rest)            | Not started                                           |
+| 8      | Fleet Home, Sessions, Invoice, Profile, Edit Profile (F3-F7)                              | Phase 8 (rest)            | Not started; Fleet Home is a placeholder              |
+| 9      | Push (FCM), deep links, update prompt, Sentry, store builds                               | Phase 9                   | Not started                                           |
+
+Dark mode polish (palette, dark map style, switch knobs) is on `feat/dark-mode`, not pushed; it
+goes up as its own PR after `feat/charging-summary` is merged.
+
+## Pending
+
+**Phase 6b: charging (the core flow)**
+
+- Start a session: `POST /ocpp/start` is behind `START_CHARGING_ENABLED = false` (#31, #32).
+- Socket.IO client (`socket.io-client` not installed), the Preparing sheet with its 90 s timeout.
+- QR Scanner (C1): `/scan` is a placeholder; `expo-camera` is installed. QR id format is #30.
+- Active Charging (C3): ring, live stats, Stop with confirm, keep-awake, stop timeout fallback.
+- Charging Session Summary (C4) with the receipt PDF; Auto Charge sheet and screen (C6).
+- "Resume charging" on the tabs from the running transaction.
+
+**Phase 8: fleet mode**
+
+- Fleet Home, Sessions, Invoice, Profile and Edit Profile (F3-F7). Fleet Home only has Log out.
+
+**Phase 9: push, deep links, release**
+
+- `@react-native-firebase/messaging` (setup sends the native device token for now, #13),
+  notification channels, foreground display and tap routing.
+- Deep links and iOS Associated Domains; test every path while logged out.
+- App update prompt from the backend `minVersion`; Sentry (not installed).
+- EAS project id and owner (#2), store builds.
+
+**Smaller gaps**
+
+- A returning user without location permission isn't sent to the permissions screen (2b).
+- Notifications are marked read on the device only (#29); the Profile bell has no badge (#22).
+- Station cards show the station's initial in the logo slot (#33).
+- `ComingSoonScreen` is exported from the profile feature but unused.
+
+**Not verified on a device**
+
+- Real staging login and OTP (#9, #10), a real Razorpay payment, Charging Summary on iOS.
+
+## Backend blockers
+
+See docs/OPEN_QUESTIONS.md for the current behaviour of each.
+
+| Blocks                        | Questions                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| Starting a session            | Test charger and a wallet that may be charged on dev (#31); server minimum amount (#32) |
+| QR Scanner                    | Does a charger QR carry the database id or the display id? (#30)                        |
+| Fleet mode                    | Does `/auth/refresh` refresh fleet tokens? (#8)                                         |
+| In-app account deletion       | `DELETE /profile` and its OTP re-check (#19)                                            |
+| Edit Profile                  | Email OTP (#20), `PUT /profile` field-error shape (#21)                                 |
+| History                       | Session status codes (#27), duration unit (#28)                                         |
+| Wallet History, Notifications | Server-side type filters (#18, #29), mark as read (#29)                                 |
+| Map                           | Bounds or paging on `/station/locations` (#15)                                          |
+| Push                          | Does the backend accept an APNs token on iOS? (#13)                                     |
+| Login testing                 | A staging test number or fixed OTP (#10)                                                |
 
 ## Phase 0: Template and brand layer (done, 2026-11-23)
 
@@ -741,3 +806,57 @@ filled heart and Directions, then removed it with the heart (dev data left as it
   count, open marks read, empty category, empty, error + Retry, paging, auto-fetch).
 
 **Open**: mark as read, type filter and unread count on the server (#29).
+
+## Phase 6a: Charging Summary (branch `feat/charging-summary`, 2026-11-27)
+
+**Done**
+
+- Charging Summary (C2, `/(app)/charging-summary`), opened from a free connector in Station
+  Details. New `charging` feature: `chargingApi.getCharger` (`GET /station/charger/:id?connectorId`)
+  with `toChargerSummary`, `useChargingSummary`, `useChargeInput`, `useChargingVehicle`.
+- Cards: the charger (station, charger and connector, DC / kW / plug / rate pills, live
+  connector status and what to do next), the vehicle (primary first, a picker sheet, or Add a
+  vehicle), how much (Amount / kWh / Battery tabs, Battery on DC only, quick picks from the
+  brand's `quickChargeRupees` and `quickChargeKwh`, battery targets 50 / 60 / 80 / 100 %), and
+  the estimate (battery gain, kWh, total to pay, breakdown with CGST / SGST or one GST line by
+  `brand.taxModel`). Start and the wallet balance are pinned at the bottom.
+- `utils/pricing.ts`: the old app's maths kept exactly, in paise, numbers never parsed back
+  from formatted strings. Fixes: no made-up battery gain without a vehicle, the slider reaches
+  100 % (the old 100 % chip couldn't), Start disabled at zero and for a busy connector.
+- Too little balance: the Insufficient Balance sheet (balance, cost, amount needed) with a
+  top-up rounded up to whole rupees and never under the brand's minimum, to Add Money with the
+  amount filled in. The balance reloads every time the screen comes into view.
+- States: skeleton, "Couldn't load charger" + Retry, an incomplete link (no ids) with Find a
+  station instead of the old crash.
+- Shared kit: `AppChip` (Notifications filters now use it), `AppQuickPicks` (moved from Add
+  Money's `AmountChips`, now used by both screens), `AppRangeSlider` (two thumbs on
+  gesture-handler, no new dependency).
+- Fix: Station Details sent the charger's display id; the charger endpoint needs its database
+  id (#30).
+- Tests: pricing (all three tabs, junk input, tax split, top-up, slider snapping), the mapper,
+  and flows (charger and vehicle, quick amount with breakdown, kWh and Battery tabs, slider
+  accessibility, AC without Battery, switching vehicle, no vehicle, insufficient balance to Add
+  Money, start not wired yet, busy connector, error + Retry, incomplete link).
+
+- Redesigned to the client's "Charge setup" reference (titled "Charger Details"): a white charger card with a spec strip,
+  a − / + stepper (₹50 / 1 kWh steps) with the estimate under
+  it, "You'll get" tiles (kWh, battery gain or start → end on the Battery % tab, ~minutes at the charger's
+  power), Help (the
+  brand's support link, hidden without one) and Add money in the footer.
+
+- Minimum charge: `brand.minChargeRupees` (default ₹100). Under it the field shows "Minimum
+  amount is ₹100" in red and Pay & start stays off; + from empty jumps to the minimum and −
+  never steps under it. The amount field now sizes to its digits (a TextInput kept its first
+  width, so typed digits scrolled out of sight).
+
+- Map: the nearby carousel is replaced by a draggable sheet listing nearby stations (Stations
+  tab cards with hearts and Directions); a picked pin floats its card above the collapsed sheet.
+  Favourites moved into `useFavouriteToggle`, shared by the Map and the Stations tab.
+
+**Deviations**: Start doesn't start a session yet (#31); that, the socket, the Preparing sheet
+and Active Charging are phase 6b.
+
+**Verified**: tsc, expo lint, jest (68 suites, 530 tests); Android emulator against the dev
+backend: Demo Charging Station → Connector 1 → the real charger (DC 60 kW CCS2, ₹18.99/kWh),
+₹500 → ₹423.73 + ₹38.13 + ₹38.14, Battery 25 → 80 % on the primary vehicle, both slider thumbs
+dragged, the Insufficient Balance sheet and Add Money prefilled. Not yet seen on iOS.

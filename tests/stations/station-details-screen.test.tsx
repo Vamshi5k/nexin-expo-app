@@ -186,7 +186,7 @@ describe('StationDetailsScreen', () => {
     await fireEvent.press(screen.getByLabelText('Connector 2, CCS2, Available'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/charging-summary',
-      params: { stationId: '9', chargerId: 'CRZ_01', connectorId: '2' },
+      params: { stationId: '9', chargerId: '1', connectorId: '2' },
     });
   });
 

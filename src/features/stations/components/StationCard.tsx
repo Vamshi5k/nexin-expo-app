@@ -26,13 +26,8 @@ type StationCardProps = {
   onDirections: (station: NearbyStation) => void;
 };
 
-// Three rows on one grid: pills, title with art, footer. Fixed row heights keep every card in
-// the carousel the same size; the skeleton and the view-all tile use the same total.
 const pillHeight = (t: Theme) => t.space[6] + t.space[1];
 const artSize = (t: Theme) => t.space[12] + t.space[6];
-
-export const stationCardHeight = (t: Theme) =>
-  t.space[4] * 2 + pillHeight(t) + artSize(t) + t.layout.minTouch + t.space[3] * 2;
 
 const footerStats = (station: NearbyStation): Stat[] => {
   const km = station.distanceKm;

@@ -159,7 +159,7 @@ const BrandObjectSchema = z.object({
   /** Android adaptive icon. The foreground image is brand/assets/adaptive-icon.png. */
   adaptiveIcon: z.object({ backgroundColor: hex }).default({ backgroundColor: '#FFFFFF' }),
 
-  /** Splash screen (expo-splash-screen). The image is brand/assets/splash.png (usually the logo). */
+  /** Splash screen; the image is brand/assets/splash.png (usually the logo). */
   splash: z
     .object({
       /** Rendered width of the splash image in dp. */
@@ -180,7 +180,7 @@ const BrandObjectSchema = z.object({
   /** Phone number pattern as a string (it must survive JSON in `extra`); compiled in src. */
   phoneRegex: z
     .string()
-    .refine((s) => {
+    .refine(s => {
       try {
         new RegExp(s);
         return true;
@@ -202,8 +202,10 @@ const BrandObjectSchema = z.object({
   /** GST_SPLIT = CGST + SGST shown separately; SINGLE = one tax line. */
   taxModel: z.enum(['GST_SPLIT', 'SINGLE']).default('GST_SPLIT'),
 
-  /** Money in whole rupees (the unit is in the field name). Convert to paise in src before any arithmetic. */
+  /** Whole rupees; convert to paise in src before any arithmetic. */
   minTopUpRupees: z.number().int().positive(),
+  /** The least a charging session may cost; Start stays off below it. */
+  minChargeRupees: z.number().int().positive().default(100),
   quickTopUpRupees: positiveInts,
   quickChargeRupees: positiveInts,
   quickChargeKwh: z.array(z.number().positive()).min(1),
@@ -238,7 +240,7 @@ export function lightSurfaces(colors: { background?: string }): string[] {
   return ['#FFFFFF', colors.background ?? DERIVED_LIGHT_SURFACE_FLOOR];
 }
 
-export const BrandSchema = BrandObjectSchema.transform((b) => ({
+export const BrandSchema = BrandObjectSchema.transform(b => ({
   ...b,
   apiAppName: b.apiAppName ?? b.appName.replace(/\s+/g, ''),
   colors: {

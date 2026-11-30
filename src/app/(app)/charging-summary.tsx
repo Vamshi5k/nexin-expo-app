@@ -1,9 +1,12 @@
-import { AppPlaceholderScreen } from '@/shared/components';
+import { useLocalSearchParams } from 'expo-router';
 
-import { PLACEHOLDER_COPY } from '@/features/home';
+import { ChargingSummaryScreen } from '@/features/charging';
 
 export default function ChargingSummaryRoute() {
-  return (
-    <AppPlaceholderScreen title="Charging" description={PLACEHOLDER_COPY.chargingSummary} back />
-  );
+  const { chargerId, connectorId } = useLocalSearchParams<{
+    stationId?: string;
+    chargerId?: string;
+    connectorId?: string;
+  }>();
+  return <ChargingSummaryScreen chargerId={chargerId} connectorId={connectorId} />;
 }
