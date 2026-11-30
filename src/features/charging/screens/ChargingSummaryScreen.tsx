@@ -141,6 +141,8 @@ const ChargingSummaryScreen = ({
   return (
     <AppScreen
       scroll
+      refreshing={summary.refreshing}
+      onRefresh={summary.missing ? undefined : summary.refresh}
       header={<SetupHeader onHelp={summary.help} />}
       contentStyle={{ gap: t.space[3], paddingTop: t.space[1] }}
       footer={

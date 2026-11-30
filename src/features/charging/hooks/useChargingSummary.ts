@@ -38,6 +38,7 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     capacityKwh: vehicle.vehicle?.capacityKwh ?? null,
   });
   const [shortfallOpen, setShortfallOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const firstFocus = useRef(true);
   const { refetch } = charger;
 
@@ -69,6 +70,15 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     if (!START_CHARGING_ENABLED) toast.info(CHARGING_COPY.startSoon);
   };
 
+  // Pull to refresh: connector status, balance and vehicles together.
+  const refresh = async () => {
+    if (refreshing || !complete) return;
+
+    setRefreshing(true);
+    await Promise.all([refetch(), loadUser().catch(() => undefined), vehicle.refresh()]);
+    setRefreshing(false);
+  };
+
   const topUpPaise = topUpFor(shortfallPaise, rupeesToPaise(brand.minTopUpRupees));
 
   return {
@@ -79,6 +89,8 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     missing: !complete,
     errorMessage: getErrorMessage(charger.error),
     retry: () => void refetch(),
+    refreshing,
+    refresh: () => void refresh(),
     ...input,
     vehicle,
     balancePaise,

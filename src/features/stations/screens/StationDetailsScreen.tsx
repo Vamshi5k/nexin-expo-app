@@ -150,6 +150,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
       <Animated.ScrollView
+        testID="screen-scroll"
         ref={scrollRef}
         onScroll={header.onScroll}
         scrollEventThrottle={16}
@@ -160,6 +161,8 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
             refreshing={details.refreshing}
             onRefresh={details.refresh}
             tintColor={t.colors.accentText}
+            colors={[t.colors.accentText]}
+            progressBackgroundColor={t.colors.surfaceRaised}
             progressViewOffset={top}
           />
         }

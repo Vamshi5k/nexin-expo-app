@@ -263,6 +263,30 @@ describe('Charging Summary', () => {
     expect(screen.getByRole('button', { name: 'Pay ₹200 & start' })).toBeDisabled();
   });
 
+  it('pull to refresh reloads the connector, balance and vehicles', async () => {
+    await open();
+    await screen.findByText('Demo Charging Station');
+    const before = {
+      charger: getCharger.mock.calls.length,
+      user: getUser.mock.calls.length,
+      vehicles: getVehicles.mock.calls.length,
+    };
+
+    getCharger.mockResolvedValue({
+      ...CHARGER,
+      connectorState: 'charging',
+      connectorLabel: 'Charging',
+    });
+    await act(async () =>
+      screen.getByTestId('screen-scroll').props.refreshControl.props.onRefresh(),
+    );
+
+    expect(getCharger.mock.calls.length).toBe(before.charger + 1);
+    expect(getUser.mock.calls.length).toBe(before.user + 1);
+    expect(getVehicles.mock.calls.length).toBe(before.vehicles + 1);
+    expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
+  });
+
   it('a faulted connector says it is out of service, not busy', async () => {
     getCharger.mockResolvedValueOnce({
       ...CHARGER,
