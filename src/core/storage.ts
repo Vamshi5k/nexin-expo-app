@@ -21,6 +21,7 @@ export const KV_KEYS = {
   legacyMigrated: 'legacy_migrated_v1',
   setupDoneFor: 'setup_done_for',
   setupProgress: 'setup_progress',
+  sessionLimits: 'session_limits',
 } as const;
 export type KvKey = (typeof KV_KEYS)[keyof typeof KV_KEYS];
 

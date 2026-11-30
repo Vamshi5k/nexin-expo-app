@@ -18,6 +18,7 @@ import { useSocketEvent } from './useSocketEvent';
 import { chargingApi } from '../api/charging.api';
 import { RUNNING_STALE_MS } from '../constants/charging.constants';
 import type { RunningSession } from '../types/charging.types';
+import { pruneSessionLimits } from '../utils/sessionLimit';
 
 type RunningSessionsContextType = {
   sessions: RunningSession[];
@@ -49,6 +50,9 @@ export const RunningSessionsProvider = ({ children }: { children: ReactNode }) =
   const reloadIfStale = useCallback(() => {
     if (Date.now() - loadedAt.current >= RUNNING_STALE_MS) reload();
   }, [reload]);
+
+  // Saved limits of sessions that never got a summary (app killed, other device) expire.
+  useEffect(() => pruneSessionLimits(), []);
 
   useEffect(() => {
     if (signedIn) reload();

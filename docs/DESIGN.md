@@ -120,16 +120,17 @@ the driver find, start, watch or pay for a charge.
   is adjustable for screen readers.
 
 ## Key screens
-- Live charging (Active Charging) follows Station Details: the hero is a brand wash under the
-  status bar (success once ended) with a glass back button and a glass status capsule, and
-  a segmented battery ring in the middle (44 short rounded segments that light up clockwise
-  from the top, shading from the deep to the bright accent on white unlit ones, the leading
-  one breathing while charging; a short lit run circles round when progress is unknown; big
-  tabular % or kWh inside), then the elapsed time and the stop target as two white pills. A rounded sheet
-  rises over it: station name (title3) and "charger · plug", an "AMOUNT SO FAR" card with the
-  corner glow (title1 amount, kWh and GST under it), then Station Details figure tiles
-  (Energy, Power, Rate, Started, Start battery, Plug). Stop is pinned at the bottom as a
-  full-width danger-outline button; Done replaces it once the session ends.
+- Live charging (Active Charging): a solid top bar (round back button, the station as the
+  title with "charger · Connector n" under it, a status chip: Charging, Reconnecting, Stopping,
+  Completed). The segmented battery ring shows progress toward the limit chosen on Charging
+  Summary, with that metric large in the centre ("₹7.43" / "of ₹200", "4.2" / "of 10 kWh",
+  "60%" / "of 80%"; the amount and an empty ring when no limit is known) and the battery as a
+  small line only when the charger sends it. The ring takes the spare height, with the elapsed
+  time under it. Then one stats card (Energy, Power, Cost incl. GST, columns split by
+  hairlines) and a compact details list (rate, start time, wallet balance; rows without data
+  hidden). Live numbers are tabular and cross-fade on change. Stop is pinned at the bottom as a
+  danger-outline button with a short caption (no trailing period); Done replaces it once the
+  session ends.
 - Charger Details (Charging Summary): a centred title between round Back and Help buttons. The
   charger card is white (surfaceRaised, hairline borderStrong): the station, a status pill in
   the connector colour, four small sunken Type / Power / Plug / Rate tiles (an icon in a white circle — the plug draws its real shape — then value and label) and the plug-in

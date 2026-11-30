@@ -1,11 +1,21 @@
 import { toActiveSession } from '@/features/charging/api/charging.api';
+import { kv, KV_KEYS } from '@/core/storage';
 import {
   elapsed,
   formatKwh,
+  limitView,
   ringProgress,
+  shownBattery,
   spentPaise,
   toSessionState,
 } from '@/features/charging/utils/session';
+import {
+  pruneSessionLimits,
+  readSessionLimit,
+  removeSessionLimit,
+  saveSessionLimit,
+  SESSION_LIMIT_TTL_MS,
+} from '@/features/charging/utils/sessionLimit';
 
 const DTO = {
   transaction: {
@@ -107,5 +117,98 @@ describe('session rules', () => {
     expect(elapsed(null, start)).toBe('00:00:00');
     expect(formatKwh(4.25)).toBe('4.250');
     expect(formatKwh(12.3456)).toBe('12.35');
+  });
+});
+
+describe('limitView (the ring against the limit chosen on Charging Summary)', () => {
+  const live = { spentPaise: 743, kwh: 4.2, batteryPercent: 60, targetKwh: null };
+
+  it('amount: ₹ so far of the limit', () => {
+    expect(limitView(live, { mode: 'amount', limit: 20000, connectorId: '1' })).toEqual({
+      metric: 'amount',
+      value: '₹7.43',
+      caption: 'of ₹200',
+      progress: 743 / 20000,
+    });
+  });
+
+  it('energy: kWh of the limit', () => {
+    expect(limitView(live, { mode: 'energy', limit: 10, connectorId: '1' })).toMatchObject({
+      metric: 'energy',
+      value: '4.200',
+      caption: 'of 10.00 kWh',
+      progress: expect.closeTo(0.42, 5),
+    });
+  });
+
+  it('battery: % of the target, and the amount when the charger sends no battery', () => {
+    expect(limitView(live, { mode: 'battery', limit: 80, connectorId: '1' })).toMatchObject({
+      metric: 'battery',
+      value: '60%',
+      caption: 'of 80%',
+      progress: 0.75,
+    });
+    expect(
+      limitView(
+        { ...live, batteryPercent: null },
+        { mode: 'battery', limit: 80, connectorId: '1' },
+      ),
+    ).toMatchObject({ metric: 'none', caption: 'Amount so far', progress: 0 });
+  });
+
+  it("falls back to the session's targetKwh, else the amount with an empty ring", () => {
+    expect(limitView({ ...live, targetKwh: 8 }, null)).toMatchObject({
+      metric: 'energy',
+      caption: 'of 8.000 kWh',
+    });
+    expect(limitView(live, null)).toEqual({
+      metric: 'none',
+      value: '₹7.43',
+      caption: 'Amount so far',
+      progress: 0,
+    });
+  });
+
+  it('never goes past a full ring', () => {
+    expect(
+      limitView({ ...live, spentPaise: 30000 }, { mode: 'amount', limit: 20000, connectorId: '1' })
+        .progress,
+    ).toBe(1);
+  });
+});
+
+describe('shownBattery (#39: 0 is ambiguous)', () => {
+  it('hides missing and 0, shows real readings', () => {
+    expect(shownBattery(null)).toBeNull();
+    expect(shownBattery(0)).toBeNull();
+    expect(shownBattery(1)).toBe(1);
+    expect(shownBattery(60)).toBe(60);
+  });
+});
+
+describe('saved session limits', () => {
+  beforeEach(() => kv.remove(KV_KEYS.sessionLimits));
+
+  it('saves, reads and forgets a limit per session', () => {
+    saveSessionLimit('S-1', { mode: 'amount', limit: 20000, connectorId: '1' });
+    expect(readSessionLimit('S-1')).toEqual({ mode: 'amount', limit: 20000, connectorId: '1' });
+    expect(readSessionLimit('S-2')).toBeNull();
+
+    removeSessionLimit('S-1');
+    expect(readSessionLimit('S-1')).toBeNull();
+  });
+
+  it('drops entries older than 24 h on prune', () => {
+    const now = Date.parse('2026-11-30T12:00:00.000Z');
+    saveSessionLimit(
+      'OLD',
+      { mode: 'energy', limit: 10, connectorId: '1' },
+      now - SESSION_LIMIT_TTL_MS - 1,
+    );
+    saveSessionLimit('NEW', { mode: 'energy', limit: 10, connectorId: '1' }, now - 60_000);
+
+    pruneSessionLimits(now);
+    expect(readSessionLimit('OLD')).toBeNull();
+    expect(readSessionLimit('NEW')).not.toBeNull();
   });
 });

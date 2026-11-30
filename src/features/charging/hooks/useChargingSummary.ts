@@ -100,13 +100,24 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
       return;
     }
 
+    const { mode, estimate, inputs } = input;
     starter.begin(
       startBody({
         connectorId: charger.data.connectorId,
-        mode: input.mode,
-        estimate: input.estimate,
-        battery: input.inputs.battery,
+        mode,
+        estimate,
+        battery: inputs.battery,
       }),
+      {
+        mode,
+        connectorId: charger.data.connectorId,
+        limit:
+          mode === 'amount'
+            ? estimate.totalPaise
+            : mode === 'energy'
+              ? Math.round(estimate.kwh * 100) / 100
+              : inputs.battery.end,
+      },
     );
   };
 

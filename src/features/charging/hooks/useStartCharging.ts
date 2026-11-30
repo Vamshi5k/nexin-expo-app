@@ -8,6 +8,7 @@ import { useSocket } from './useSocket';
 import { useSocketEvent } from './useSocketEvent';
 import { chargingApi } from '../api/charging.api';
 import { CHARGING_LOG, START_TIMEOUT_MS } from '../constants/protocol.constants';
+import { saveSessionLimit, type SessionLimit } from '../utils/sessionLimit';
 import type { StartBody } from '../utils/start';
 
 export type StartPhase = 'idle' | 'starting' | 'waiting' | 'started' | 'failed' | 'timeout';
@@ -25,6 +26,7 @@ export const useStartCharging = (chargerId: string | null) => {
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const lastBody = useRef<StartBody | null>(null);
+  const lastLimit = useRef<SessionLimit | null>(null);
   // Read after awaits and in socket handlers, so it changes together with the state.
   const phaseRef = useRef<StartPhase>('idle');
   const setPhase = useCallback((next: StartPhase) => {
@@ -59,15 +61,17 @@ export const useStartCharging = (chargerId: string | null) => {
   });
 
   const send = useCallback(
-    async (body: StartBody) => {
+    async (body: StartBody, limit: SessionLimit) => {
       if (!chargerId) return;
 
       lastBody.current = body;
+      lastLimit.current = limit;
       setError(null);
       setPhase('starting');
       try {
         const id = await chargingApi.startCharging(chargerId, body);
         setSessionId(id);
+        saveSessionLimit(id, limit);
         join(id);
         // StartTransaction can beat the HTTP response on a fast charger.
         if (phaseRef.current === 'starting') wait();
@@ -81,16 +85,16 @@ export const useStartCharging = (chargerId: string | null) => {
   );
 
   const begin = useCallback(
-    (body: StartBody) => {
+    (body: StartBody, limit: SessionLimit) => {
       if (phaseRef.current !== 'idle') return;
-      void send(body);
+      void send(body, limit);
     },
     [send],
   );
 
   const retry = useCallback(() => {
-    if (phaseRef.current !== 'failed' || !lastBody.current) return;
-    void send(lastBody.current);
+    if (phaseRef.current !== 'failed' || !lastBody.current || !lastLimit.current) return;
+    void send(lastBody.current, lastLimit.current);
   }, [send]);
 
   const close = useCallback(() => {

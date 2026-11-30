@@ -7,6 +7,7 @@ import { authApi } from '@/features/auth/api/auth.api';
 import { ChargingSummaryScreen } from '@/features/charging';
 import { chargerNotFound, chargingApi } from '@/features/charging/api/charging.api';
 import type { ChargerSummary } from '@/features/charging/types/charging.types';
+import { readSessionLimit } from '@/features/charging/utils/sessionLimit';
 import { vehiclesApi } from '@/features/vehicles/api/vehicles.api';
 import type { Vehicle } from '@/features/vehicles/types/vehicles.types';
 import { toast } from '@/shared/utils/toast';
@@ -259,6 +260,10 @@ describe('Charging Summary', () => {
       amount: 200,
       energy: expect.closeTo(8.93, 2),
     });
+    // The chosen limit is kept for Active Charging's ring.
+    await waitFor(() =>
+      expect(readSessionLimit('S-77')).toEqual({ mode: 'amount', limit: 20000, connectorId: '1' }),
+    );
     expect(await screen.findByText('Waiting for the charger')).toBeTruthy();
     expect(screen.getByText('Request sent')).toBeTruthy();
     expect(joinedRooms()).toEqual(expect.arrayContaining(['Kalpa_60KW_01', 'S-77']));

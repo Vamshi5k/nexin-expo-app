@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect } from 'expo-router';
+
+import { useAuth } from '@/features/auth';
 
 import { getErrorMessage } from '@/core/api';
 import { useRequest } from '@/core/request';
@@ -14,13 +16,15 @@ import { useStopCharging } from './useStopCharging';
 import { chargingApi } from '../api/charging.api';
 import { CHARGING_HREF } from '../constants/charging.constants';
 import { SESSION_POLL_MS } from '../constants/protocol.constants';
+import { readSessionLimit, removeSessionLimit } from '../utils/sessionLimit';
 
 const TICK_MS = 1_000;
 
-// One live session: loaded on open, on focus, when the app comes back, on every meterValue,
-// and every 15 s while the socket is down. The screen stays awake while it is open.
+export type SessionChip = 'charging' | 'reconnecting' | 'stopping' | 'completed' | 'stopped';
+
 export const useActiveSession = (sessionId: string) => {
-  useKeepAwake();
+  // Deactivating after the app's activity is gone (closed mid-session) rejects; that is fine.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { join, connected } = useSocket();
   const load = useCallback(() => chargingApi.getSession(sessionId), [sessionId]);
   const request = useRequest(load, { enabled: !!sessionId });
@@ -33,6 +37,9 @@ export const useActiveSession = (sessionId: string) => {
   const live = session?.state === 'active' && !stop.ended;
   const finished = !!session && !live && session.state !== 'unknown';
   const { markEnded } = useRunningSessions();
+  const { user } = useAuth();
+  // The limit chosen on Charging Summary, saved when the start succeeded (null if started elsewhere).
+  const limit = useMemo(() => readSessionLimit(sessionId), [sessionId]);
 
   // However it ended (Stop, the charger, a poll), the "Charging in progress" bar drops it now.
   useEffect(() => {
@@ -98,10 +105,30 @@ export const useActiveSession = (sessionId: string) => {
     refresh: () => void refresh(),
     connected,
     now: live ? now : (session?.startedAt ?? now),
+    limit,
+    walletPaise: user?.walletBalancePaise ?? null,
+    chip: chipFor(session?.state ?? null, live, connected, stop.phase),
     backToMap: () => router.replace(CHARGING_HREF.map),
+    // TODO(phase-6b): step 5 shows the Session Summary first, then forgets the limit.
+    done: () => {
+      removeSessionLimit(sessionId);
+      router.replace(CHARGING_HREF.map);
+    },
     goBack: () => {
       if (router.canGoBack()) router.back();
       else router.replace(CHARGING_HREF.map);
     },
   };
 };
+
+function chipFor(
+  state: string | null,
+  live: boolean,
+  connected: boolean,
+  stopPhase: string,
+): SessionChip {
+  if (stopPhase === 'stopping' || stopPhase === 'slow') return 'stopping';
+  if (live) return connected ? 'charging' : 'reconnecting';
+  if (state === 'failed') return 'stopped';
+  return 'completed';
+}
