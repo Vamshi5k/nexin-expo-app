@@ -27,5 +27,8 @@ export const SESSION_STATUS = {
 // How long the Preparing sheet waits for StartTransaction (the old app's value).
 export const START_TIMEOUT_MS = 90_000;
 
+// Active Charging re-fetches this often while the socket is down (meterValue can't arrive).
+export const SESSION_POLL_MS = 15_000;
+
 // Prefix for the dev-only charging logs (socket events, start/stop responses).
 export const CHARGING_LOG = '[charging]';

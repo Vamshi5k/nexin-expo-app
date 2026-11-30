@@ -264,10 +264,31 @@ describe('Charging Summary', () => {
     expect(joinedRooms()).toEqual(expect.arrayContaining(['Kalpa_60KW_01', 'S-77']));
 
     await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-77'));
-    expect(await screen.findByText('Charging started')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(screen.queryByText('Charging started')).toBeNull());
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname: '/(app)/charging/[sessionId]',
+        params: { sessionId: 'S-77' },
+      }),
+    );
     expect(startCharging).toHaveBeenCalledTimes(1);
+  });
+
+  it('StartTransaction before the start response: opens the session once the id arrives', async () => {
+    let respond: (id: string) => void = () => undefined;
+    startCharging.mockImplementation(() => new Promise<string>(r => (respond = r)));
+    await payFor200();
+    expect(await screen.findByText('Starting charger')).toBeTruthy();
+
+    await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-80'));
+    expect(router.replace).not.toHaveBeenCalled();
+
+    await act(async () => respond('S-80'));
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname: '/(app)/charging/[sessionId]',
+        params: { sessionId: 'S-80' },
+      }),
+    );
   });
 
   it('a rejected start shows the server message and Try again sends it again', async () => {
@@ -300,7 +321,10 @@ describe('Charging Summary', () => {
       expect(startCharging).toHaveBeenCalledTimes(1);
 
       await act(async () => fakeSocket.serverEmit('StartTransaction', 'S-79'));
-      expect(await screen.findByText('Charging started')).toBeTruthy();
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname: '/(app)/charging/[sessionId]',
+        params: { sessionId: 'S-79' },
+      });
     } finally {
       jest.useRealTimers();
     }

@@ -46,6 +46,8 @@ export const ENDPOINTS = {
     HISTORY: '/device-transactions',
     // `chargerId` is the charger's display id (Kalpa_60KW_01), as the old app sent it.
     START: (chargerId: string) => `/ocpp/start/${encodeURIComponent(chargerId)}`,
+    SESSION: (sessionId: string) =>
+      `/device-transactions/running/${encodeURIComponent(sessionId)}`,
   },
   INVOICE: {
     SUMMARY: (transactionId: string) => `/invoice/summary/${transactionId}`,

@@ -10,7 +10,13 @@ import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import { CHARGING_LOG } from '../constants/protocol.constants';
-import type { ChargerSummary, ChargerSummaryDto } from '../types/charging.types';
+import type {
+  ActiveSession,
+  ActiveSessionDto,
+  ChargerSummary,
+  ChargerSummaryDto,
+} from '../types/charging.types';
+import { spentPaise, toSessionState } from '../utils/session';
 import type { StartBody } from '../utils/start';
 
 const text = (v: string | number | null | undefined) => {
@@ -67,6 +73,45 @@ export const toChargerSummary = (
   };
 };
 
+const time = (v: string | null | undefined) => {
+  const ms = v ? Date.parse(v) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+};
+
+export const toActiveSession = (dto: ActiveSessionDto, sessionId: string): ActiveSession => {
+  const tx = dto.transaction ?? {};
+  const latest = dto.latestTransactionDetail ?? {};
+  const powerType = text(tx.charger?.powerType)?.toUpperCase() ?? null;
+  const kwh = Math.max(0, num(tx.totalWh) ?? 0) / 1000;
+  const ratePaise = rupeesToPaise(num(tx.calcPrice));
+  const taxPercent = Math.max(0, num(tx.calcTaxPercent) ?? 0);
+  const stopSoc = num(tx.stopSoc);
+  const target = num(tx.targetKwh);
+
+  return {
+    sessionId,
+    id: text(tx.id),
+    transactionId: text(tx.transactionId),
+    chargerId: text(tx.chargerId) ?? text(tx.charger?.chargerId) ?? '',
+    chargerName: text(tx.charger?.chargerId) ?? text(tx.chargerId) ?? '',
+    stationName: text(tx.charger?.station?.name) ?? '',
+    powerType,
+    isDc: powerType === 'DC',
+    portType: text(dto.connectorDetails?.[0]?.portType),
+    state: toSessionState(num(tx.status)),
+    startedAt: time(tx.startDate),
+    kwh,
+    ratePaise,
+    taxPercent,
+    spentPaise: spentPaise(kwh, ratePaise, taxPercent),
+    batteryPercent: num(latest.batteryPercentage) ?? (stopSoc && stopSoc > 0 ? stopSoc : null),
+    startSoc: num(tx.startSoc),
+    powerKw: num(latest.powerOffered),
+    targetKwh: target && target > 0 ? target : null,
+    helpNumber: text(tx.charger?.station?.helpNumber),
+  };
+};
+
 export const unexpectedStartResponse = () =>
   Object.assign(new Error("The charger didn't return a session. Please try again."), {
     name: 'UnexpectedStartResponse',
@@ -88,6 +133,12 @@ export const chargingApi = {
     const dto = unwrap(res);
     if (isMissingConnector(dto, connectorId)) throw chargerNotFound();
     return toChargerSummary(dto, { chargerId, connectorId });
+  },
+
+  getSession: async (sessionId: string): Promise<ActiveSession> => {
+    const res = await api.get<Envelope<ActiveSessionDto>>(ENDPOINTS.CHARGING.SESSION(sessionId));
+    logResponse(`session ${sessionId}`, res.status, res.data);
+    return toActiveSession(unwrap(res) ?? {}, sessionId);
   },
 
   startCharging: async (chargerId: string, body: StartBody): Promise<string> => {

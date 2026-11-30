@@ -21,7 +21,7 @@ Connector 1). Run it on a development build: only those can start a session
 
 Mark each one pass or fail and paste the matching `[charging]` lines.
 
-### Available now (step 2)
+### Available now (steps 1 to 3)
 
 1. **Live connector status.** Open Station Details > Kalpa_60KW_01 > Connector 1. Plug or unplug
    on the simulator. Expected: `socket <- status`, and the connector pill updates without a
@@ -38,20 +38,25 @@ Mark each one pass or fail and paste the matching `[charging]` lines.
 5. **Each tab.** Repeat step 2 once from the Energy tab and once from the Battery % tab (DC
    only). Expected: the `start ->` body has the kWh, and on Battery % a `percentage`.
 
-### After step 3 to 6
+6. **Active Charging.** After "Waiting for the charger", the app opens Active Charging on its
+   own. Expected: the station in the header, a Charging chip, the ring (battery % on DC, else
+   kWh), the timer ticking, "Amount so far", and `[charging] session <id> <-` lines.
+7. **Live updates.** `socket <- meterValue` lines, and kWh, amount and battery % move without a
+   pull to refresh. With the socket down the footer says live updates are paused and the
+   screen still reloads every 15 s.
 
-6. **Live updates.** During a session: `socket <- meterValue` lines, and Active Charging's kWh,
-   time, amount and battery % move.
-7. **Stop from the app.** Stop > confirm. Expected: stopping state, `socket <- StopTransaction`,
+### After steps 4 to 6
+
+8. **Stop from the app.** Stop > confirm. Expected: stopping state, `socket <- StopTransaction`,
    then the Session Summary.
-8. **Stop from the charger.** Stop on the simulator. Expected: the app leaves Active Charging for
+9. **Stop from the charger.** Stop on the simulator. Expected: the app leaves Active Charging for
    the summary on its own.
-9. **Limit reached.** Start with a small amount (or kWh) and let it run out. Expected: the
-   session ends by itself; note what `StopTransaction` carries.
-10. **App killed mid-session.** Kill the app while charging and reopen it. Expected: "Resume
+10. **Limit reached.** Start with a small amount (or kWh) and let it run out. Expected: the
+    session ends by itself; note what `StopTransaction` carries.
+11. **App killed mid-session.** Kill the app while charging and reopen it. Expected: "Resume
     charging" on the tabs, and Active Charging shows the live session.
-11. **Network off and on.** During a session turn the emulator's network off for ~30 s, then on.
+12. **Network off and on.** During a session turn the emulator's network off for ~30 s, then on.
     Expected: `socket disconnected`, then `socket connected` with the rooms joined again, and
     live updates continue.
-12. **Logout while charging.** Expected: `socket disconnected`; logging back in shows the running
+13. **Logout while charging.** Expected: `socket disconnected`; logging back in shows the running
     session again.

@@ -7,6 +7,7 @@ export const CHARGING_HREF = {
   addVehicle: '/(app)/vehicles/add',
   summary: '/(app)/charging-summary',
   scan: '/(app)/scan',
+  session: '/(app)/charging/[sessionId]',
 } as const;
 
 // TODO(backend): #30, the exact charger QR format. The old app reads
@@ -135,6 +136,33 @@ export const CHARGING_COPY = {
   amountNeeded: 'Amount needed',
   cancel: 'Cancel',
   addMoney: (amount: string) => `Add ${amount}`,
+} as const;
+
+export const SESSION_COPY = {
+  title: 'Charging',
+  battery: 'Battery',
+  delivered: 'kWh delivered',
+  elapsed: 'Elapsed',
+  amountSoFar: 'Amount so far',
+  inclGst: (gst: string) => `incl. ${gst}% GST`,
+  target: (kwh: string) => `Stops at ${kwh} kWh`,
+  energy: 'Energy',
+  power: 'Power',
+  rate: 'Rate',
+  started: 'Started',
+  startBattery: 'Start battery',
+  plug: 'Plug',
+  live: 'Charging',
+  completed: 'Completed',
+  failed: 'Stopped',
+  unknown: 'Checking',
+  completedTitle: 'Session completed',
+  completedBody: 'This charging session has stopped.',
+  liveNote: 'Updates live from the charger. Pull down to refresh.',
+  offlineNote: "Live updates paused. We'll keep checking every few seconds.",
+  loadError: "Couldn't load this session",
+  retry: 'Retry',
+  backToMap: 'Back to map',
 } as const;
 
 export const PREPARING_COPY = {

@@ -1,3 +1,4 @@
+export { default as ActiveChargingScreen } from './screens/ActiveChargingScreen';
 export { default as ChargingSummaryScreen } from './screens/ChargingSummaryScreen';
 export { default as QrScannerScreen } from './screens/QrScannerScreen';
 export { SocketProvider, useSocket } from './hooks/useSocket';

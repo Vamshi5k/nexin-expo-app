@@ -1,0 +1,175 @@
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { useEffect } from 'react';
+
+import { apiError } from '@/core/api';
+import { sessionStore } from '@/core/session';
+import { useAuth } from '@/features/auth';
+import { authApi } from '@/features/auth/api/auth.api';
+import { ActiveChargingScreen } from '@/features/charging';
+import { chargingApi, toActiveSession } from '@/features/charging/api/charging.api';
+
+import { fakeSocket, joinedRooms } from '../helpers/fakeSocket';
+import { renderWithApp } from '../helpers/render';
+
+jest.mock('@/core/log');
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
+  useFocusEffect: (effect: () => void | (() => void)) =>
+    jest.requireActual('react').useEffect(effect, [effect]),
+}));
+jest.mock('@/features/auth/api/auth.api', () => ({
+  ...jest.requireActual('@/features/auth/api/auth.api'),
+  authApi: { ...jest.requireActual('@/features/auth/api/auth.api').authApi, getUser: jest.fn() },
+}));
+jest.mock('@/features/charging/api/charging.api', () => ({
+  ...jest.requireActual('@/features/charging/api/charging.api'),
+  chargingApi: { getSession: jest.fn() },
+}));
+
+const getSession = jest.mocked(chargingApi.getSession);
+const { useKeepAwake } = jest.requireMock<{ useKeepAwake: jest.Mock }>('expo-keep-awake');
+
+const session = (
+  over: { totalWh?: number; status?: number; batteryPercentage?: number | null } = {},
+) =>
+  toActiveSession(
+    {
+      transaction: {
+        id: 501,
+        transactionId: 9001,
+        chargerId: 'Kalpa_60KW_01',
+        status: over.status ?? 2,
+        startDate: new Date(Date.now() - 125_000).toISOString(),
+        totalWh: over.totalWh ?? 4250,
+        calcPrice: 18.99,
+        calcTaxPercent: 18,
+        startSoc: 35,
+        targetKwh: 8.93,
+        charger: {
+          powerType: 'DC',
+          chargerId: 'Kalpa_60KW_01',
+          station: { name: 'Demo Charging Station' },
+        },
+      },
+      connectorDetails: [{ portType: 'CCS2' }],
+      latestTransactionDetail: {
+        batteryPercentage: over.batteryPercentage === undefined ? 52 : over.batteryPercentage,
+        powerOffered: 24.6,
+      },
+    },
+    'S-77',
+  );
+
+// Boot loads the user in the app; the socket connects once it is known.
+const LoadUser = () => {
+  const { loadUser } = useAuth();
+  useEffect(() => {
+    void loadUser();
+  }, [loadUser]);
+  return null;
+};
+
+const open = () =>
+  renderWithApp(
+    <>
+      <LoadUser />
+      <ActiveChargingScreen sessionId="S-77" />
+    </>,
+  );
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  fakeSocket.reset();
+  getSession.mockResolvedValue(session());
+  jest.mocked(authApi.getUser).mockResolvedValue({
+    id: '1',
+    userId: 'EV1',
+    firstName: 'Test',
+    lastName: 'User',
+    email: null,
+    phone: '9876543210',
+    isFirstLogin: false,
+    walletBalancePaise: 100000,
+    isEmailVerified: false,
+    isPhoneVerified: true,
+    gst: null,
+  });
+  await sessionStore.getState().signIn('consumer', { accessToken: 'a', refreshToken: 'r' });
+});
+
+describe('Active Charging', () => {
+  it('shows the station, battery, elapsed time, amount so far and stats, and keeps the screen on', async () => {
+    await open();
+
+    expect(await screen.findByRole('header', { name: 'Demo Charging Station' })).toBeTruthy();
+    expect(screen.getByText('Kalpa_60KW_01 · CCS2')).toBeTruthy();
+    expect(screen.getByLabelText('Charging')).toBeTruthy();
+    expect(screen.getByText('52%')).toBeTruthy();
+    expect(screen.getByLabelText(/^Elapsed, 00:02:0\d$/)).toBeTruthy();
+    expect(screen.getByText('Stops at 8.930 kWh')).toBeTruthy();
+    expect(screen.getByText('₹95.23')).toBeTruthy();
+    expect(screen.getByLabelText('Energy, 4.250 kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Power, 24.6 kW')).toBeTruthy();
+    expect(screen.getByLabelText('Start battery, 35%')).toBeTruthy();
+    expect(useKeepAwake).toHaveBeenCalled();
+    expect(getSession).toHaveBeenCalledWith('S-77');
+  });
+
+  it('joins the session room and reloads on every meterValue', async () => {
+    await open();
+    await screen.findByText('52%');
+    expect(joinedRooms()).toContain('S-77');
+
+    getSession.mockResolvedValue(session({ totalWh: 5100, batteryPercentage: 55 }));
+    await act(async () => fakeSocket.serverEmit('meterValue', { any: 'payload' }));
+
+    expect(await screen.findByText('55%')).toBeTruthy();
+    expect(screen.getByLabelText('Energy, 5.100 kWh')).toBeTruthy();
+  });
+
+  it('without a battery reading the ring shows kWh delivered', async () => {
+    getSession.mockResolvedValue(session({ batteryPercentage: null }));
+    await open();
+
+    expect(await screen.findByText('4.250')).toBeTruthy();
+    expect(screen.getByText('kWh delivered')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Energy,/)).toBeNull();
+  });
+
+  it('a finished session says so and stops the live note', async () => {
+    getSession.mockResolvedValue(session({ status: 1 }));
+    await open();
+
+    expect(await screen.findByText('Session completed')).toBeTruthy();
+    expect(screen.getByLabelText('Completed')).toBeTruthy();
+    expect(screen.queryByText(/Updates live from the charger/)).toBeNull();
+  });
+
+  it('while the socket is down it checks again every 15 s', async () => {
+    jest.useFakeTimers();
+    try {
+      await open();
+      await screen.findByText('52%');
+      await act(async () => fakeSocket.drop());
+      expect(await screen.findByText(/Live updates paused/)).toBeTruthy();
+      const calls = getSession.mock.calls.length;
+
+      await act(async () => {
+        jest.advanceTimersByTime(15_000);
+      });
+      expect(getSession.mock.calls.length).toBe(calls + 1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('a failed load offers Retry', async () => {
+    getSession.mockRejectedValueOnce(apiError('Network Error', 'network'));
+    await open();
+
+    expect(await screen.findByText("Couldn't load this session")).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(screen.getByText('52%')).toBeTruthy());
+  });
+});

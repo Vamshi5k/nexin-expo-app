@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { useKeepAwake } from 'expo-keep-awake';
+import { router, useFocusEffect } from 'expo-router';
+
+import { getErrorMessage } from '@/core/api';
+import { useRequest } from '@/core/request';
+
+import { useSocket } from './useSocket';
+import { useSocketEvent } from './useSocketEvent';
+import { chargingApi } from '../api/charging.api';
+import { CHARGING_HREF } from '../constants/charging.constants';
+import { SESSION_POLL_MS } from '../constants/protocol.constants';
+
+const TICK_MS = 1_000;
+
+// One live session: loaded on open, on focus, when the app comes back, on every meterValue,
+// and every 15 s while the socket is down. The screen stays awake while it is open.
+export const useActiveSession = (sessionId: string) => {
+  useKeepAwake();
+  const { join, connected } = useSocket();
+  const load = useCallback(() => chargingApi.getSession(sessionId), [sessionId]);
+  const request = useRequest(load, { enabled: !!sessionId });
+  const { refetch } = request;
+  const [refreshing, setRefreshing] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const firstFocus = useRef(true);
+  const session = request.data ?? null;
+  const live = session?.state === 'active';
+
+  useEffect(() => {
+    if (sessionId) join(sessionId);
+  }, [sessionId, join]);
+
+  // meterValue's payload is unconfirmed (#34): it only triggers a reload, as in the old app.
+  useSocketEvent('meterValue', () => {
+    void refetch();
+  });
+
+  useEffect(() => {
+    if (connected || !live) return;
+    const timer = setInterval(() => void refetch(), SESSION_POLL_MS);
+    return () => clearInterval(timer);
+  }, [connected, live, refetch]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') void refetch();
+    });
+    return () => sub.remove();
+  }, [refetch]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      void refetch();
+    }, [refetch]),
+  );
+
+  useEffect(() => {
+    if (!live) return;
+    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => clearInterval(timer);
+  }, [live]);
+
+  const refresh = async () => {
+    if (refreshing) return;
+
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
+
+  return {
+    session,
+    loading: !session && request.loading,
+    failed: !session && !request.loading && !!request.error,
+    errorMessage: getErrorMessage(request.error),
+    retry: () => void refetch(),
+    refreshing,
+    refresh: () => void refresh(),
+    connected,
+    now: live ? now : (session?.startedAt ?? now),
+    backToMap: () => router.replace(CHARGING_HREF.map),
+  };
+};

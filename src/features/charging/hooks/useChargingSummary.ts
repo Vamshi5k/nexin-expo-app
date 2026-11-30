@@ -19,7 +19,11 @@ import { useSocket } from './useSocket';
 import { useSocketEvent } from './useSocketEvent';
 import { useStartCharging } from './useStartCharging';
 import { chargingApi, isChargerNotFound } from '../api/charging.api';
-import { CHARGING_COPY, START_CHARGING_ENABLED } from '../constants/charging.constants';
+import {
+  CHARGING_COPY,
+  CHARGING_HREF,
+  START_CHARGING_ENABLED,
+} from '../constants/charging.constants';
 import { belowMinimum, topUpFor } from '../utils/pricing';
 import { startBody } from '../utils/start';
 
@@ -57,6 +61,14 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   useSocketEvent('status', () => {
     void refetch();
   });
+
+  // Confirmed by the charger and the session id known (either can arrive first): go live.
+  const { phase: startPhase, sessionId: startedId, close: closeStarter } = starter;
+  useEffect(() => {
+    if (startPhase !== 'started' || !startedId) return;
+    closeStarter();
+    router.replace({ pathname: CHARGING_HREF.session, params: { sessionId: startedId } });
+  }, [startPhase, startedId, closeStarter]);
 
   // Fresh balance on every visit, e.g. back from Add Money.
   useFocusEffect(
@@ -101,7 +113,6 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   const closePreparing = () => {
     const started = starter.phase === 'started';
     starter.close();
-    // TODO(phase-6b): step 3 opens Active Charging here instead.
     if (started) void refetch();
   };
 
