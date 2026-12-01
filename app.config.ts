@@ -47,6 +47,11 @@ const STATUS_BAR_PLUGIN: [string, object][] =
     ? []
     : [['expo-status-bar', { style: brand.appearance === 'light' ? 'dark' : 'light' }]];
 
+const ANDROID_KEEP_RULES = [
+  '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+  '-keep class androidx.work.impl.WorkDatabase_Impl { *; }',
+].join('\n');
+
 const scheme = `${brand.scheme}${variant.scheme}`;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -99,6 +104,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     ...STATUS_BAR_PLUGIN,
+    [
+      'expo-build-properties',
+      {
+        // R8 shrinks release builds and dropped WorkManager's Room database (made by reflection),
+        // so the app crashed on launch.
+        android: { extraProguardRules: ANDROID_KEEP_RULES },
+      },
+    ],
     [
       'expo-splash-screen',
       {
