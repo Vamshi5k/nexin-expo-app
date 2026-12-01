@@ -24,6 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton, AppErrorState, AppSkeleton, AppText } from '@/shared/components';
 
+import AutoChargeSheet from '../components/AutoChargeSheet';
 import BentoTile from '../components/BentoTile';
 import LiveValue from '../components/LiveValue';
 import RadialBars from '../components/RadialBars';
@@ -36,8 +37,9 @@ import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
-import { SESSION_COPY, STOP_COPY } from '../constants/charging.constants';
+import { AUTO_CHARGE_COPY, SESSION_COPY, STOP_COPY } from '../constants/charging.constants';
 import { useActiveSession } from '../hooks/useActiveSession';
+import { useAutoCharge } from '../hooks/useAutoCharge';
 import {
   clockTime,
   elapsed,
@@ -74,6 +76,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const { width } = useWindowDimensions();
   const live = useActiveSession(sessionId);
   const { session, stop } = live;
+  const autoCharge = useAutoCharge(session, live.retry);
   const [heroHeight, setHeroHeight] = useState(0);
   const ring = Math.round(
     Math.max(RING_MIN, Math.min(RING_MAX, width * 0.5, heroHeight - t.space[4])),
@@ -253,10 +256,25 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     );
   };
 
+  const autoChargeButton = autoCharge.available ? (
+    <AppButton
+      label={AUTO_CHARGE_COPY.button}
+      icon={Zap}
+      variant="secondary"
+      onPress={autoCharge.show}
+      fullWidth
+    />
+  ) : null;
+
   const footer = () => {
     if (!session) return null;
     if (!live.live) {
-      return <AppButton label={STOP_COPY.done} onPress={live.done} fullWidth />;
+      return (
+        <View style={{ gap: t.space[2] }}>
+          {autoChargeButton}
+          <AppButton label={STOP_COPY.done} onPress={live.done} fullWidth />
+        </View>
+      );
     }
     if (stop.phase === 'slow') {
       return (
@@ -286,6 +304,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     }
     return (
       <View style={{ gap: t.space[2] }}>
+        {autoChargeButton}
         <AppButton
           label={stop.phase === 'stopping' ? STOP_COPY.stopping : STOP_COPY.stop}
           variant="dangerOutline"
@@ -362,6 +381,18 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
           onClose={stop.cancel}
         />
       ) : null}
+
+      <AutoChargeSheet
+        open={autoCharge.open}
+        vehicles={autoCharge.vehicles}
+        loading={autoCharge.loading}
+        picked={autoCharge.picked}
+        linking={autoCharge.linking}
+        onPick={autoCharge.pick}
+        onAddNew={autoCharge.addNew}
+        onConfirm={autoCharge.confirm}
+        onClose={autoCharge.close}
+      />
     </View>
   );
 };

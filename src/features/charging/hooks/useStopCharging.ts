@@ -19,6 +19,7 @@ export type StopPhase = 'idle' | 'confirm' | 'stopping' | 'slow';
 export const useStopCharging = (session: ActiveSession | null, refetch: () => Promise<void>) => {
   const [phase, setPhaseState] = useState<StopPhase>('idle');
   const [endedByEvent, setEndedByEvent] = useState(false);
+  const [stoppedByUser, setStoppedByUser] = useState(false);
   const phaseRef = useRef<StopPhase>('idle');
   const setPhase = useCallback((next: StopPhase) => {
     phaseRef.current = next;
@@ -63,6 +64,7 @@ export const useStopCharging = (session: ActiveSession | null, refetch: () => Pr
     setPhase('stopping');
     try {
       await chargingApi.stopCharging(session.chargerId, session.transactionId);
+      setStoppedByUser(true);
     } catch (error) {
       haptics.error();
       toast.error(getErrorMessage(error));
@@ -73,6 +75,8 @@ export const useStopCharging = (session: ActiveSession | null, refetch: () => Pr
   return {
     phase,
     ended,
+    // The driver's stop went through; the charger ending on its own leaves this false.
+    stoppedByUser,
     canStop: !!session?.transactionId && !ended,
     ask: () => {
       if (phaseRef.current === 'idle' && !ended) setPhase('confirm');

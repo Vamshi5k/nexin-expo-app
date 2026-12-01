@@ -9,10 +9,13 @@ import { ENDPOINTS } from '@/core/endpoints';
 import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 
+import { AUTO_CHARGE_METHOD, AUTO_CHARGE_TYPE } from '../constants/charging.constants';
 import { CHARGING_LOG } from '../constants/protocol.constants';
 import type {
   ActiveSession,
   ActiveSessionDto,
+  AutoChargeBody,
+  AutoChargeLink,
   ChargerSummary,
   ChargerSummaryDto,
   RunningSession,
@@ -89,6 +92,7 @@ export const toActiveSession = (dto: ActiveSessionDto, sessionId: string): Activ
   const taxPercent = Math.max(0, num(tx.calcTaxPercent) ?? 0);
   const stopSoc = num(tx.stopSoc);
   const target = num(tx.targetKwh);
+  const price = num(tx.price);
 
   return {
     sessionId,
@@ -102,16 +106,21 @@ export const toActiveSession = (dto: ActiveSessionDto, sessionId: string): Activ
     portType: text(dto.connectorDetails?.[0]?.portType),
     state: toSessionState(num(tx.status)),
     startedAt: time(tx.startDate),
+    endedAt: time(tx.updatedAt),
     kwh,
     ratePaise,
     taxPercent,
     spentPaise: spentPaise(kwh, ratePaise, taxPercent),
+    paidPaise: price !== null ? rupeesToPaise(price) : null,
     batteryPercent: num(latest.batteryPercentage) ?? (stopSoc && stopSoc > 0 ? stopSoc : null),
     startSoc: num(tx.startSoc),
+    stopSoc,
     powerKw: num(latest.powerOffered),
     evDemandKw: num(latest.currentImportEv),
     targetKwh: target && target > 0 ? target : null,
     helpNumber: text(tx.charger?.station?.helpNumber),
+    macId: text(tx.macId),
+    vehicleId: text(tx.vehicleId),
   };
 };
 
@@ -122,6 +131,18 @@ export const toRunningSessions = (data: unknown): RunningSession[] => {
     .map(id => text(id ?? null))
     .filter((id): id is string => !!id);
   return [...new Set(ids)].map(sessionId => ({ sessionId }));
+};
+
+// The old app's body for linking a MAC: model, plate, the MAC as `vinNumber`, max amount.
+export const toAutoChargeBody = (link: AutoChargeLink): AutoChargeBody => {
+  const amount = link.maxAmountRupees;
+
+  return {
+    modelId: /^\d+$/.test(link.modelId) ? Number(link.modelId) : link.modelId,
+    regNo: link.regNo.trim().toUpperCase(),
+    vinNumber: link.macId.trim().toUpperCase(),
+    ...(amount !== null ? { maxAmount: amount } : {}),
+  };
 };
 
 export const unexpectedStartResponse = () =>
@@ -191,6 +212,15 @@ export const chargingApi = {
       if (isAxiosError(error)) logResponse('stop', error.response?.status, error.response?.data);
       throw error;
     }
+  },
+
+  linkAutoCharge: async (vehicleId: string, link: AutoChargeLink): Promise<void> => {
+    await api.request({
+      method: AUTO_CHARGE_METHOD,
+      url: ENDPOINTS.VEHICLES.ITEM(vehicleId),
+      params: { type: AUTO_CHARGE_TYPE },
+      data: toAutoChargeBody(link),
+    });
   },
 
   startCharging: async (chargerId: string, body: StartBody): Promise<string> => {

@@ -8,6 +8,8 @@ export const CHARGING_HREF = {
   summary: '/(app)/charging-summary',
   scan: '/(app)/scan',
   session: '/(app)/charging/[sessionId]',
+  sessionSummary: '/(app)/charging/[sessionId]/summary',
+  autoCharge: '/(app)/auto-charge',
   history: '/(app)/charging/history',
 } as const;
 
@@ -215,4 +217,76 @@ export const PREPARING_COPY = {
     "The charger didn't respond in time. Check the cable is plugged in. If the charger starts later, the session will appear in Charging History.",
   keepWaiting: 'Keep waiting',
   close: 'Close',
+} as const;
+
+export const SUMMARY_COPY = {
+  title: 'Charging Session Summary',
+  completeTitle: 'Charging Complete',
+  stoppedTitle: 'Charging Stopped',
+  subtitle: (station: string, charger: string, type: string | null) =>
+    `${[station, charger].filter(Boolean).join(' · ')}${type ? ` (${type})` : ''}`,
+  totalPaid: 'Total Paid',
+  details: 'Session Details',
+  duration: 'Duration',
+  energyUsed: 'Energy Used',
+  battery: 'Battery',
+  batteryRange: (start: number, end: number) => `${start}% → ${end}%`,
+  connector: 'Connector',
+  support: 'Support',
+  notAvailable: 'Not Available',
+  callError: "Couldn't start the call",
+  downloadReceipt: 'Download Receipt',
+  downloading: 'Preparing receipt…',
+  goBack: 'Go Back',
+  loadError: "Couldn't load this session",
+  retry: 'Retry',
+  stillChargingTitle: 'Still charging',
+  stillChargingBody: 'This session is still running. Its summary is ready once it ends.',
+  viewLive: 'View live session',
+} as const;
+
+// TODO(backend): BLUEPRINT C6, the old app sent PUT from the sheet and POST from the Auto Charge
+// Vehicle screen. Both use this until the backend confirms one (OPEN_QUESTIONS #40).
+export const AUTO_CHARGE_METHOD: 'put' | 'post' = 'put';
+// The `type` query parameter the old app sent when linking a MAC to a vehicle.
+export const AUTO_CHARGE_TYPE = 'Charging';
+export const AUTO_CHARGE_MAX_AMOUNT_LENGTH = 6;
+
+export const AUTO_CHARGE_COPY = {
+  button: 'Add Vehicle Auto Charge',
+  sheetTitle: 'Select Vehicle',
+  sheetBody: 'Choose a vehicle to enable automatic charging on this station.',
+  selected: 'Selected',
+  autoCharge: 'Auto Charge',
+  emptyTitle: 'No Vehicles Added',
+  emptyBody: 'Add a vehicle to enable Auto Charge.',
+  noneSelected: 'No vehicle selected',
+  addNew: 'Add New Vehicle',
+  confirm: 'Confirm',
+  pickFirst: 'Please select a vehicle',
+  enabled: 'Auto charge enabled successfully',
+  vehiclesError: 'Failed to fetch vehicles',
+  title: 'Auto Charge Vehicle',
+  brand: 'Brand',
+  brandPlaceholder: 'Select your vehicle brand',
+  model: 'Model',
+  modelPlaceholder: 'Select your vehicle model',
+  modelNeedsBrand: 'Select a brand first',
+  search: 'Search...',
+  noResults: 'No Results Found',
+  macId: 'MAC ID',
+  macIdPlaceholder: 'e.g. AA:BB:CC:DD:EE:FF',
+  regNo: 'Registration Number',
+  maxAmount: 'Max Amount',
+  maxAmountPlaceholder: 'e.g. 500',
+  submit: 'Add Vehicle',
+  brandsError: 'Failed to load brands',
+  modelsError: 'Failed to load models',
+  brandRequired: 'Brand is required',
+  modelRequired: 'Model is required',
+  regNoRequired: 'Registration number is required',
+  macIdRequired: 'MAC ID is required',
+  maxAmountInvalid: 'Must be a valid number',
+  noVehicle: 'Vehicle data incomplete. Please re-add vehicle.',
+  retry: 'Retry',
 } as const;

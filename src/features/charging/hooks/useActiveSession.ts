@@ -39,9 +39,20 @@ export const useActiveSession = (sessionId: string) => {
   const { user } = useAuth();
   const limit = useMemo(() => readSessionLimit(sessionId), [sessionId]);
 
+  const openSummary = useCallback(() => {
+    removeSessionLimit(sessionId);
+    router.replace({ pathname: CHARGING_HREF.sessionSummary, params: { sessionId } });
+  }, [sessionId]);
+
   useEffect(() => {
     if (finished) markEnded(sessionId);
   }, [finished, sessionId, markEnded]);
+
+  // The driver stopped it: straight to the summary once the server has the final numbers. A
+  // charger that stops on its own stays here with Done, so the driver sees it ended.
+  useEffect(() => {
+    if (finished && stop.stoppedByUser) openSummary();
+  }, [finished, stop.stoppedByUser, openSummary]);
 
   useEffect(() => {
     if (sessionId) join(sessionId);
@@ -105,10 +116,7 @@ export const useActiveSession = (sessionId: string) => {
     walletPaise: user?.walletBalancePaise ?? null,
     chip: chipFor(session?.state ?? null, live, connected, stop.phase),
     backToMap: () => router.replace(CHARGING_HREF.map),
-    done: () => {
-      removeSessionLimit(sessionId);
-      router.replace(CHARGING_HREF.map);
-    },
+    done: openSummary,
     goBack: () => {
       if (router.canGoBack()) router.back();
       else router.replace(CHARGING_HREF.map);

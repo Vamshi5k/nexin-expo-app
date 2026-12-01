@@ -125,3 +125,25 @@ export function ringCenter(
   }
   return { value: formatKwh(session.kwh), caption: SESSION_COPY.energyDelivered, progress: 0 };
 }
+
+// A finished session's length: "1h 5m", "4m 20s" or "45s" (the old summary's format).
+export function sessionDuration(startedAt: number | null, endedAt: number | null): string | null {
+  if (startedAt === null || endedAt === null || endedAt < startedAt) return null;
+
+  const total = Math.floor((endedAt - startedAt) / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h) return `${h}h ${m}m`;
+  if (m) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+
+// Start → end battery, only when both readings are real (#39).
+export function batteryRange(
+  session: Pick<ActiveSession, 'startSoc' | 'stopSoc' | 'batteryPercent'>,
+): { start: number; end: number } | null {
+  const start = shownBattery(session.startSoc);
+  const end = shownBattery(session.stopSoc) ?? shownBattery(session.batteryPercent);
+  return start !== null && end !== null ? { start, end } : null;
+}

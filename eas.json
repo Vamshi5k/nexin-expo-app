@@ -9,11 +9,11 @@
     },
     "development": {
       "extends": "base",
-      "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
       "env": { "APP_ENV": "development" },
-      "ios": { "simulator": false }
+      "android": { "buildType": "apk", "gradleCommand": ":app:assembleDebug" },
+      "ios": { "simulator": false, "buildConfiguration": "Debug" }
     },
     "development-simulator": {
       "extends": "development",

@@ -92,7 +92,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   plugins: [
     'expo-router',
-    ['expo-dev-client', { toolsButton: false }],
     [
       'expo-splash-screen',
       {
