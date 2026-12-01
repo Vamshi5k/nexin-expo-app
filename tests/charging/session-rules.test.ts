@@ -1,10 +1,12 @@
 import { toActiveSession } from '@/features/charging/api/charging.api';
 import { kv, KV_KEYS } from '@/core/storage';
 import {
+  batteryRange,
   elapsed,
   formatKwh,
   limitView,
   ringCenter,
+  sessionDuration,
   shownBattery,
   spentPaise,
   toSessionState,
@@ -24,12 +26,16 @@ const DTO = {
     chargerId: 'Kalpa_60KW_01',
     status: 2,
     startDate: '2026-11-30T08:00:00.000Z',
+    updatedAt: '2026-11-30T08:42:10.000Z',
     totalWh: 4250,
+    price: '95.23',
     calcPrice: '18.99',
     calcTaxPercent: 18,
     startSoc: 35,
     stopSoc: 0,
     targetKwh: 8.93,
+    macId: 'aa:bb:cc:dd:ee:ff',
+    vehicleId: null,
     charger: {
       powerType: 'dc',
       chargerId: 'Kalpa_60KW_01',
@@ -54,16 +60,21 @@ describe('toActiveSession', () => {
       portType: 'CCS2',
       state: 'active',
       startedAt: Date.parse('2026-11-30T08:00:00.000Z'),
+      endedAt: Date.parse('2026-11-30T08:42:10.000Z'),
       kwh: 4.25,
       ratePaise: 1899,
       taxPercent: 18,
       spentPaise: 9523,
+      paidPaise: 9523,
       batteryPercent: 52,
       startSoc: 35,
+      stopSoc: 0,
       powerKw: 24.6,
       evDemandKw: 61,
       targetKwh: 8.93,
       helpNumber: '+91 90000 00000',
+      macId: 'aa:bb:cc:dd:ee:ff',
+      vehicleId: null,
     });
   });
 
@@ -77,6 +88,10 @@ describe('toActiveSession', () => {
       batteryPercent: null,
       powerKw: null,
       targetKwh: null,
+      endedAt: null,
+      paidPaise: null,
+      macId: null,
+      vehicleId: null,
     });
   });
 
@@ -242,5 +257,39 @@ describe('ringCenter (the charging percentage in the ring)', () => {
       caption: 'Energy delivered',
       progress: 0,
     });
+  });
+});
+
+describe('sessionDuration', () => {
+  const at = (s: number) => 1_000_000 + s * 1000;
+
+  it('shows hours and minutes, minutes and seconds, or seconds', () => {
+    expect(sessionDuration(at(0), at(3900))).toBe('1h 5m');
+    expect(sessionDuration(at(0), at(260))).toBe('4m 20s');
+    expect(sessionDuration(at(0), at(45))).toBe('45s');
+  });
+
+  it('is unknown without both times or when they are the wrong way round', () => {
+    expect(sessionDuration(null, at(10))).toBeNull();
+    expect(sessionDuration(at(10), null)).toBeNull();
+    expect(sessionDuration(at(10), at(0))).toBeNull();
+  });
+});
+
+describe('batteryRange', () => {
+  it('start → stop SoC, falling back to the last reading', () => {
+    expect(batteryRange({ startSoc: 35, stopSoc: 80, batteryPercent: 78 })).toEqual({
+      start: 35,
+      end: 80,
+    });
+    expect(batteryRange({ startSoc: 35, stopSoc: 0, batteryPercent: 78 })).toEqual({
+      start: 35,
+      end: 78,
+    });
+  });
+
+  it('hides it when a reading is missing or 0 (#39)', () => {
+    expect(batteryRange({ startSoc: 0, stopSoc: 80, batteryPercent: null })).toBeNull();
+    expect(batteryRange({ startSoc: 35, stopSoc: null, batteryPercent: null })).toBeNull();
   });
 });

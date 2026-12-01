@@ -99,17 +99,26 @@ export type ActiveSession = {
   portType: string | null;
   state: SessionState;
   startedAt: number | null;
+  // When the server last touched the session; on a finished one, when it ended.
+  endedAt: number | null;
   kwh: number;
   ratePaise: number;
   taxPercent: number;
   spentPaise: number;
+  // What the server charged (`price`); null while it hasn't settled one.
+  paidPaise: number | null;
   batteryPercent: number | null;
   startSoc: number | null;
+  stopSoc: number | null;
   powerKw: number | null;
   // `currentImportEv`, shown as kW like the old app (#36).
   evDemandKw: number | null;
   targetKwh: number | null;
   helpNumber: string | null;
+  // The vehicle MAC the charger read, and the vehicle it matched; a MAC with no vehicle can be
+  // linked for auto charge.
+  macId: string | null;
+  vehicleId: string | null;
 };
 
 // GET /device-transactions/running-transaction. BLUEPRINT says an array of sessions with
@@ -118,3 +127,18 @@ export type RunningSessionDto = { sessionId?: number | string | null };
 
 // `session` is filled in when the live check loaded it (the bar shows its details).
 export type RunningSession = { sessionId: string; session?: ActiveSession };
+
+// What linking a MAC to one of the driver's vehicles sends.
+export type AutoChargeLink = {
+  modelId: string;
+  regNo: string;
+  macId: string;
+  maxAmountRupees: number | null;
+};
+
+export type AutoChargeBody = {
+  modelId: number | string;
+  regNo: string;
+  vinNumber: string;
+  maxAmount?: number;
+};

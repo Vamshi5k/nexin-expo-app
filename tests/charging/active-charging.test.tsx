@@ -36,6 +36,9 @@ jest.mock('@/features/charging/api/charging.api', () => ({
 }));
 
 const getSession = jest.mocked(chargingApi.getSession);
+const replace = () =>
+  jest.requireMock<{ router: { replace: jest.Mock } }>('expo-router').router.replace;
+const SUMMARY = { pathname: '/(app)/charging/[sessionId]/summary', params: { sessionId: 'S-77' } };
 const stopCharging = jest.mocked(chargingApi.stopCharging);
 const { useKeepAwake } = jest.requireMock<{ useKeepAwake: jest.Mock }>('expo-keep-awake');
 
@@ -207,15 +210,17 @@ describe('Active Charging', () => {
     }
   });
 
-  it('a finished session says so, and Done forgets the saved limit', async () => {
+  it('a finished session says so; Done forgets the saved limit and opens the summary', async () => {
     saveSessionLimit('S-77', { mode: 'amount', limit: 20000, connectorId: '1' });
     getSession.mockResolvedValue(session({ status: 1 }));
     await open();
 
     expect(await screen.findByText('Session completed')).toBeTruthy();
     expect(screen.getByLabelText('Completed')).toBeTruthy();
+    expect(replace()).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(readSessionLimit('S-77')).toBeNull();
+    expect(replace()).toHaveBeenCalledWith(SUMMARY);
   });
 
   it('a failed load offers Retry', async () => {
@@ -234,7 +239,7 @@ describe('Stop', () => {
     await screen.findByLabelText('52%, Battery level');
   };
 
-  it('asks first, then stops on StopTransaction and offers Done', async () => {
+  it('asks first, stops, and opens the summary once StopTransaction ends it', async () => {
     stopCharging.mockResolvedValue(undefined);
     await openLive();
 
@@ -252,12 +257,7 @@ describe('Stop', () => {
     getSession.mockResolvedValue(session({ status: 1 }));
     await act(async () => fakeSocket.serverEmit('StopTransaction', 'S-77'));
     expect(await screen.findByText('Session completed')).toBeTruthy();
-    expect(screen.getByLabelText('Completed')).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    expect(
-      jest.requireMock<{ router: { replace: jest.Mock } }>('expo-router').router.replace,
-    ).toHaveBeenCalledWith('/(app)/(tabs)/home');
+    await waitFor(() => expect(replace()).toHaveBeenCalledWith(SUMMARY));
   });
 
   it('Keep charging closes the sheet without stopping', async () => {
@@ -336,5 +336,8 @@ describe('Stop', () => {
     expect(await screen.findByText('Session completed')).toBeTruthy();
     expect(info).toHaveBeenCalledWith('Charging stopped');
     expect(screen.queryByRole('button', { name: 'Stop charging' })).toBeNull();
+    // Stays here with Done, so the driver sees why it ended.
+    expect(replace()).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
   });
 });
