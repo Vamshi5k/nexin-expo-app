@@ -9,7 +9,6 @@ import {
   AppErrorState,
   AppFade,
   AppPageHeader,
-  AppPressable,
   AppSkeleton,
   AppText,
 } from '@/shared/components';
@@ -80,32 +79,9 @@ const NotificationsScreen = () => {
           icon={Filter}
           title={NOTIFICATIONS_COPY.emptyFiltered(KIND_LABEL[list.filter])}
           description={NOTIFICATIONS_COPY.emptyFilteredBody}
-          action={
-            <AppPressable
-              onPress={() => list.setFilter('all')}
-              feedback="opacity"
-              accessibilityRole="button"
-              accessibilityLabel={NOTIFICATIONS_COPY.showAll}
-              style={[
-                styles.pill,
-                {
-                  gap: t.space[1] + t.space[1] / 2,
-                  height: t.space[8],
-                  paddingHorizontal: t.space[3] + t.space[1],
-                  borderRadius: t.radius.pill,
-                  backgroundColor: t.colors.textPrimary,
-                },
-              ]}
-            >
-              <ListFilter color={t.colors.surface} size={14} strokeWidth={t.icon.stroke} />
-              <AppText
-                variant="caption"
-                style={{ color: t.colors.surface, fontFamily: t.type.headline.fontFamily }}
-              >
-                {NOTIFICATIONS_COPY.showAll}
-              </AppText>
-            </AppPressable>
-          }
+          actionLabel={NOTIFICATIONS_COPY.showAll}
+          actionIcon={ListFilter}
+          onAction={() => list.setFilter('all')}
         />
       );
     }
@@ -200,10 +176,6 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   overline: {
     textTransform: 'uppercase',

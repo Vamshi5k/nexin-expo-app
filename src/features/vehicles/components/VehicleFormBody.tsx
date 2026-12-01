@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Car, Cpu, Hash } from 'lucide-react-native';
+import { Car, Cpu, Hash, RefreshCw } from 'lucide-react-native';
 
 import {
   AppEmptyState,
@@ -201,6 +201,7 @@ const Choices = <T,>({
         icon={Car}
         title={empty}
         actionLabel="Retry"
+        actionIcon={RefreshCw}
         onAction={() => void request.refetch()}
       />
     );

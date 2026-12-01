@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import type { LucideIcon } from 'lucide-react-native';
 
-import AppButton from './AppButton';
+import AppPressable from './AppPressable';
 import AppText from './AppText';
 
 import { useTheme } from '@/shared/theme';
@@ -13,6 +13,8 @@ export type AppEmptyStateProps = {
   title: string;
   description?: string;
   actionLabel?: string;
+  // Shown before the label in the dark action pill.
+  actionIcon?: LucideIcon;
   onAction?: () => void;
   // A custom action (e.g. a compact pill) in place of the default button.
   action?: ReactNode;
@@ -23,6 +25,7 @@ const AppEmptyState = ({
   title,
   description,
   actionLabel,
+  actionIcon: ActionIcon,
   onAction,
   action,
 }: AppEmptyStateProps) => {
@@ -60,13 +63,32 @@ const AppEmptyState = ({
       ) : null}
       {action ? <View style={{ marginTop: t.space[1] }}>{action}</View> : null}
       {!action && actionLabel && onAction ? (
-        <AppButton
-          label={actionLabel}
+        <AppPressable
           onPress={onAction}
-          variant="secondary"
-          fullWidth={false}
-          style={{ marginTop: t.space[2], alignSelf: 'center' }}
-        />
+          feedback="opacity"
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: t.space[1] + t.space[1] / 2,
+            height: t.space[8] + t.space[1],
+            paddingHorizontal: t.space[4],
+            marginTop: t.space[1],
+            borderRadius: t.radius.pill,
+            backgroundColor: t.colors.textPrimary,
+          }}
+        >
+          {ActionIcon ? (
+            <ActionIcon color={t.colors.surface} size={16} strokeWidth={t.icon.stroke} />
+          ) : null}
+          <AppText
+            variant="subhead"
+            style={{ color: t.colors.surface, fontFamily: t.type.headline.fontFamily }}
+          >
+            {actionLabel}
+          </AppText>
+        </AppPressable>
       ) : null}
     </View>
   );

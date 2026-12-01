@@ -1,10 +1,11 @@
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { Check } from 'lucide-react-native';
+import { Check, SearchX } from 'lucide-react-native';
 
 import {
   AppButton,
+  AppEmptyState,
   AppPressable,
   AppSearchBar,
   AppSheet,
@@ -67,11 +68,7 @@ const OptionSheet = ({
       return <AppButton label={AUTO_CHARGE_COPY.retry} variant="secondary" onPress={onRetry} />;
     }
     if (!shown.length) {
-      return (
-        <AppText variant="callout" tone="secondary" align="center">
-          {AUTO_CHARGE_COPY.noResults}
-        </AppText>
-      );
+      return <AppEmptyState icon={SearchX} title={AUTO_CHARGE_COPY.noResults} />;
     }
 
     return (

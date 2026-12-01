@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Car, Cpu, Hash, Save } from 'lucide-react-native';
+import { ArrowLeft, Car, Cpu, Hash, Save } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import {
@@ -112,6 +112,7 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
             title={EDIT_VEHICLE_COPY.notFound}
             description={EDIT_VEHICLE_COPY.notFoundBody}
             actionLabel={EDIT_VEHICLE_COPY.backToList}
+            actionIcon={ArrowLeft}
             onAction={edit.backToList}
           />
         )}

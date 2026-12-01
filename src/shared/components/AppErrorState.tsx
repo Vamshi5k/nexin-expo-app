@@ -1,4 +1,4 @@
-import { CircleAlert, WifiOff } from 'lucide-react-native';
+import { CircleAlert, RefreshCw, WifiOff } from 'lucide-react-native';
 
 import AppEmptyState from './AppEmptyState';
 
@@ -23,6 +23,7 @@ const AppErrorState = ({
       title={title}
       description={message}
       actionLabel={onRetry ? retryLabel : undefined}
+      actionIcon={RefreshCw}
       onAction={onRetry}
     />
   );

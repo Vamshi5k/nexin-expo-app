@@ -63,6 +63,7 @@ const SessionSummaryScreen = ({ sessionId }: SessionSummaryScreenProps) => {
             title={SUMMARY_COPY.stillChargingTitle}
             description={SUMMARY_COPY.stillChargingBody}
             actionLabel={SUMMARY_COPY.viewLive}
+            actionIcon={Zap}
             onAction={screen.viewLive}
           />
         ) : screen.failed ? (
