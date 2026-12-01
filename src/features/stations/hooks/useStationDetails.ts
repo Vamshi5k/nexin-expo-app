@@ -23,6 +23,7 @@ import type { Charger, Connector } from '../types/stations.types';
 import { canStartCharging, sortChargers } from '../utils/connector';
 import { distanceKm, formatEta } from '../utils/geo';
 import { shareMessage } from '../utils/share';
+import { fetchStation, peekStation } from '../utils/stationCache';
 
 // Android 13+ shows its own clipboard confirmation; a toast on top would say it twice.
 const SYSTEM_COPY_NOTICE = Platform.OS === 'android' && Number(Platform.Version) >= 33;
@@ -35,8 +36,10 @@ const copyText = (value: string, done: string) =>
     .catch((error: unknown) => toast.error(getErrorMessage(error)));
 
 export const useStationDetails = (stationId: string) => {
-  const loadDetails = useCallback(() => stationsApi.getDetails(stationId), [stationId]);
+  const loadDetails = useCallback(() => fetchStation(stationId), [stationId]);
   const details = useRequest(loadDetails);
+  // Shown until the request lands: the tapped card's data, or this station from an earlier visit.
+  const [cached] = useState(() => peekStation(stationId));
   const favourites = useRequest(stationsApi.getFavouriteIds);
   const { location } = useUserLocation();
   const directions = useDirections();
@@ -45,7 +48,9 @@ export const useStationDetails = (stationId: string) => {
   const [favouriteOverride, setFavouriteOverride] = useState<boolean | null>(null);
   const [savingFavourite, setSavingFavourite] = useState(false);
 
-  const station = details.data ?? null;
+  const station = details.data ?? cached?.station ?? null;
+  // Only the card's data so far: chargers, photos and info are still loading.
+  const partial = !details.data && !!cached && !cached.full;
   const isFavourite = favouriteOverride ?? favourites.data?.includes(stationId) ?? false;
   const distance = station && location ? distanceKm(location, station) : null;
   const chargers = station ? sortChargers(station.chargers) : [];
@@ -123,7 +128,10 @@ export const useStationDetails = (stationId: string) => {
     station,
     chargers,
     loading: details.loading && !station,
+    partial,
     error: station ? null : details.error,
+    // The card's data is up but the rest failed to load.
+    partialError: partial && !details.loading ? details.error : null,
     refreshing,
     copyAddress,
     copyChargerId,

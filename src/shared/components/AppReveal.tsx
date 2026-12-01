@@ -16,7 +16,7 @@ const AppReveal = ({ children, index = 0, style }: AppRevealProps) => {
     <Animated.View
       style={style}
       entering={FadeInDown.duration(motion.durationSlow)
-        .delay(120 + index * motion.stagger)
+        .delay(60 + Math.min(index, motion.maxStaggerSteps) * motion.stagger)
         .easing(Easing.out(Easing.cubic))
         .withInitialValues({ transform: [{ translateY: 14 }] })}
     >

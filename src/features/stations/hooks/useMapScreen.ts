@@ -16,6 +16,7 @@ import { MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.con
 import type { Coordinates, MapRegion, StationFilters, StationPin } from '../types/stations.types';
 import { countActiveFilters } from '../utils/filters';
 import { regionAround } from '../utils/geo';
+import { prefetchStation, toStationSeed } from '../utils/stationCache';
 
 const { lat, lng, latDelta, lngDelta } = brand.defaultRegion;
 
@@ -150,8 +151,11 @@ export const useMapScreen = () => {
     closeFilters: () => setFiltersOpen(false),
     onApplyFilters,
     onClearFilters,
-    openStation: (stationId: string) =>
-      router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } }),
+    openStation: (stationId: string) => {
+      const card = stations.nearby.find(station => station.id === stationId);
+      prefetchStation(stationId, card ? toStationSeed(card) : null);
+      router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } });
+    },
     openStationList: () => router.navigate(STATIONS_HREF.list),
     openSearch: () => router.navigate(STATIONS_HREF.search),
     openDirections: openStationDirections,
