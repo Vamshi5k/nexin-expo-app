@@ -943,3 +943,20 @@ registration placeholder comes from `brand.regNoPlaceholder`, not a hard-coded p
 **Open questions**: #40 (auto charge PUT or POST, body, when to offer it).
 
 **Verified**: tsc, expo lint, jest (81 suites, 705 tests). Not yet on a device or simulator.
+
+## Smoothness, light default and release crash (branch `feat/smooth-ui`, 2026-12-01)
+
+- Entrance animations 300 ms with a 40 ms stagger capped at five steps; long lists animate
+  only their first six rows, never rows mounted while scrolling.
+- Stack and tabs use `freezeOnBlur`; Android pushes use one native slide; tabs cross-fade.
+- Tab bar highlight slides on the UI thread (`motion.tabSpring`).
+- Station Details opens with the tapped card's data, starts its request on the press and
+  keeps viewed stations in memory (`stations/utils/stationCache.ts`, OPEN_QUESTIONS #41).
+- Cruze EV is light by default (`brand.appearance: 'light'`); System and Dark stay in
+  Profile. The `expo-status-bar` plugin sets dark icons natively from the first frame, and a
+  light-first brand keeps the light splash in dark mode.
+- Release builds crashed on launch: R8 (on by default in SDK 58) removed WorkManager's Room
+  database. Keep rules are added through `expo-build-properties`.
+
+**Verified**: tsc, expo lint, jest (708 tests); a local release APK on the Android emulator
+(launch, Map, Stations, Station Details, status bar). Not yet on the Redmi Note 12 5G.
