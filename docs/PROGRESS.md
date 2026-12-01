@@ -960,3 +960,24 @@ registration placeholder comes from `brand.regNoPlaceholder`, not a hard-coded p
 
 **Verified**: tsc, expo lint, jest (708 tests); a local release APK on the Android emulator
 (launch, Map, Stations, Station Details, status bar). Not yet on the Redmi Note 12 5G.
+
+## No Internet screen and update prompt (branch `feat/offline-update`, 2026-12-01)
+
+- No Internet (A9) is a full-screen cover over the app, not a navigator swap: screens underneath
+  stay mounted (a live session, a form) and it leaves on its own when the connection is back.
+  Wi-Fi without internet counts as offline (`isInternetReachable`, checked against our own API,
+  no third-party URL). A 3 s grace stops flashes; it checks every 5 s while offline, paused in
+  the background. Try Again shows "Still offline — check your settings" on failure. Android
+  back is swallowed while it shows. Replaces `AppOfflineBanner`.
+- Update Available (screen-audit 8.3) from the stores via `expo-in-app-updates`: Google Play's
+  in-app updates on Android, the App Store lookup on iOS. Checked on launch and when the app
+  returns (at most hourly); Later hides it for the run; Play priority 4+ forces it (no Later).
+  It waits while a session, Charging Summary or Add Money is open. Skipped in Expo Go.
+
+**Deviations**: the user chose store checks over a backend `minAppVersion` (no such field in
+`/client/info` today), so forcing an update is done from the Play Console.
+
+**Open questions**: #42 (App Store id, forced updates).
+
+**Verified**: tsc, expo lint, jest (724 tests). Not yet on a device (Play checks need a build
+installed from Google Play).

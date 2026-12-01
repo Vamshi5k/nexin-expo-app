@@ -90,6 +90,11 @@ const BrandObjectSchema = z.object({
   bundleId: reverseDomain,
   /** Android application id for production. */
   androidPackage: reverseDomain,
+  /**
+   * Numeric App Store id (apps.apple.com/app/id<this>) for the update prompt. Optional: without
+   * it the App Store is searched by bundle id.
+   */
+  iosAppStoreId: z.string().regex(/^\d+$/).optional(),
   /** Primary marketing / web domain, e.g. for share links. */
   webDomain: domain,
   /** Domains for iOS universal links and Android app links. */

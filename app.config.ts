@@ -35,6 +35,11 @@ function firebaseFile(envVar: string | undefined, localName: string): string | u
   return existsSync(local) ? `./brand/firebase/${localName}` : undefined;
 }
 
+// "en-IN" -> "in"; a locale without a region keeps the App Store default.
+function storeCountry(locale: string): string | undefined {
+  return locale.split('-')[1]?.toLowerCase();
+}
+
 const USER_INTERFACE_STYLE = {
   system: 'automatic',
   light: 'light',
@@ -78,6 +83,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     associatedDomains: brand.deepLinkDomains.map(d => `applinks:${d}`),
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      // The update prompt looks the app up in this country's App Store (the US one by default).
+      AppStoreCountry: storeCountry(brand.locale),
+      ...(brand.iosAppStoreId ? { AppStoreID: brand.iosAppStoreId } : {}),
     },
   },
 

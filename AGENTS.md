@@ -21,7 +21,7 @@ Expo Router (typed routes),
 TypeScript strict, React Context (AuthContext, FleetContext, ClientConfigContext) + plain axios,
 Zustand (token store only), react-hook-form + zod, socket.io-client,
 expo-secure-store, react-native-mmkv, react-native-maps + supercluster, expo-location,
-expo-camera, @react-native-firebase/messaging + expo-notifications, react-native-razorpay,
+expo-camera, expo-in-app-updates (store update prompt; skipped in Expo Go), @react-native-firebase/messaging + expo-notifications, react-native-razorpay,
 @gorhom/bottom-sheet, expo-file-system + expo-sharing, lucide-react-native, sonner-native (toasts,
 only via src/shared/utils/toast.ts), @sentry/react-native.
 Install native deps with `npx expo install`, never plain npm, so versions match the SDK.
