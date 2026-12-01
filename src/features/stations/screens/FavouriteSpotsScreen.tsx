@@ -98,7 +98,7 @@ const FavouriteSpotsScreen = () => {
               onDirections={
                 item.station.coordinates ? () => spots.directions(item.station) : undefined
               }
-              accessory={
+              corner={
                 <FavouriteHeart name={item.card.name} onPress={() => spots.remove(item.station)} />
               }
             />

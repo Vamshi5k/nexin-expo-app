@@ -22,8 +22,8 @@ type StationListCardProps = {
   onPress: (stationId: string) => void;
   // Without it (no location to go to) there is no distance pill.
   onDirections?: (station: NearbyStation) => void;
-  // An extra action before the distance pill (Favourite Spots puts its heart here).
-  accessory?: ReactNode;
+  // Replaces the operator logo slot (Favourite Spots puts its heart there).
+  corner?: ReactNode;
   // Smaller, for the map's nearby sheet.
   compact?: boolean;
 };
@@ -89,7 +89,7 @@ const StationListCard = ({
   station,
   onPress,
   onDirections,
-  accessory,
+  corner,
   compact = false,
 }: StationListCardProps) => {
   const t = useTheme();
@@ -148,24 +148,26 @@ const StationListCard = ({
           ) : null}
         </View>
 
-        {/* TODO(backend): operator logo; the station's initial until the API sends one. */}
-        <View
-          style={[
-            styles.center,
-            {
-              width: LOGO,
-              height: LOGO,
-              borderRadius: t.radius.control,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-              backgroundColor: t.colors.surfaceRaised,
-            },
-          ]}
-        >
-          <AppText variant="headline" style={{ color: t.colors.accentText }}>
-            {initial(station.name)}
-          </AppText>
-        </View>
+        {corner ?? (
+          // TODO(backend): operator logo; the station's initial until the API sends one.
+          <View
+            style={[
+              styles.center,
+              {
+                width: LOGO,
+                height: LOGO,
+                borderRadius: t.radius.control,
+                borderWidth: t.layout.hairline,
+                borderColor: t.colors.border,
+                backgroundColor: t.colors.surfaceRaised,
+              },
+            ]}
+          >
+            <AppText variant="headline" style={{ color: t.colors.accentText }}>
+              {initial(station.name)}
+            </AppText>
+          </View>
+        )}
       </View>
 
       <View style={[styles.row, { gap: t.space[3] }]}>
@@ -204,8 +206,6 @@ const StationListCard = ({
             {availability.label}
           </AppText>
         </View>
-
-        {accessory}
 
         {onDirections ? (
           <AppPressable

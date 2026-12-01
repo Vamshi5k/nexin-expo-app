@@ -14,8 +14,10 @@ type FavouriteHeartProps = {
 };
 
 const SOFT = 0.12;
+// The Stations card's logo slot, which this takes on Favourite Spots.
+const SIZE = 40;
 
-// The filled heart on a Favourite Spots card; pressing it removes the station.
+// The filled heart in a Favourite Spots card's corner; pressing it removes the station.
 const FavouriteHeart = ({ name, onPress }: FavouriteHeartProps) => {
   const t = useTheme();
 
@@ -30,9 +32,11 @@ const FavouriteHeart = ({ name, onPress }: FavouriteHeartProps) => {
       style={[
         styles.center,
         {
-          width: t.space[8],
-          height: t.space[8],
-          borderRadius: t.radius.pill,
+          width: SIZE,
+          height: SIZE,
+          borderRadius: t.radius.control,
+          borderWidth: t.layout.hairline,
+          borderColor: t.colors.border,
           backgroundColor: withAlpha(t.colors.danger, SOFT),
         },
       ]}

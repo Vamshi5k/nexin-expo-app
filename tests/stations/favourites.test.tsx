@@ -165,13 +165,14 @@ describe('toFavouriteStation', () => {
 });
 
 describe('Favourite Spots', () => {
-  it('lists saved stations as Stations cards with the heart; directions only with a location', async () => {
+  it('lists saved stations as Stations cards with the heart in the corner; directions only with a location', async () => {
     await renderWithApp(<FavouriteSpotsScreen />);
 
     expect(await screen.findByText('Hub One')).toBeTruthy();
     expect(api.getFavourites).toHaveBeenCalledWith(1, '');
     expect(screen.getByText('2 saved stations')).toBeTruthy();
-    expect(screen.getAllByText('H')).toHaveLength(2);
+    // The heart takes the corner where the Stations card shows the initial.
+    expect(screen.queryByText('H')).toBeNull();
     expect(screen.getByRole('button', { name: 'Remove Hub One from favourites' })).toHaveProp(
       'accessibilityState',
       expect.objectContaining({ selected: true }),
