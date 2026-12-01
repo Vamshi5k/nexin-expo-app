@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ArrowUpRight, Zap } from 'lucide-react-native';
@@ -19,7 +20,10 @@ import type { Availability } from '../utils/status';
 type StationListCardProps = {
   station: NearbyStation;
   onPress: (stationId: string) => void;
-  onDirections: (station: NearbyStation) => void;
+  // Without it (no location to go to) there is no distance pill.
+  onDirections?: (station: NearbyStation) => void;
+  // An extra action before the distance pill (Favourite Spots puts its heart here).
+  accessory?: ReactNode;
   // Smaller, for the map's nearby sheet.
   compact?: boolean;
 };
@@ -85,6 +89,7 @@ const StationListCard = ({
   station,
   onPress,
   onDirections,
+  accessory,
   compact = false,
 }: StationListCardProps) => {
   const t = useTheme();
@@ -200,35 +205,39 @@ const StationListCard = ({
           </AppText>
         </View>
 
-        <AppPressable
-          onPress={() => onDirections(station)}
-          haptic="light"
-          accessibilityRole="button"
-          accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
-          hitSlop={t.space[2]}
-          style={[
-            styles.row,
-            {
-              gap: t.space[1],
-              height: compact ? t.space[8] : t.space[8] + t.space[1],
-              paddingLeft: km !== null ? t.space[3] + (compact ? 0 : t.space[1]) : t.space[2],
-              paddingRight: t.space[2] + t.space[1] / 2,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.textPrimary,
-            },
-          ]}
-        >
-          {km !== null ? (
-            <AppText
-              variant={compact ? 'caption' : 'subhead'}
-              tabular
-              style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.surface }}
-            >
-              {formatDistance(km, brand.locale)}
-            </AppText>
-          ) : null}
-          <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-        </AppPressable>
+        {accessory}
+
+        {onDirections ? (
+          <AppPressable
+            onPress={() => onDirections(station)}
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
+            hitSlop={t.space[2]}
+            style={[
+              styles.row,
+              {
+                gap: t.space[1],
+                height: compact ? t.space[8] : t.space[8] + t.space[1],
+                paddingLeft: km !== null ? t.space[3] + (compact ? 0 : t.space[1]) : t.space[2],
+                paddingRight: t.space[2] + t.space[1] / 2,
+                borderRadius: t.radius.pill,
+                backgroundColor: t.colors.textPrimary,
+              },
+            ]}
+          >
+            {km !== null ? (
+              <AppText
+                variant={compact ? 'caption' : 'subhead'}
+                tabular
+                style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.surface }}
+              >
+                {formatDistance(km, brand.locale)}
+              </AppText>
+            ) : null}
+            <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+          </AppPressable>
+        ) : null}
       </View>
     </AppPressable>
   );

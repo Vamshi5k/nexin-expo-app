@@ -3,8 +3,14 @@ import { router } from 'expo-router';
 
 import { apiError } from '@/core/api';
 import { FavouriteSpotsScreen } from '@/features/stations';
-import { stationsApi, toFavouriteStation } from '@/features/stations/api/stations.api';
+import {
+  stationsApi,
+  toFavouriteStation,
+  toStationDetails,
+} from '@/features/stations/api/stations.api';
 import type { FavouriteStation } from '@/features/stations/types/stations.types';
+import { toFavouriteCard } from '@/features/stations/utils/favourites';
+import { clearStationCache } from '@/features/stations/utils/stationCache';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
@@ -56,12 +62,67 @@ const page = (items: FavouriteStation[], current = 1, totalPages = 1) => ({
   totalPages,
 });
 
+// Two DC chargers: 60 kW at ₹18, 120 kW at ₹21; three connectors, one free.
+const DETAILS = toStationDetails({
+  id: 1,
+  name: 'Hub One',
+  status: 'Available',
+  stationLocation: { latitude: 17.44, longitude: 78.38, address: 'Madhapur' },
+  chargers: [
+    {
+      id: 1,
+      chargerId: 'A',
+      capacity: 60,
+      powerType: 'DC',
+      tariff: [{ price: 18 }],
+      connectors: [
+        { id: 11, connectorId: 1, portType: 'CCS2', status: 'Available' },
+        { id: 12, connectorId: 2, portType: 'CCS2', status: 'Charging' },
+      ],
+    },
+    {
+      id: 2,
+      chargerId: 'B',
+      capacity: 120,
+      powerType: 'DC',
+      tariff: [{ price: 21 }],
+      connectors: [{ id: 21, connectorId: 1, portType: 'CHAdeMO', status: 'Faulted' }],
+    },
+  ],
+});
+
 beforeEach(() => {
   jest.clearAllMocks();
+  clearStationCache();
   mockFocus.effects.clear();
   api.getFavourites.mockResolvedValue(
     page([station('1', 'Hub One'), station('2', 'Hub Two', false)]),
   );
+});
+
+describe('toFavouriteCard', () => {
+  it('until details load: name, place, status and distance only', () => {
+    expect(toFavouriteCard({ ...station('1', 'Hub One'), distanceKm: 2 }, null)).toMatchObject({
+      id: '1',
+      name: 'Hub One',
+      distanceKm: 2,
+      status: 'available',
+      maxPowerKw: null,
+      pricePerKwhPaise: null,
+      availableConnectors: null,
+      totalConnectors: null,
+    });
+  });
+
+  it('with details: top power, lowest price, free and total connectors, types', () => {
+    expect(toFavouriteCard(station('1', 'Hub One'), DETAILS)).toMatchObject({
+      maxPowerKw: 120,
+      pricePerKwhPaise: 1800,
+      availableConnectors: 1,
+      totalConnectors: 3,
+      connectorTypes: ['CCS2', 'CHAdeMO'],
+    });
+  });
 });
 
 describe('toFavouriteStation', () => {
@@ -104,12 +165,13 @@ describe('toFavouriteStation', () => {
 });
 
 describe('Favourite Spots', () => {
-  it('lists saved stations with a filled heart; directions only when there is a location', async () => {
+  it('lists saved stations as Stations cards with the heart; directions only with a location', async () => {
     await renderWithApp(<FavouriteSpotsScreen />);
 
     expect(await screen.findByText('Hub One')).toBeTruthy();
     expect(api.getFavourites).toHaveBeenCalledWith(1, '');
     expect(screen.getByText('2 saved stations')).toBeTruthy();
+    expect(screen.getAllByText('H')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Remove Hub One from favourites' })).toHaveProp(
       'accessibilityState',
       expect.objectContaining({ selected: true }),
@@ -117,13 +179,24 @@ describe('Favourite Spots', () => {
     expect(screen.getByRole('button', { name: 'Directions to Hub One' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Directions to Hub Two' })).toBeNull();
 
-    await fireEvent.press(screen.getByLabelText('Hub One, Madhapur, Hyderabad, Available'));
-    expect(screen.getAllByText('Public').length).toBe(2);
-    expect(screen.getAllByText('Available').length).toBe(2);
+    await fireEvent.press(screen.getByLabelText('Hub One, Available'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '1' },
     });
+  });
+
+  it("fills in power, price and free connectors from the station's details", async () => {
+    api.getDetails.mockImplementation(async id =>
+      id === '1' ? DETAILS : Promise.reject(new Error('down')),
+    );
+    await renderWithApp(<FavouriteSpotsScreen />);
+
+    expect(await screen.findByText('120 kW')).toBeTruthy();
+    expect(screen.getByText('₹18.00/kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Hub One, 1/3 Free')).toBeTruthy();
+    // A station whose details fail keeps the favourite's own data.
+    expect(screen.getByText('Hub Two')).toBeTruthy();
   });
 
   it('a station hearted elsewhere shows up when the screen is opened again', async () => {

@@ -13,7 +13,8 @@ import {
   AppSkeleton,
 } from '@/shared/components';
 
-import FavouriteCard from '../components/FavouriteCard';
+import FavouriteHeart from '../components/FavouriteHeart';
+import StationListCard from '../components/StationListCard';
 
 import { useTheme } from '@/shared/theme';
 
@@ -86,15 +87,20 @@ const FavouriteSpotsScreen = () => {
 
       <FlatList
         testID="favourites-list"
-        data={spots.stations}
-        keyExtractor={station => station.id}
+        data={spots.cards}
+        keyExtractor={item => item.station.id}
         renderItem={({ item, index }) => (
           <Animated.View entering={listRiseIn(index + 1)}>
-            <FavouriteCard
-              station={item}
-              onPress={() => spots.open(item)}
-              onRemove={() => spots.remove(item)}
-              onDirections={() => spots.directions(item)}
+            <StationListCard
+              station={item.card}
+              compact
+              onPress={() => spots.open(item.station)}
+              onDirections={
+                item.station.coordinates ? () => spots.directions(item.station) : undefined
+              }
+              accessory={
+                <FavouriteHeart name={item.card.name} onPress={() => spots.remove(item.station)} />
+              }
             />
           </Animated.View>
         )}
