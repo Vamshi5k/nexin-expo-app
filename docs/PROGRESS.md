@@ -981,3 +981,24 @@ registration placeholder comes from `brand.regNoPlaceholder`, not a hard-coded p
 
 **Verified**: tsc, expo lint, jest (724 tests). Not yet on a device (Play checks need a build
 installed from Google Play).
+
+## Push notifications (branch `feat/push-notifications`, 2026-12-01)
+
+- `@react-native-firebase/app` + `messaging` for the FCM token on both platforms; display,
+  Android channels and taps through `expo-notifications` (no Notifee).
+- Firebase is on only when `brand/firebase/` (or the EAS file env vars) has files for this
+  build's app id: the old Cruze EV files serve `com.cruzeev.app`, so production builds get
+  push and `.dev` / `.staging` builds build without it (push off). iOS gets static frameworks
+  only with Firebase.
+- Token: sent to `PUT /auth/fcm` after sign-in, after notifications are allowed (setup and
+  Profile), and on refresh; once per account and token; a failed send retries next time.
+- Channels as in the old app; pushes in the foreground show as banners; data-only pushes in
+  the background are shown by the app; the background handler registers once in `index.ts`.
+- Taps (also the one that launched the app): charging start / soc → Active Charging, end →
+  Charging Complete (with `sessionId`, else Charging History), everything else → Notifications.
+
+**Open questions**: #13 (fleet `/fleet/fcm`), #44 (payload `sessionId` and `type` values).
+
+**Verified**: tsc, expo lint, jest (736 tests); production Android release build. Not yet: a
+real push on a device (needs a production build on a phone and a push from the backend or the
+Firebase console).
