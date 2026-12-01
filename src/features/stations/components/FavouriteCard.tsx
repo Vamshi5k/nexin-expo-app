@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Heart, MapPin } from 'lucide-react-native';
+import { ArrowUpRight, Heart } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -21,7 +21,8 @@ type FavouriteCardProps = {
 };
 
 const SOFT = 0.12;
-const DOT = 8;
+// Same size as the operator logo slot on the Stations card.
+const LOGO = 40;
 
 const statusTone = (t: Theme, status: StationStatus) => {
   switch (status) {
@@ -37,54 +38,33 @@ const statusTone = (t: Theme, status: StationStatus) => {
   }
 };
 
-// A saved station in the Stations card's language: pin tile, name and address with the filled
-// heart that removes it, the station type as a token, then the status (glowing dot, the API's
-// own words) and a dark distance pill that opens directions.
+// A saved station in the Stations card's layout (compact): name, address and the station type
+// as a token with the filled heart that removes it, then the status in its colour and a dark
+// distance pill that opens directions.
 const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCardProps) => {
   const t = useTheme();
   const name = station.name || FAVOURITES_COPY.unknownStation;
   const tone = statusTone(t, station.status);
   const label = station.rawStatus || STATUS_LABEL[station.status];
-  const lit = station.status === 'available';
 
   return (
     <AppPressable
       onPress={onPress}
-      feedback="opacity"
       accessibilityRole="button"
       accessibilityLabel={[name, station.address, label].filter(Boolean).join(', ')}
       accessibilityHint={FAVOURITES_COPY.open}
       style={{
-        gap: t.space[3],
+        gap: t.space[2] + t.space[1] / 2,
         padding: t.space[3],
         borderRadius: t.radius.card,
         borderWidth: t.layout.hairline,
-        borderColor: t.colors.border,
+        borderColor: t.colors.borderStrong,
         backgroundColor: t.colors.surfaceRaised,
       }}
     >
       <View style={[styles.top, { gap: t.space[3] }]}>
-        <View
-          style={[
-            styles.center,
-            {
-              width: t.space[10],
-              height: t.space[10],
-              borderRadius: t.radius.control,
-              backgroundColor: withAlpha(tone.dot, SOFT),
-            },
-          ]}
-        >
-          <MapPin
-            color={tone.ink}
-            fill={withAlpha(tone.ink, 0.18)}
-            size={t.icon.control}
-            strokeWidth={t.icon.stroke}
-          />
-        </View>
-
-        <View style={[styles.grow, { gap: t.space[1] }]}>
-          <View style={{ gap: t.space[1] / 2 }}>
+        <View style={[styles.grow, { gap: t.space[1] + t.space[1] / 2 }]}>
+          <View>
             <AppText
               variant="subhead"
               numberOfLines={1}
@@ -125,9 +105,11 @@ const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCa
           style={[
             styles.center,
             {
-              width: t.space[8],
-              height: t.space[8],
-              borderRadius: t.radius.pill,
+              width: LOGO,
+              height: LOGO,
+              borderRadius: t.radius.control,
+              borderWidth: t.layout.hairline,
+              borderColor: t.colors.border,
               backgroundColor: withAlpha(t.colors.danger, SOFT),
             },
           ]}
@@ -141,23 +123,7 @@ const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCa
         </AppPressable>
       </View>
 
-      <View
-        style={[
-          styles.row,
-          {
-            gap: t.space[2],
-            paddingTop: t.space[2] + t.space[1] / 2,
-            borderTopWidth: t.layout.hairline,
-            borderTopColor: t.colors.border,
-          },
-        ]}
-      >
-        <View
-          style={[
-            { width: DOT, height: DOT, borderRadius: t.radius.pill, backgroundColor: tone.dot },
-            { boxShadow: `0 0 6px ${lit ? 1 : 0}px ${withAlpha(tone.dot, lit ? 0.6 : 0.35)}` },
-          ]}
-        />
+      <View style={[styles.row, { gap: t.space[3] }]}>
         <AppText
           variant="caption"
           numberOfLines={1}
@@ -179,7 +145,7 @@ const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCa
                 gap: t.space[1],
                 height: t.space[8],
                 paddingLeft: t.space[3],
-                paddingRight: t.space[2],
+                paddingRight: t.space[2] + t.space[1] / 2,
                 borderRadius: t.radius.pill,
                 backgroundColor: t.colors.textPrimary,
               },
