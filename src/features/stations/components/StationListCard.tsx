@@ -4,8 +4,6 @@ import { ArrowUpRight, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import CardGradient from './CardGradient';
-
 import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
@@ -117,15 +115,6 @@ const StationListCard = ({
         },
       ]}
     >
-      {compact ? (
-        <CardGradient
-          color={tone.dot}
-          id={`nearby-card-${station.id}`}
-          // Colour glares on a dark card, so the tint is softer there.
-          strength={t.scheme === 'dark' ? 0.32 : 0.7}
-          direction="corner"
-        />
-      ) : null}
       <View style={[styles.top, { gap: t.space[3] }]}>
         <View style={[styles.grow, { gap: compact ? t.space[1] + t.space[1] / 2 : t.space[2] }]}>
           <View>
