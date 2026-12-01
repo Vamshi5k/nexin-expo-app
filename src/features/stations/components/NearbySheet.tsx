@@ -6,7 +6,7 @@ import BottomSheet, {
   useBottomSheetSpringConfigs,
   type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
-import { ArrowUpRight, MapPinOff, SlidersHorizontal } from 'lucide-react-native';
+import { ArrowUpRight, FilterX, MapPinOff, SlidersHorizontal } from 'lucide-react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -160,6 +160,7 @@ const NearbySheet = ({
           icon={SlidersHorizontal}
           title={MAP_COPY.noMatch}
           actionLabel={MAP_COPY.clearChips}
+          actionIcon={FilterX}
           onAction={chips.clear}
         />
       );
@@ -170,6 +171,7 @@ const NearbySheet = ({
         title={MAP_COPY.emptyTitle}
         description={hasFilters ? MAP_COPY.emptyFiltered : undefined}
         actionLabel={hasFilters ? MAP_COPY.clearFilters : undefined}
+        actionIcon={FilterX}
         onAction={hasFilters ? onClearFilters : undefined}
       />
     );

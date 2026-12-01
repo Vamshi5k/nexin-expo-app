@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { router } from 'expo-router';
-import { SearchX, Unplug } from 'lucide-react-native';
+import { MapPin, ScanLine, SearchX, Unplug } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import {
@@ -46,8 +46,12 @@ const ChargingSummaryScreen = ({
   const { charger, vehicle } = summary;
   // A scanned code can name a charger the server doesn't know (#30), so give the scanner back.
   const exit = fromScan
-    ? { label: CHARGING_COPY.scanAgain, go: () => router.replace(CHARGING_HREF.scan) }
-    : { label: CHARGING_COPY.backToMap, go: () => router.replace(CHARGING_HREF.map) };
+    ? {
+        label: CHARGING_COPY.scanAgain,
+        icon: ScanLine,
+        go: () => router.replace(CHARGING_HREF.scan),
+      }
+    : { label: CHARGING_COPY.backToMap, icon: MapPin, go: () => router.replace(CHARGING_HREF.map) };
 
   const addVehicle = () => {
     vehicle.closeSheet();
@@ -62,6 +66,7 @@ const ChargingSummaryScreen = ({
           title={CHARGING_COPY.loadError}
           description={CHARGING_COPY.missing}
           actionLabel={exit.label}
+          actionIcon={exit.icon}
           onAction={exit.go}
         />
       );
@@ -73,6 +78,7 @@ const ChargingSummaryScreen = ({
           title={CHARGING_COPY.notFound}
           description={fromScan ? CHARGING_COPY.notFoundBody : CHARGING_COPY.notFoundFromStation}
           actionLabel={exit.label}
+          actionIcon={exit.icon}
           onAction={exit.go}
         />
       );

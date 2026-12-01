@@ -1,6 +1,6 @@
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { Heart, SearchX } from 'lucide-react-native';
+import { Heart, Search, SearchX, X } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -64,6 +64,7 @@ const FavouriteSpotsScreen = () => {
           title={FAVOURITES_COPY.noResults}
           description={FAVOURITES_COPY.noResultsBody}
           actionLabel={FAVOURITES_COPY.clearSearchAction}
+          actionIcon={X}
           onAction={spots.clearSearch}
         />
       );
@@ -74,6 +75,7 @@ const FavouriteSpotsScreen = () => {
         title={FAVOURITES_COPY.emptyTitle}
         description={FAVOURITES_COPY.emptyBody}
         actionLabel={FAVOURITES_COPY.findStations}
+        actionIcon={Search}
         onAction={spots.findStations}
       />
     );

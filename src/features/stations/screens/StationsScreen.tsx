@@ -2,7 +2,7 @@ import { useContext, useRef, type ComponentRef } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View, type TextInput } from 'react-native';
 
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import { MapPinOff, PlugZap, SearchX } from 'lucide-react-native';
+import { LocateFixed, MapPinOff, PlugZap, SearchX, X } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -58,6 +58,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
           title={LIST_COPY.locationOffTitle}
           description={LIST_COPY.locationOffBody}
           actionLabel={LIST_COPY.enableLocation}
+          actionIcon={LocateFixed}
           onAction={() => void list.enableLocation()}
         />
       );
@@ -81,6 +82,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
           title={LIST_COPY.noResults}
           description={LIST_COPY.noResultsBody}
           actionLabel={LIST_COPY.clearSearchAction}
+          actionIcon={X}
           onAction={list.clearSearch}
         />
       );

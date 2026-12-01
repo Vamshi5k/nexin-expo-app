@@ -5,6 +5,7 @@ import { Car, Check } from 'lucide-react-native';
 import {
   AppBadge,
   AppButton,
+  AppEmptyState,
   AppPressable,
   AppSheet,
   AppSkeleton,
@@ -111,15 +112,11 @@ const AutoChargeSheet = ({
     }
     if (!vehicles.length) {
       return (
-        <View style={[styles.center, { gap: t.space[2], paddingVertical: t.space[4] }]}>
-          <Car color={t.colors.textTertiary} size={t.icon.control} strokeWidth={t.icon.stroke} />
-          <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
-            {AUTO_CHARGE_COPY.emptyTitle}
-          </AppText>
-          <AppText variant="caption" tone="secondary">
-            {AUTO_CHARGE_COPY.emptyBody}
-          </AppText>
-        </View>
+        <AppEmptyState
+          icon={Car}
+          title={AUTO_CHARGE_COPY.emptyTitle}
+          description={AUTO_CHARGE_COPY.emptyBody}
+        />
       );
     }
 
