@@ -17,6 +17,8 @@ const MainTabs = () => {
         sceneStyle: { backgroundColor: t.colors.bg },
         // Hidden tabs (the map above all) stop re-rendering on live updates.
         freezeOnBlur: true,
+        // A short cross-fade instead of a hard cut between tabs.
+        animation: 'fade',
       }}
     >
       <Tabs.Screen name="home" options={{ title: TAB_LABELS.map }} />
