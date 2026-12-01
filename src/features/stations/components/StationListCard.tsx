@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Zap } from 'lucide-react-native';
+import { ArrowUpRight, Tag, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -9,7 +9,7 @@ import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 
-import { CARD_COPY, moreCells } from '../constants/stations.constants';
+import { CARD_COPY } from '../constants/stations.constants';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 import { listAvailability } from '../utils/list';
@@ -20,67 +20,52 @@ type StationListCardProps = {
   station: NearbyStation;
   onPress: (stationId: string) => void;
   onDirections: (station: NearbyStation) => void;
-  // Smaller, for the map's nearby sheet.
+  // Tighter spacing, for the map's nearby sheet and the Stations tab.
   compact?: boolean;
 };
 
-type SpecTokenProps = {
+type MetaProps = {
+  icon: typeof Zap;
   label: string;
-  bolt?: boolean;
 };
 
-// More connectors than this collapse into a "+N" after the cells.
-const MAX_CELLS = 8;
-const CELL = 10;
-const LOGO = 40;
+// Past this many connectors the bar keeps one segment per connector too thin to read.
+const MAX_SEGMENTS = 12;
+const BAR = 4;
+const LOGO = 44;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
     case 'success':
-      return { dot: t.colors.success, ink: t.colors.successText };
+      return { dot: t.colors.success, ink: t.colors.successText, soft: t.colors.successSoft };
     case 'danger':
-      return { dot: t.colors.danger, ink: t.colors.dangerText };
+      return { dot: t.colors.danger, ink: t.colors.dangerText, soft: t.colors.dangerSoft };
     case 'warning':
-      return { dot: t.colors.warning, ink: t.colors.warningText };
+      return { dot: t.colors.warning, ink: t.colors.warningText, soft: t.colors.warningSoft };
     default:
-      return { dot: t.colors.textTertiary, ink: t.colors.textSecondary };
+      return {
+        dot: t.colors.textTertiary,
+        ink: t.colors.textSecondary,
+        soft: t.colors.surfaceSunken,
+      };
   }
 };
 
-const SpecToken = ({ label, bolt }: SpecTokenProps) => {
+const Meta = ({ icon: Icon, label }: MetaProps) => {
   const t = useTheme();
 
   return (
-    <View
-      style={[
-        styles.row,
-        {
-          gap: t.space[1] / 2,
-          height: t.space[5],
-          paddingHorizontal: t.space[2],
-          borderRadius: t.radius.pill,
-          backgroundColor: t.colors.surfaceSunken,
-        },
-      ]}
-    >
-      {bolt ? (
-        <Zap
-          color={t.colors.accentText}
-          fill={t.colors.accentText}
-          size={t.icon.meta - 4}
-          strokeWidth={t.icon.stroke}
-        />
-      ) : null}
-      <AppText variant="caption" tabular>
+    <View style={[styles.row, { gap: t.space[1] }]}>
+      <Icon color={t.colors.accentText} size={t.icon.meta - 4} strokeWidth={2} />
+      <AppText variant="caption" tone="secondary" tabular>
         {label}
       </AppText>
     </View>
   );
 };
 
-// Name, address and spec tokens with the heart; then a meter with one cell per connector (free
-// ones lit), the free count, and a dark distance pill that opens directions. A solid white card
-// with a clear edge, so it stands out on the page.
+// One station in a list: the operator tile, name and place with the status pill, power and
+// price, then how many connectors are free as a segmented bar and the drive there.
 const StationListCard = ({
   station,
   onPress,
@@ -91,58 +76,30 @@ const StationListCard = ({
   const availability = listAvailability(station);
   const tone = toneColors(t, availability.tone);
   const km = station.distanceKm;
-  const cell = compact ? CELL - 2 : CELL;
   const { availableConnectors: free, totalConnectors: total } = station;
-  const cells = total !== null && total > 0 ? Math.min(total, MAX_CELLS) : 0;
-  // Only a station that really has free connectors lights its cells; a closed one stays dark.
-  const lit = availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0;
-  const extra = total !== null && total > MAX_CELLS ? total - MAX_CELLS : 0;
+  const segments = total !== null && total > 0 ? Math.min(total, MAX_SEGMENTS) : 0;
+  // Only a station that really has free connectors lights the bar; a closed one stays grey.
+  const lit =
+    availability.tone === 'success' && free !== null && total
+      ? Math.round((Math.min(free, total) / total) * segments)
+      : 0;
+  const pad = compact ? t.space[3] + t.space[1] : t.space[4];
 
   return (
     <AppPressable
       onPress={() => onPress(station.id)}
       accessibilityRole="button"
       accessibilityLabel={`${station.name}, ${availability.label}`}
-      style={[
-        styles.clip,
-        {
-          gap: compact ? t.space[2] + t.space[1] / 2 : t.space[3],
-          padding: compact ? t.space[3] : t.space[4],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.borderStrong,
-          backgroundColor: t.colors.surfaceRaised,
-        },
-      ]}
+      style={{
+        gap: t.space[3],
+        padding: pad,
+        borderRadius: t.radius.card,
+        borderWidth: t.layout.hairline,
+        borderColor: t.colors.border,
+        backgroundColor: t.colors.surfaceRaised,
+      }}
     >
-      <View style={[styles.top, { gap: t.space[3] }]}>
-        <View style={[styles.grow, { gap: compact ? t.space[1] + t.space[1] / 2 : t.space[2] }]}>
-          <View>
-            <AppText
-              variant={compact ? 'subhead' : 'headline'}
-              numberOfLines={1}
-              style={compact ? { fontFamily: t.type.headline.fontFamily } : undefined}
-            >
-              {station.name}
-            </AppText>
-            {station.address ? (
-              <AppText variant="caption" tone="secondary" numberOfLines={1}>
-                {station.address}
-              </AppText>
-            ) : null}
-          </View>
-          {station.maxPowerKw !== null || station.pricePerKwhPaise !== null ? (
-            <View style={[styles.row, { gap: t.space[1] + t.space[1] / 2 }]}>
-              {station.maxPowerKw !== null ? (
-                <SpecToken label={`${station.maxPowerKw} kW`} bolt />
-              ) : null}
-              {station.pricePerKwhPaise !== null ? (
-                <SpecToken label={`${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`} />
-              ) : null}
-            </View>
-          ) : null}
-        </View>
-
+      <View style={[styles.row, styles.top, { gap: t.space[3] }]}>
         {/* TODO(backend): operator logo; the station's initial until the API sends one. */}
         <View
           style={[
@@ -151,9 +108,7 @@ const StationListCard = ({
               width: LOGO,
               height: LOGO,
               borderRadius: t.radius.control,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-              backgroundColor: t.colors.surfaceRaised,
+              backgroundColor: t.colors.accentSoft,
             },
           ]}
         >
@@ -161,43 +116,88 @@ const StationListCard = ({
             {initial(station.name)}
           </AppText>
         </View>
-      </View>
 
-      <View style={[styles.row, { gap: t.space[3] }]}>
-        <View style={[styles.grow, { gap: t.space[1] + t.space[1] / 2 }]}>
-          {cells ? (
-            <View style={[styles.row, { gap: t.space[1] - 1 }]}>
-              {Array.from({ length: cells }, (_, index) => {
-                const on = index < lit;
-                return (
-                  <View
-                    key={index}
-                    style={[
-                      {
-                        width: cell,
-                        height: cell,
-                        borderRadius: 3,
-                        backgroundColor: on ? tone.dot : withAlpha(t.colors.textPrimary, 0.08),
-                      },
-                      on ? { boxShadow: `0 0 6px ${withAlpha(tone.dot, 0.6)}` } : null,
-                    ]}
-                  />
-                );
-              })}
-              {extra ? (
-                <AppText variant="caption" tone="tertiary" tabular>
-                  {moreCells(extra)}
-                </AppText>
+        <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+          <AppText
+            variant={compact ? 'subhead' : 'headline'}
+            numberOfLines={1}
+            style={{ fontFamily: t.type.headline.fontFamily }}
+          >
+            {station.name}
+          </AppText>
+          {station.address ? (
+            <AppText variant="caption" tone="secondary" numberOfLines={1}>
+              {station.address}
+            </AppText>
+          ) : null}
+          {station.maxPowerKw !== null || station.pricePerKwhPaise !== null ? (
+            <View style={[styles.row, { gap: t.space[3], marginTop: t.space[1] }]}>
+              {station.maxPowerKw !== null ? (
+                <Meta icon={Zap} label={`${station.maxPowerKw} kW`} />
+              ) : null}
+              {station.pricePerKwhPaise !== null ? (
+                <Meta
+                  icon={Tag}
+                  label={`${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`}
+                />
               ) : null}
             </View>
           ) : null}
-          <AppText
-            variant="caption"
-            numberOfLines={1}
-            style={{ fontFamily: t.type.headline.fontFamily, color: tone.ink }}
-          >
-            {availability.label}
-          </AppText>
+        </View>
+      </View>
+
+      <View style={{ height: t.layout.hairline, backgroundColor: t.colors.border }} />
+
+      <View style={[styles.row, { gap: t.space[3] }]}>
+        <View style={[styles.grow, { gap: t.space[2] }]}>
+          <View style={[styles.row, { gap: t.space[2] }]}>
+            <View
+              style={[
+                styles.row,
+                {
+                  gap: t.space[1] + 2,
+                  height: t.space[6],
+                  paddingHorizontal: t.space[2] + 2,
+                  borderRadius: t.radius.pill,
+                  backgroundColor: tone.soft,
+                },
+              ]}
+            >
+              <View
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: t.radius.pill,
+                  backgroundColor: tone.dot,
+                }}
+              />
+              <AppText
+                variant="caption"
+                numberOfLines={1}
+                style={{ fontFamily: t.type.headline.fontFamily, color: tone.ink }}
+              >
+                {availability.label}
+              </AppText>
+            </View>
+          </View>
+          {segments ? (
+            <View style={[styles.row, { gap: 3 }]}>
+              {Array.from({ length: segments }, (_, index) => (
+                <View
+                  key={index}
+                  style={[
+                    styles.grow,
+                    {
+                      height: BAR,
+                      borderRadius: t.radius.pill,
+                      backgroundColor:
+                        index < lit ? tone.dot : withAlpha(t.colors.textPrimary, 0.08),
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
 
         <AppPressable
@@ -210,9 +210,9 @@ const StationListCard = ({
             styles.row,
             {
               gap: t.space[1],
-              height: compact ? t.space[8] : t.space[8] + t.space[1],
-              paddingLeft: km !== null ? t.space[3] + (compact ? 0 : t.space[1]) : t.space[2],
-              paddingRight: t.space[2] + t.space[1] / 2,
+              height: t.space[8] + t.space[1],
+              paddingLeft: km !== null ? t.space[3] + t.space[1] / 2 : t.space[3],
+              paddingRight: t.space[3],
               borderRadius: t.radius.pill,
               backgroundColor: t.colors.textPrimary,
             },
@@ -220,7 +220,7 @@ const StationListCard = ({
         >
           {km !== null ? (
             <AppText
-              variant={compact ? 'caption' : 'subhead'}
+              variant="caption"
               tabular
               style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.surface }}
             >
@@ -237,15 +237,11 @@ const StationListCard = ({
 export default StationListCard;
 
 const styles = StyleSheet.create({
-  clip: {
-    overflow: 'hidden',
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   top: {
-    flexDirection: 'row',
     alignItems: 'flex-start',
   },
   center: {

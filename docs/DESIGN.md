@@ -98,9 +98,8 @@ the driver find, start, watch or pay for a charge.
 - Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the page grey on
   Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
   quick filters (Available, AC, DC; they narrow the loaded list only). Stations use the
-  Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
-  station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)
-  (green free, red unavailable, amber maintenance). Tapping a pin collapses the sheet and floats that station's card.
+  Stations tab's card (`StationListCard`, `compact`). Tapping a pin collapses the sheet and
+  floats that station's card.
 - Tab bar: a floating glass capsule inset 16 from the screen edges, above the home indicator.
   Labels always visible; the active tab sits in an accentSoft pill with accentText icon and
   label. Scan is an accent circle with an onAccent icon in the middle of the capsule. Tab
@@ -193,13 +192,15 @@ the driver find, start, watch or pay for a charge.
     tiles two per row (chargers, connectors, connector type, access); the help line with a
     dark call circle; AMENITIES overline and chips with accent icons.
 - Stations tab: title, subtitle and the header charger art on a soft accent wash, then a
-  solid white search pill (hairline border, not glass). Cards are solid white with a
-  borderStrong hairline, no glow, so they stand out on the page. Top: the name (headline), the
-  address, and spec tokens (bolt + "60 kW", "₹18.99/kWh" in sunken pills), with the heart in
-  a white circle. Bottom: a meter of small cells, one per connector up to 8 then "+N", free
-  ones lit and glowing in the availability colour (only when the station really has free
-  connectors; a closed station's cells stay dark), the availability text under it ("1/8
-  Free", "Unavailable"), and a dark "1.9 km ↗" pill that opens directions.
+  solid white search pill (hairline border, not glass). Station cards (`StationListCard`,
+  `compact` on the Stations tab and the map sheet) are plain white with a hairline border, no
+  gradient or glow. Top: an accent-soft operator tile with the station's initial (until the
+  API sends a logo), the name (subhead, semibold), the address, and power and price as icon
+  + caption meta (bolt "60 kW", tag "₹18.99/kWh"). A hairline divider. Bottom: the availability
+  in a tinted status pill ("2/8 Free" green, "Unavailable" red, amber for maintenance) over a
+  thin segmented bar, one segment per connector up to 12, lit in the status colour only when
+  the station really has free connectors; on the right a dark "1.9 km ↗" pill that opens
+  directions. No favourite heart on cards; favourites live on Station Details.
 - Profile tab: the tab screens' brand wash with a title3 "Account" and ID, a white bell
   circle, a plain white account card (initials, name, email or "No email provided", edit).
   Rows are compact (subhead title, caption subtitle) in white cards under small uppercase
@@ -279,6 +280,6 @@ the driver find, start, watch or pay for a charge.
   native snapshots on Android, and animating them makes the map stutter).
 
 ## Avoid
-Gradient backgrounds (except the backdrop fades above and the map station card), more than one accent colour, shadows of any kind, centred paragraphs,
+Gradient backgrounds (except the backdrop fades above), more than one accent colour, shadows of any kind, centred paragraphs,
 cramped cards, emoji in the UI, mixed icon sets, grey text below AA, stock illustrations,
 and any brand value hard-coded in a component.
