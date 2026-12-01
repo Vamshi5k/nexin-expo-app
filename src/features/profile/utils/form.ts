@@ -67,9 +67,6 @@ export function changedFields(
   return changes;
 }
 
-export const hasChanges = (initial: EditProfileForm, values: EditProfileForm) =>
-  Object.keys(changedFields(initial, values)).length > 0;
-
 // "Asha Rao" -> "AR"; one word -> one letter; nothing -> "".
 export const initialsOf = (first: string, last: string): string =>
   [first, last]

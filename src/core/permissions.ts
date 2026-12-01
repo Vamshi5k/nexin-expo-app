@@ -66,12 +66,6 @@ export function showPermissionBlocked(kind: PermissionKind): Promise<boolean> {
   return usePermissionBlocked.getState().show(kind);
 }
 
-export async function ensurePermission(kind: PermissionKind): Promise<PermissionResult> {
-  const result = await requestPermission(kind);
-  if (result === 'blocked') await showPermissionBlocked(kind);
-  return result;
-}
-
 export const PERMISSION_COPY: Record<PermissionKind, { title: string; message: string }> = {
   location: {
     title: 'Location Access Required',

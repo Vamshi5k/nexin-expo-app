@@ -62,11 +62,9 @@ describe('downloadInvoicePdf', () => {
   });
 
   it('never saves an error page as a PDF', async () => {
-    jest
-      .spyOn(api, 'get')
-      .mockResolvedValue({
-        data: bytesOf('{"message":"Invoice generation failed"}').buffer,
-      } as never);
+    jest.spyOn(api, 'get').mockResolvedValue({
+      data: bytesOf('{"message":"Invoice generation failed"}').buffer,
+    } as never);
 
     const error = await historyApi.downloadInvoicePdf('41', 'x.pdf').catch((e: unknown) => e);
     expect(isInvoiceNotPdf(error)).toBe(true);

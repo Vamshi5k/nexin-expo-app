@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 
-import { nextPage, toPage, unwrap, type Envelope } from '@/core/api';
+import { toPage, unwrap, type Envelope } from '@/core/api';
 import { getErrorMessage, isApiError, statusOf, toApiError } from '@/core/api';
 
 function res<T>(data: Envelope<T>): AxiosResponse<Envelope<T>> {
@@ -37,11 +37,6 @@ describe('envelope', () => {
       page: 1,
       totalPages: 1,
     });
-  });
-
-  it('computes the next page', () => {
-    expect(nextPage({ items: [], page: 1, totalPages: 2 })).toBe(2);
-    expect(nextPage({ items: [], page: 2, totalPages: 2 })).toBeUndefined();
   });
 });
 

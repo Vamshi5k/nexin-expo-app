@@ -97,10 +97,6 @@ export function toPage<T>(res: AxiosResponse<Envelope<T[] | null | undefined>>):
   };
 }
 
-export function nextPage<T>(page: Page<T>): number | undefined {
-  return page.page < page.totalPages ? page.page + 1 : undefined;
-}
-
 export type Tokens = { accessToken: string; refreshToken: string };
 
 declare module 'axios' {
@@ -196,7 +192,7 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
       config.authToken !== undefined ||
       !deps.getRefreshToken()
     ) {
-      throw error;
+      throw toApiError(error);
     }
     config._retry = true;
 
@@ -214,7 +210,7 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
     try {
       await refreshing;
     } catch {
-      throw error;
+      throw toApiError(error);
     }
     return client.request(config);
   });

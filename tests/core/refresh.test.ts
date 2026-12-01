@@ -113,17 +113,25 @@ describe('401 refresh queue', () => {
     expect(refreshAdapter).toHaveBeenCalledTimes(1);
   });
 
+  it('a request that never reaches the server rejects as a network error', async () => {
+    const { client } = setup({ refreshAdapter: jest.fn() });
+    client.defaults.adapter = async config => {
+      throw new AxiosError('Network Error', 'ERR_NETWORK', config);
+    };
+    await expect(client.get('/a')).rejects.toMatchObject({ name: 'ApiError', kind: 'network' });
+  });
+
   it('refresh 4xx ends the session and rejects with the original 401', async () => {
     const refreshAdapter: AxiosAdapter = async config => fail(config, 401);
     const { client, onSessionExpired } = setup({ refreshAdapter });
-    await expect(client.get('/a')).rejects.toMatchObject({ response: { status: 401 } });
+    await expect(client.get('/a')).rejects.toMatchObject({ kind: 'http', status: 401 });
     expect(onSessionExpired).toHaveBeenCalledTimes(1);
   });
 
   it('refresh 5xx or network failure keeps the session', async () => {
     const refreshAdapter: AxiosAdapter = async config => fail(config, 503);
     const { client, onSessionExpired, tokens } = setup({ refreshAdapter });
-    await expect(client.get('/a')).rejects.toMatchObject({ response: { status: 401 } });
+    await expect(client.get('/a')).rejects.toMatchObject({ kind: 'http', status: 401 });
     expect(onSessionExpired).not.toHaveBeenCalled();
     expect(tokens().refreshToken).toBe('old-refresh');
   });
@@ -133,9 +141,7 @@ describe('401 refresh queue', () => {
     const { client, seen, onSessionExpired } = setup({ refreshAdapter });
     await expect(
       client.post('/auth/logout', undefined, { authToken: 'captured' }),
-    ).rejects.toMatchObject({
-      response: { status: 401 },
-    });
+    ).rejects.toMatchObject({ kind: 'http', status: 401 });
     expect(seen.map(s => s.auth)).toEqual(['Bearer captured']);
     expect(refreshAdapter).not.toHaveBeenCalled();
     expect(onSessionExpired).not.toHaveBeenCalled();

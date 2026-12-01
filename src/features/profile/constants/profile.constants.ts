@@ -60,14 +60,6 @@ export const SETTINGS_COPY = {
   notificationsOn: 'Notifications turned on',
 } as const;
 
-export const COMING_SOON_COPY = {
-  body: 'This screen is on its way. Check back after the next update.',
-  vehicles: 'My Vehicles',
-  history: 'Charging History',
-  favourites: 'Favourite Spots',
-  notifications: 'Notifications',
-} as const;
-
 export const COUNT_COPY = {
   vehicles: { none: 'No vehicles yet', one: '1 vehicle', many: (n: number) => `${n} vehicles` },
   sessions: { none: 'No sessions yet', one: '1 session', many: (n: number) => `${n} sessions` },

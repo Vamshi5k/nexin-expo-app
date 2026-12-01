@@ -1,10 +1,8 @@
 import { Platform } from 'react-native';
 
-import { isAxiosError } from 'axios';
-
 import { toConnectorStatus } from '@/features/stations';
 
-import { api, statusOf, unwrap, type Envelope } from '@/core/api';
+import { api, isApiError, statusOf, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
 import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
@@ -209,7 +207,7 @@ export const chargingApi = {
       });
       logResponse('stop', res.status, res.data);
     } catch (error) {
-      if (isAxiosError(error)) logResponse('stop', error.response?.status, error.response?.data);
+      if (isApiError(error)) logResponse('stop', error.status, error.data);
       throw error;
     }
   },
@@ -234,7 +232,7 @@ export const chargingApi = {
       if (!sessionId) throw unexpectedStartResponse();
       return sessionId;
     } catch (error) {
-      if (isAxiosError(error)) logResponse('start', error.response?.status, error.response?.data);
+      if (isApiError(error)) logResponse('start', error.status, error.data);
       throw error;
     }
   },

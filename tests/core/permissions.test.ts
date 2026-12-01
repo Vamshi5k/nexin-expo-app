@@ -1,6 +1,6 @@
 import {
   usePermissionBlocked,
-  ensurePermission,
+  showPermissionBlocked,
   checkPermission,
   requestPermission,
   toPermissionResult,
@@ -58,14 +58,12 @@ describe('request / check', () => {
   });
 });
 
-describe('ensurePermission', () => {
-  it('shows the blocked dialog and always settles', async () => {
-    mockLocation.check.mockResolvedValue(perm(false, false));
-    const pending = ensurePermission('location');
-    await new Promise(r => setTimeout(r, 0));
+describe('permission blocked dialog', () => {
+  it('shows for the permission and settles when closed', async () => {
+    const pending = showPermissionBlocked('location');
     expect(usePermissionBlocked.getState().kind).toBe('location');
     usePermissionBlocked.getState().close(false);
-    await expect(pending).resolves.toBe('blocked');
+    await expect(pending).resolves.toBe(false);
     expect(usePermissionBlocked.getState().kind).toBeNull();
   });
 

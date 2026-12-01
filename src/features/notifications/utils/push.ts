@@ -53,9 +53,7 @@ export async function ensureChannels(): Promise<void> {
     PUSH_CHANNELS.map(channel =>
       Notifications.setNotificationChannelAsync(channel.id, {
         name: channel.name,
-        importance: channel.high
-          ? AndroidImportance.HIGH
-          : AndroidImportance.DEFAULT,
+        importance: channel.high ? AndroidImportance.HIGH : AndroidImportance.DEFAULT,
       }),
     ),
   );
@@ -101,6 +99,8 @@ export async function syncPushToken(accountId: string): Promise<void> {
 
     await ensureChannels();
     const token = await fb.lib.getToken(fb.messaging);
+    // Development builds print it, to send a test push from the Firebase console.
+    log.info(`[push] FCM token: ${token}`);
     if (token) await sendPushToken(accountId, token);
   } catch (error) {
     log.warn('push token sync failed', { error: String(error) });

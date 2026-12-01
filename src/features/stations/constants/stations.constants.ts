@@ -167,7 +167,6 @@ export const DETAILS_COPY = {
 export const DETAILS_TABS = ['chargers', 'info'] as const;
 export type DetailsTab = (typeof DETAILS_TABS)[number];
 
-export const chargerTitle = (index: number) => `Charger ${index + 1}`;
 export const chargerName = (index: number) => `Charger ${String(index + 1).padStart(2, '0')}`;
 export const connectorTitle = (connectorId: string) => `Connector ${connectorId}`;
 export const freeBadge = (free: number, total: number) => `${free}/${total} free`;

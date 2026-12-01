@@ -9,12 +9,7 @@ import { sessionStore } from '@/core/session';
 import { GuardedStack, StartRedirect } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
 import { markOnboardingDone } from '@/features/auth/utils/authFlow';
-import {
-  COMING_SOON_COPY,
-  ComingSoonScreen,
-  EditProfileScreen,
-  ProfileScreen,
-} from '@/features/profile';
+import { EditProfileScreen, ProfileScreen } from '@/features/profile';
 import { profileApi } from '@/features/profile/api/profile.api';
 import type { ProfileStats } from '@/features/profile/types/profile.types';
 import { toast } from '@/shared/utils/toast';
@@ -77,8 +72,8 @@ async function renderProfile() {
       '(app)/(tabs)/home': () => <Text>Map</Text>,
       '(app)/(tabs)/profile': ProfileScreen,
       '(app)/profile/edit': EditProfileScreen,
-      '(app)/notifications': () => <ComingSoonScreen title={COMING_SOON_COPY.notifications} />,
-      '(app)/vehicles/index': () => <ComingSoonScreen title={COMING_SOON_COPY.vehicles} />,
+      '(app)/notifications': () => <Text>Notifications</Text>,
+      '(app)/vehicles/index': () => <Text>My Vehicles</Text>,
     },
     { initialUrl: '/home' },
   );
@@ -136,7 +131,7 @@ describe('Profile tab', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Open notifications' })),
     );
     await waitFor(() => expect(screen).toHavePathname('/notifications'));
-    expect(screen.getByText('Coming soon')).toBeTruthy();
+    expect(screen.getByText('Notifications')).toBeTruthy();
   });
 
   it("Delete Account confirms, then opens this brand's own page", async () => {

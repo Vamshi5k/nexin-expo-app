@@ -1,4 +1,4 @@
-import { Easing, FadeInDown, FadeInRight, FadeInUp } from 'react-native-reanimated';
+import { Easing, FadeInDown, FadeInUp } from 'react-native-reanimated';
 
 import { motion } from '@/shared/theme';
 
@@ -19,14 +19,3 @@ export const listRiseIn = (index: number) =>
 // Floating controls at the top of a screen drop in from above.
 export const dropIn = (step = 0) =>
   FadeInUp.duration(motion.duration).delay(delayFor(step)).easing(EASE_OUT);
-
-// Cards in a sideways row slide in one after another.
-export const slideIn = (step = 0) =>
-  FadeInRight.duration(motion.duration).delay(delayFor(step)).easing(EASE_OUT);
-
-// Bars pinned to the bottom spring up from below.
-export const springUp = (step = 0) =>
-  FadeInDown.springify()
-    .damping(motion.spring.damping)
-    .stiffness(motion.spring.stiffness)
-    .delay(delayFor(step));

@@ -11,10 +11,6 @@ export const SETUP_HREF = {
 
 export const NAME_MIN_LENGTH = 2;
 
-// expo-notifications' native device token (FCM on Android, APNs on iOS) is sent until Firebase
-// messaging is added; the backend's expected token type is unconfirmed (OPEN_QUESTIONS #13).
-export const PUSH_TOKEN_SOURCE = 'device' as const;
-
 export const PROFILE_COPY = {
   title: 'Complete your profile',
   subtitle: 'Tell us a bit about yourself to personalize your experience',

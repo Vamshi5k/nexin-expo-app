@@ -16,9 +16,7 @@ export function pushRoute(data: Record<string, unknown> | undefined): Href {
       : { pathname: PUSH_HREF.history, params: { filter: 'active' } };
   }
   if (type === PUSH_TYPES.chargingEnd) {
-    return sessionId
-      ? { pathname: PUSH_HREF.summary, params: { sessionId } }
-      : PUSH_HREF.history;
+    return sessionId ? { pathname: PUSH_HREF.summary, params: { sessionId } } : PUSH_HREF.history;
   }
   return PUSH_HREF.notifications;
 }
