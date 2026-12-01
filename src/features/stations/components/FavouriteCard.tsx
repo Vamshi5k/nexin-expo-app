@@ -11,6 +11,7 @@ import { brand } from '@/core/config';
 import { FAVOURITES_COPY } from '../constants/stations.constants';
 import type { FavouriteStation, StationStatus } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
+import { initial } from '../utils/nearby';
 import { STATUS_LABEL } from '../utils/status';
 
 type FavouriteCardProps = {
@@ -38,9 +39,9 @@ const statusTone = (t: Theme, status: StationStatus) => {
   }
 };
 
-// A saved station in the Stations card's layout (compact): name, address and the station type
-// as a token with the filled heart that removes it, then the status in its colour and a dark
-// distance pill that opens directions.
+// A saved station in the Stations card's layout (compact): name, address, the station type and
+// the station's initial; then the status in its colour, the filled heart that removes it and a
+// dark distance pill that opens directions.
 const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCardProps) => {
   const t = useTheme();
   const name = station.name || FAVOURITES_COPY.unknownStation;
@@ -95,6 +96,35 @@ const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCa
           ) : null}
         </View>
 
+        {/* TODO(backend): operator logo; the station's initial until the API sends one. */}
+        <View
+          style={[
+            styles.center,
+            {
+              width: LOGO,
+              height: LOGO,
+              borderRadius: t.radius.control,
+              borderWidth: t.layout.hairline,
+              borderColor: t.colors.border,
+              backgroundColor: t.colors.surfaceRaised,
+            },
+          ]}
+        >
+          <AppText variant="headline" style={{ color: t.colors.accentText }}>
+            {initial(name)}
+          </AppText>
+        </View>
+      </View>
+
+      <View style={[styles.row, { gap: t.space[3] }]}>
+        <AppText
+          variant="caption"
+          numberOfLines={1}
+          style={[styles.grow, { fontFamily: t.type.headline.fontFamily, color: tone.ink }]}
+        >
+          {label}
+        </AppText>
+
         <AppPressable
           onPress={onRemove}
           haptic="light"
@@ -105,11 +135,9 @@ const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCa
           style={[
             styles.center,
             {
-              width: LOGO,
-              height: LOGO,
-              borderRadius: t.radius.control,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
+              width: t.space[8],
+              height: t.space[8],
+              borderRadius: t.radius.pill,
               backgroundColor: withAlpha(t.colors.danger, SOFT),
             },
           ]}
@@ -121,16 +149,6 @@ const FavouriteCard = ({ station, onPress, onRemove, onDirections }: FavouriteCa
             strokeWidth={t.icon.stroke}
           />
         </AppPressable>
-      </View>
-
-      <View style={[styles.row, { gap: t.space[3] }]}>
-        <AppText
-          variant="caption"
-          numberOfLines={1}
-          style={[styles.grow, { fontFamily: t.type.headline.fontFamily, color: tone.ink }]}
-        >
-          {label}
-        </AppText>
 
         {station.coordinates ? (
           <AppPressable
