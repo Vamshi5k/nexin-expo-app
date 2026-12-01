@@ -14,6 +14,7 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@react-native-community/netinfo', () => ({
   __esModule: true,
   default: {
+    configure: () => undefined,
     addEventListener: () => () => undefined,
     fetch: async () => ({ isConnected: true }),
     refresh: async () => ({ isConnected: true }),

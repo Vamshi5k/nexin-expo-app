@@ -8,8 +8,9 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AppOfflineBanner, AppPermissionDialog, AppSplashOverlay } from '@/shared/components';
+import { AppOfflineScreen, AppPermissionDialog, AppSplashOverlay } from '@/shared/components';
 
+import { AppUpdatePrompt } from '@/features/app-update';
 import { AuthProvider, BootErrorScreen, useBoot } from '@/features/auth';
 import { RunningSessionsProvider, SocketProvider } from '@/features/charging';
 import { ClientConfigProvider } from '@/features/client-config';
@@ -19,9 +20,11 @@ import { ThemeProvider, useTheme } from '@/shared/theme';
 import { useBrandFonts } from '@/shared/theme/fonts';
 
 import { log } from '@/core/log';
+import { configureReachability } from '@/core/network';
 import { AppToaster } from '@/shared/utils/toast';
 
 void SplashScreen.preventAutoHideAsync();
+configureReachability();
 
 export default function RootLayout() {
   const fonts = useBrandFonts();
@@ -75,7 +78,8 @@ function AppShell() {
           }}
         />
       )}
-      <AppOfflineBanner />
+      {loading ? null : <AppUpdatePrompt />}
+      <AppOfflineScreen />
       <AppPermissionDialog />
       <AppToaster />
       <AppSplashOverlay ready={!loading} />

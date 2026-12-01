@@ -65,4 +65,8 @@ export const ENDPOINTS = {
     MODELS: (brandId: string) => `/vehicle/model/${brandId}`,
     CAPACITIES: (modelId: string) => `/vehicle/capacity/${modelId}`,
   },
+  STORE: {
+    // The update prompt's fallback when Google Play's in-app update can't start.
+    PLAY: (packageName: string) => `market://details?id=${packageName}`,
+  },
 } as const;
