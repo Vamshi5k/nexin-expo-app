@@ -6,6 +6,7 @@
 // Expo compiles this file but not the TypeScript files it imports; tsx's require
 // hook lets brand/*.ts load. Must stay the first import.
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { withAndroidManifest, type ConfigPlugin } from 'expo/config-plugins';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import 'tsx/cjs';
@@ -83,9 +84,24 @@ const ANDROID_KEEP_RULES = [
   '-keep class androidx.work.impl.WorkDatabase_Impl { *; }',
 ].join('\n');
 
+// expo-notifications and React Native Firebase both set FCM's default notification colour in
+// the manifest, which fails the Android build; the brand colour (expo-notifications) wins.
+const FCM_COLOUR = 'com.google.firebase.messaging.default_notification_color';
+const withPushColour: ConfigPlugin = expoConfig =>
+  withAndroidManifest(expoConfig, mod => {
+    const manifest = mod.modResults.manifest;
+    manifest.$['xmlns:tools'] = 'http://schemas.android.com/tools';
+    for (const meta of manifest.application?.[0]?.['meta-data'] ?? []) {
+      if (meta.$['android:name'] === FCM_COLOUR) {
+        (meta.$ as Record<string, string>)['tools:replace'] = 'android:resource';
+      }
+    }
+    return mod;
+  });
+
 const scheme = `${brand.scheme}${variant.scheme}`;
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: `${brand.appName}${variant.name}`,
   slug: brand.slug,
@@ -201,3 +217,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...(brand.easProjectId ? { eas: { projectId: brand.easProjectId } } : {}),
   },
 });
+
+export default (context: ConfigContext): ExpoConfig =>
+  pushEnabled ? withPushColour(buildConfig(context)) : buildConfig(context);
