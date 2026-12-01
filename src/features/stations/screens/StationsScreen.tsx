@@ -32,8 +32,6 @@ type StationsScreenProps = {
 
 const SKELETON_COUNT = 3;
 
-// A brand wash behind the title and the map's glass search capsule stay put; the list scrolls under them, loads more near the end and
-// refreshes on pull.
 const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -141,9 +139,8 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
           <Animated.View entering={listRiseIn(index)}>
             <StationListCard
               station={item}
-              favourite={list.isFavourite(item.id)}
+              compact
               onPress={list.openStation}
-              onToggleFavourite={id => void list.toggleFavourite(id)}
               onDirections={list.openDirections}
             />
           </Animated.View>

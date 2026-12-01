@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Heart, Zap } from 'lucide-react-native';
+import { ArrowUpRight, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -11,7 +11,7 @@ import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 
-import { CARD_COPY, LIST_COPY, moreCells } from '../constants/stations.constants';
+import { CARD_COPY, moreCells } from '../constants/stations.constants';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 import { listAvailability } from '../utils/list';
@@ -20,10 +20,7 @@ import type { Availability } from '../utils/status';
 
 type StationListCardProps = {
   station: NearbyStation;
-  favourite?: boolean;
   onPress: (stationId: string) => void;
-  // Without it the card shows the operator logo slot instead of the heart.
-  onToggleFavourite?: (stationId: string) => void;
   onDirections: (station: NearbyStation) => void;
   // Smaller, for the map's nearby sheet.
   compact?: boolean;
@@ -34,7 +31,6 @@ type SpecTokenProps = {
   bolt?: boolean;
 };
 
-const SOFT = 0.12;
 // More connectors than this collapse into a "+N" after the cells.
 const MAX_CELLS = 8;
 const CELL = 10;
@@ -89,19 +85,15 @@ const SpecToken = ({ label, bolt }: SpecTokenProps) => {
 // with a clear edge, so it stands out on the page.
 const StationListCard = ({
   station,
-  favourite = false,
   onPress,
-  onToggleFavourite,
   onDirections,
   compact = false,
 }: StationListCardProps) => {
   const t = useTheme();
   const availability = listAvailability(station);
   const tone = toneColors(t, availability.tone);
-  const heartColor = favourite ? t.colors.danger : t.colors.textTertiary;
   const km = station.distanceKm;
   const cell = compact ? CELL - 2 : CELL;
-  const round = compact ? t.space[6] + t.space[1] : t.space[8];
   const { availableConnectors: free, totalConnectors: total } = station;
   const cells = total !== null && total > 0 ? Math.min(total, MAX_CELLS) : 0;
   // Only a station that really has free connectors lights its cells; a closed one stays dark.
@@ -162,53 +154,24 @@ const StationListCard = ({
           ) : null}
         </View>
 
-        {onToggleFavourite ? (
-          <AppPressable
-            onPress={() => onToggleFavourite(station.id)}
-            haptic="light"
-            accessibilityRole="button"
-            accessibilityLabel={`${favourite ? LIST_COPY.removeFavourite : LIST_COPY.addFavourite}, ${station.name}`}
-            accessibilityState={{ selected: favourite }}
-            hitSlop={t.space[2]}
-            style={[
-              styles.center,
-              {
-                width: round,
-                height: round,
-                borderRadius: t.radius.pill,
-                borderWidth: t.layout.hairline,
-                borderColor: t.colors.border,
-                backgroundColor: favourite ? withAlpha(t.colors.danger, SOFT) : t.colors.surface,
-              },
-            ]}
-          >
-            <Heart
-              color={heartColor}
-              fill={favourite ? heartColor : 'transparent'}
-              size={t.icon.meta}
-              strokeWidth={t.icon.stroke}
-            />
-          </AppPressable>
-        ) : (
-          // TODO(backend): operator logo; the station's initial until the API sends one.
-          <View
-            style={[
-              styles.center,
-              {
-                width: LOGO,
-                height: LOGO,
-                borderRadius: t.radius.control,
-                borderWidth: t.layout.hairline,
-                borderColor: t.colors.border,
-                backgroundColor: t.colors.surfaceRaised,
-              },
-            ]}
-          >
-            <AppText variant="headline" style={{ color: t.colors.accentText }}>
-              {initial(station.name)}
-            </AppText>
-          </View>
-        )}
+        {/* TODO(backend): operator logo; the station's initial until the API sends one. */}
+        <View
+          style={[
+            styles.center,
+            {
+              width: LOGO,
+              height: LOGO,
+              borderRadius: t.radius.control,
+              borderWidth: t.layout.hairline,
+              borderColor: t.colors.border,
+              backgroundColor: t.colors.surfaceRaised,
+            },
+          ]}
+        >
+          <AppText variant="headline" style={{ color: t.colors.accentText }}>
+            {initial(station.name)}
+          </AppText>
+        </View>
       </View>
 
       <View style={[styles.row, { gap: t.space[3] }]}>
