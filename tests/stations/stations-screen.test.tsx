@@ -157,19 +157,14 @@ describe('StationsScreen', () => {
     expect(await screen.findByLabelText('Hub 1, 2/4 Free')).toBeTruthy();
   });
 
-  it('the heart flips at once and rolls back if the server refuses', async () => {
+  it("cards match the map sheet: the station's initial, no favourite heart", async () => {
     searchStations.mockResolvedValue([station('1')]);
     await renderWithApp(<StationsScreen />);
     await screen.findByLabelText('Hub 1, 2/4 Free');
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Add to favourites, Hub 1' }));
-    expect(setFavourite).toHaveBeenCalledWith('1', true);
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Added to favourites'));
-
-    setFavourite.mockRejectedValueOnce(new Error('Server said no'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Remove from favourites, Hub 1' }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Server said no'));
-    expect(screen.getByRole('button', { name: 'Remove from favourites, Hub 1' })).toBeTruthy();
+    expect(screen.getByText('H')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /favourites/ })).toBeNull();
+    expect(getFavouriteIds).not.toHaveBeenCalled();
   });
 
   it('a card opens Station Details', async () => {

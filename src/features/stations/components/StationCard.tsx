@@ -4,7 +4,6 @@ import { Navigation, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import CardGradient from './CardGradient';
 import ChargerArt from './ChargerArt';
 import StatRow, { type Stat } from './StatRow';
 
@@ -73,8 +72,6 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
         },
       ]}
     >
-      <CardGradient color={statusColor} id={`station-card-${station.id}`} />
-
       <View style={[styles.row, styles.between]}>
         <View style={[styles.row, pill, { backgroundColor: t.colors.surface }]}>
           <View

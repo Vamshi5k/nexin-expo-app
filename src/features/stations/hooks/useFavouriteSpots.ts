@@ -8,6 +8,7 @@ import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
 import { openStationDirections } from './useDirections';
+import { useStationsDetails } from './useStationsDetails';
 import { useUserLocation } from './useUserLocation';
 import { FAVOURITES_PAGE_SIZE, stationsApi } from '../api/stations.api';
 import {
@@ -16,6 +17,7 @@ import {
   SEARCH_DEBOUNCE_MS,
 } from '../constants/stations.constants';
 import type { FavouriteStation } from '../types/stations.types';
+import { toFavouriteCard } from '../utils/favourites';
 import { distanceKm } from '../utils/geo';
 import { hasMorePages } from '../utils/list';
 import { prefetchStation, toStationSeed } from '../utils/stationCache';
@@ -57,18 +59,24 @@ export const useFavouriteSpots = () => {
 
   const firstItems = first.data?.items ?? [];
   const items = extra && extra.key === search ? [...firstItems, ...extra.items] : firstItems;
-  const seen = new Set<string>();
   const stations = items
-    .filter(station => {
-      if (seen.has(station.id) || removed.includes(station.id)) return false;
-      seen.add(station.id);
-      return true;
-    })
+    .filter(
+      (station, index) =>
+        !removed.includes(station.id) && items.findIndex(s => s.id === station.id) === index,
+    )
     .map(station => ({
       ...station,
       distanceKm:
         location && station.coordinates ? distanceKm(location, station.coordinates) : null,
     }));
+  // The favourites list has no power, price or connectors (#43): each station's details load
+  // in the background (a viewed station comes from memory) and fill the cards in.
+  const detailsOf = useStationsDetails(stations.map(station => station.id).join(','));
+  const cards = stations.map(station => ({
+    station,
+    card: toFavouriteCard(station, detailsOf(station.id)),
+  }));
+
   const hasMore =
     extra && extra.key === search
       ? extra.hasMore
@@ -125,6 +133,7 @@ export const useFavouriteSpots = () => {
     clearSearch: () => setQuery(''),
     searching: search.length > 0,
     stations,
+    cards,
     loading: !first.data && first.loading,
     failed: !first.data && !first.loading && !!first.error,
     errorMessage: getErrorMessage(first.error),

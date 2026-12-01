@@ -58,8 +58,6 @@ export const LIST_COPY = {
   emptyTitle: 'No stations available',
   emptyBody: 'Stations will appear here once available.',
   unavailable: 'Unavailable',
-  addFavourite: 'Add to favourites',
-  removeFavourite: 'Remove from favourites',
   free: (available: number, total: number) => `${available}/${total} Free`,
 };
 

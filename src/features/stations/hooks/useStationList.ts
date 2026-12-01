@@ -10,7 +10,6 @@ import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
 import { openStationDirections } from './useDirections';
-import { useFavouriteToggle } from './useFavouriteToggle';
 import { useUserLocation } from './useUserLocation';
 import { stationsApi } from '../api/stations.api';
 import { LIST_COPY, SEARCH_DEBOUNCE_MS, STATIONS_PAGE_SIZE } from '../constants/stations.constants';
@@ -118,15 +117,13 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     }
   };
 
-  const favourites = useFavouriteToggle();
-
   const refresh = async () => {
     if (refreshing || !key) return;
 
     setRefreshing(true);
     try {
       setMore(null);
-      await Promise.all([first.refetch(), favourites.sync()]);
+      await first.refetch();
     } finally {
       setRefreshing(false);
     }
@@ -146,8 +143,6 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     retry: () => void first.refetch(),
     refresh,
     enableLocation: locate,
-    isFavourite: favourites.isFavourite,
-    toggleFavourite: favourites.toggleFavourite,
     openDirections: openStationDirections,
     openStation: (stationId: string) => {
       const card = stations.find(station => station.id === stationId);

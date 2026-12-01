@@ -1,17 +1,16 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Heart, Zap } from 'lucide-react-native';
+import { ArrowUpRight, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
-
-import CardGradient from './CardGradient';
 
 import { useTheme, withAlpha, type Theme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 
-import { CARD_COPY, LIST_COPY, moreCells } from '../constants/stations.constants';
+import { CARD_COPY, moreCells } from '../constants/stations.constants';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 import { listAvailability } from '../utils/list';
@@ -20,11 +19,11 @@ import type { Availability } from '../utils/status';
 
 type StationListCardProps = {
   station: NearbyStation;
-  favourite?: boolean;
   onPress: (stationId: string) => void;
-  // Without it the card shows the operator logo slot instead of the heart.
-  onToggleFavourite?: (stationId: string) => void;
-  onDirections: (station: NearbyStation) => void;
+  // Without it (no location to go to) there is no distance pill.
+  onDirections?: (station: NearbyStation) => void;
+  // Replaces the operator logo slot (Favourite Spots puts its heart there).
+  corner?: ReactNode;
   // Smaller, for the map's nearby sheet.
   compact?: boolean;
 };
@@ -34,7 +33,6 @@ type SpecTokenProps = {
   bolt?: boolean;
 };
 
-const SOFT = 0.12;
 // More connectors than this collapse into a "+N" after the cells.
 const MAX_CELLS = 8;
 const CELL = 10;
@@ -89,19 +87,16 @@ const SpecToken = ({ label, bolt }: SpecTokenProps) => {
 // with a clear edge, so it stands out on the page.
 const StationListCard = ({
   station,
-  favourite = false,
   onPress,
-  onToggleFavourite,
   onDirections,
+  corner,
   compact = false,
 }: StationListCardProps) => {
   const t = useTheme();
   const availability = listAvailability(station);
   const tone = toneColors(t, availability.tone);
-  const heartColor = favourite ? t.colors.danger : t.colors.textTertiary;
   const km = station.distanceKm;
   const cell = compact ? CELL - 2 : CELL;
-  const round = compact ? t.space[6] + t.space[1] : t.space[8];
   const { availableConnectors: free, totalConnectors: total } = station;
   const cells = total !== null && total > 0 ? Math.min(total, MAX_CELLS) : 0;
   // Only a station that really has free connectors lights its cells; a closed one stays dark.
@@ -125,15 +120,6 @@ const StationListCard = ({
         },
       ]}
     >
-      {compact ? (
-        <CardGradient
-          color={tone.dot}
-          id={`nearby-card-${station.id}`}
-          // Colour glares on a dark card, so the tint is softer there.
-          strength={t.scheme === 'dark' ? 0.32 : 0.7}
-          direction="corner"
-        />
-      ) : null}
       <View style={[styles.top, { gap: t.space[3] }]}>
         <View style={[styles.grow, { gap: compact ? t.space[1] + t.space[1] / 2 : t.space[2] }]}>
           <View>
@@ -162,34 +148,7 @@ const StationListCard = ({
           ) : null}
         </View>
 
-        {onToggleFavourite ? (
-          <AppPressable
-            onPress={() => onToggleFavourite(station.id)}
-            haptic="light"
-            accessibilityRole="button"
-            accessibilityLabel={`${favourite ? LIST_COPY.removeFavourite : LIST_COPY.addFavourite}, ${station.name}`}
-            accessibilityState={{ selected: favourite }}
-            hitSlop={t.space[2]}
-            style={[
-              styles.center,
-              {
-                width: round,
-                height: round,
-                borderRadius: t.radius.pill,
-                borderWidth: t.layout.hairline,
-                borderColor: t.colors.border,
-                backgroundColor: favourite ? withAlpha(t.colors.danger, SOFT) : t.colors.surface,
-              },
-            ]}
-          >
-            <Heart
-              color={heartColor}
-              fill={favourite ? heartColor : 'transparent'}
-              size={t.icon.meta}
-              strokeWidth={t.icon.stroke}
-            />
-          </AppPressable>
-        ) : (
+        {corner ?? (
           // TODO(backend): operator logo; the station's initial until the API sends one.
           <View
             style={[
@@ -248,35 +207,37 @@ const StationListCard = ({
           </AppText>
         </View>
 
-        <AppPressable
-          onPress={() => onDirections(station)}
-          haptic="light"
-          accessibilityRole="button"
-          accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
-          hitSlop={t.space[2]}
-          style={[
-            styles.row,
-            {
-              gap: t.space[1],
-              height: compact ? t.space[8] : t.space[8] + t.space[1],
-              paddingLeft: km !== null ? t.space[3] + (compact ? 0 : t.space[1]) : t.space[2],
-              paddingRight: t.space[2] + t.space[1] / 2,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.textPrimary,
-            },
-          ]}
-        >
-          {km !== null ? (
-            <AppText
-              variant={compact ? 'caption' : 'subhead'}
-              tabular
-              style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.surface }}
-            >
-              {formatDistance(km, brand.locale)}
-            </AppText>
-          ) : null}
-          <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-        </AppPressable>
+        {onDirections ? (
+          <AppPressable
+            onPress={() => onDirections(station)}
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
+            hitSlop={t.space[2]}
+            style={[
+              styles.row,
+              {
+                gap: t.space[1],
+                height: compact ? t.space[8] : t.space[8] + t.space[1],
+                paddingLeft: km !== null ? t.space[3] + (compact ? 0 : t.space[1]) : t.space[2],
+                paddingRight: t.space[2] + t.space[1] / 2,
+                borderRadius: t.radius.pill,
+                backgroundColor: t.colors.textPrimary,
+              },
+            ]}
+          >
+            {km !== null ? (
+              <AppText
+                variant={compact ? 'caption' : 'subhead'}
+                tabular
+                style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.surface }}
+              >
+                {formatDistance(km, brand.locale)}
+              </AppText>
+            ) : null}
+            <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+          </AppPressable>
+        ) : null}
       </View>
     </AppPressable>
   );
