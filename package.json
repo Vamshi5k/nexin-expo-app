@@ -1,13 +1,15 @@
 {
   "name": "nexin-white-labelling-app-expo",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@expo/ui": "~58.0.29",
     "@gorhom/bottom-sheet": "^5.2.14",
     "@hookform/resolvers": "^7.0.8",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/netinfo": "12.0.1",
+    "@react-native-firebase/app": "^27.2.0",
+    "@react-native-firebase/messaging": "^27.2.0",
     "axios": "^1.21.1",
     "expo": "~58.0.26",
     "expo-application": "~58.1.2",

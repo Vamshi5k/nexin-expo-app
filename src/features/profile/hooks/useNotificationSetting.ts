@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AppState, Linking } from 'react-native';
 
-import { syncPushToken } from '@/features/setup';
+import { useAuth } from '@/features/auth';
+import { syncPushToken } from '@/features/notifications';
 
 import { log } from '@/core/log';
 import { checkPermission, requestPermission, type PermissionResult } from '@/core/permissions';
@@ -18,6 +19,7 @@ const openSettings = () =>
 // token, as setup does); once blocked, or to turn it off, the phone's settings are the only
 // place to change it. Coming back from Settings re-checks it.
 export const useNotificationSetting = () => {
+  const { user } = useAuth();
   const [status, setStatus] = useState<PermissionResult | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -56,7 +58,7 @@ export const useNotificationSetting = () => {
       setStatus(result);
       if (result === 'granted') {
         toast.success(SETTINGS_COPY.notificationsOn);
-        void syncPushToken();
+        if (user) void syncPushToken(user.id);
       }
     } finally {
       setBusy(false);

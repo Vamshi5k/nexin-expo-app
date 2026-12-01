@@ -5,13 +5,13 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 
 import { saveSetupStep, useAuth } from '@/features/auth';
+import { syncPushToken } from '@/features/notifications';
 
 import { log } from '@/core/log';
 import { checkPermission, requestPermission, type PermissionResult } from '@/core/permissions';
 
 import { SETUP_HREF } from '../constants/setup.constants';
 import type { SetupPermission } from '../types/setup.types';
-import { syncPushToken } from '../utils/push';
 
 const useFinishSetup = () => {
   const { user } = useAuth();
@@ -25,6 +25,7 @@ const useFinishSetup = () => {
 type Statuses = Record<SetupPermission, PermissionResult | null>;
 
 export const usePermissionsSetup = () => {
+  const { user } = useAuth();
   const [status, setStatus] = useState<Statuses>({ location: null, notifications: null });
   const [pending, setPending] = useState<SetupPermission | null>(null);
   const finish = useFinishSetup();
@@ -59,7 +60,7 @@ export const usePermissionsSetup = () => {
       const result = await requestPermission(kind);
       setStatus(s => ({ ...s, [kind]: result }));
       if (result !== 'granted') return;
-      if (kind === 'notifications') void syncPushToken();
+      if (kind === 'notifications' && user) void syncPushToken(user.id);
       // Android: offer to turn on GPS so the map has a fix straight away.
       if (kind === 'location' && Platform.OS === 'android') {
         await Location.enableNetworkProviderAsync().catch(() => undefined);

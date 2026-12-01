@@ -6,7 +6,7 @@
 // Expo compiles this file but not the TypeScript files it imports; tsx's require
 // hook lets brand/*.ts load. Must stay the first import.
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import 'tsx/cjs';
 
@@ -34,6 +34,32 @@ function firebaseFile(envVar: string | undefined, localName: string): string | u
   const local = resolve(__dirname, 'brand/firebase', localName);
   return existsSync(local) ? `./brand/firebase/${localName}` : undefined;
 }
+
+const androidPackage = `${brand.androidPackage}${variant.id}`;
+const iosBundleId = `${brand.bundleId}${variant.id}`;
+
+// Firebase files list the app ids they serve. A file for another id (the production one on a
+// .dev build) would fail the Android build and give iOS no push token, so it is left out and
+// push stays off for that build.
+function servesAndroid(path: string | undefined): path is string {
+  if (!path) return false;
+  const json = JSON.parse(readFileSync(resolve(__dirname, path), 'utf8')) as {
+    client?: { client_info?: { android_client_info?: { package_name?: string } } }[];
+  };
+  return !!json.client?.some(
+    c => c.client_info?.android_client_info?.package_name === androidPackage,
+  );
+}
+
+function servesIos(path: string | undefined): path is string {
+  if (!path) return false;
+  const plist = readFileSync(resolve(__dirname, path), 'utf8');
+  return plist.includes(`<string>${iosBundleId}</string>`);
+}
+
+const androidFirebase = firebaseFile(process.env.GOOGLE_SERVICES_JSON, 'google-services.json');
+const iosFirebase = firebaseFile(process.env.GOOGLE_SERVICE_INFO_PLIST, 'GoogleService-Info.plist');
+const pushEnabled = servesAndroid(androidFirebase) && servesIos(iosFirebase);
 
 // "en-IN" -> "in"; a locale without a region keeps the App Store default.
 function storeCountry(locale: string): string | undefined {
@@ -68,35 +94,29 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '1.0.0',
   platforms: ['ios', 'android'],
   orientation: 'portrait',
-  // Automatic so the in-app Appearance setting can follow the phone; the brand's choice is the
-  // in-app default (ThemeProvider), not a native lock.
   userInterfaceStyle: USER_INTERFACE_STYLE.system,
   icon: './brand/assets/icon.png',
 
   ios: {
-    bundleIdentifier: `${brand.bundleId}${variant.id}`,
+    bundleIdentifier: iosBundleId,
     supportsTablet: false,
-    googleServicesFile: firebaseFile(
-      process.env.GOOGLE_SERVICE_INFO_PLIST,
-      'GoogleService-Info.plist',
-    ),
+    googleServicesFile: pushEnabled ? iosFirebase : undefined,
     associatedDomains: brand.deepLinkDomains.map(d => `applinks:${d}`),
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
-      // The update prompt looks the app up in this country's App Store (the US one by default).
       AppStoreCountry: storeCountry(brand.locale),
       ...(brand.iosAppStoreId ? { AppStoreID: brand.iosAppStoreId } : {}),
     },
   },
 
   android: {
-    package: `${brand.androidPackage}${variant.id}`,
+    package: androidPackage,
     adaptiveIcon: {
       foregroundImage: './brand/assets/adaptive-icon.png',
       backgroundColor: brand.adaptiveIcon.backgroundColor,
     },
     predictiveBackGestureEnabled: false,
-    googleServicesFile: firebaseFile(process.env.GOOGLE_SERVICES_JSON, 'google-services.json'),
+    googleServicesFile: pushEnabled ? androidFirebase : undefined,
     intentFilters: brand.deepLinkDomains.length
       ? [
           {
@@ -115,11 +135,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-build-properties',
       {
-        // R8 shrinks release builds and dropped WorkManager's Room database (made by reflection),
-        // so the app crashed on launch.
         android: { extraProguardRules: ANDROID_KEEP_RULES },
+        ...(pushEnabled ? { ios: { useFrameworks: 'static' } } : {}),
       },
     ],
+    ...(pushEnabled ? ['@react-native-firebase/app', '@react-native-firebase/messaging'] : []),
     [
       'expo-splash-screen',
       {
@@ -127,7 +147,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         imageWidth: brand.splash.imageWidth,
         resizeMode: 'contain',
         backgroundColor: brand.splash.backgroundColor,
-        // A light-first brand keeps the light splash in dark mode, so launch matches the app.
         ...(brand.splash.darkBackgroundColor && brand.appearance !== 'light'
           ? {
               dark: {
@@ -174,6 +193,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     appEnv: APP_ENV,
     env,
     brand,
+    push: { enabled: pushEnabled },
     maps: {
       googleOnIos: Boolean(process.env.GOOGLE_MAPS_IOS_KEY),
       googleOnAndroid: Boolean(process.env.GOOGLE_MAPS_ANDROID_KEY),

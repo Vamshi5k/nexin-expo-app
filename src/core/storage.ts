@@ -18,6 +18,8 @@ export const KV_KEYS = {
   clientConfig: 'CLIENT_CONFIG',
   firstLogin: 'firstlogin',
   fcmToken: 'FCM_TOKEN',
+  // "<account id>:<FCM token>" last sent to the API, so the same pair isn't sent again.
+  pushTokenSent: 'push_token_sent',
   legacyMigrated: 'legacy_migrated_v1',
   setupDoneFor: 'setup_done_for',
   setupProgress: 'setup_progress',

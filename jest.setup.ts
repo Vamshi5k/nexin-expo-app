@@ -98,3 +98,16 @@ jest.mock('@/core/socket', () => ({
 jest.mock('@react-native-community/netinfo', () =>
   jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );
+
+// Push runs on every screen (the root's PushListener); with no native module the real
+// expo-notifications returns nothing usable, so screens get quiet stand-ins. Tests that check
+// push or permissions mock it themselves.
+jest.mock('expo-notifications', () => ({
+  ...jest.requireActual('expo-notifications'),
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  scheduleNotificationAsync: jest.fn(async () => 'id'),
+  getPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
+}));

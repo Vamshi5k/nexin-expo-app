@@ -1,11 +1,16 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Appearance, Linking } from 'react-native';
 
+import { useEffect } from 'react';
+
 import { checkPermission, requestPermission } from '@/core/permissions';
+import { sessionStore } from '@/core/session';
+import { useAuth } from '@/features/auth';
+import { authApi } from '@/features/auth/api/auth.api';
 import { KV_KEYS, kv } from '@/core/storage';
 import { ProfileScreen } from '@/features/profile';
 import { profileApi } from '@/features/profile/api/profile.api';
-import { syncPushToken } from '@/features/setup/utils/push';
+import { syncPushToken } from '@/features/notifications/utils/push';
 
 import { renderWithApp } from '../helpers/render';
 
@@ -20,11 +25,27 @@ jest.mock('@/core/permissions', () => ({
   checkPermission: jest.fn(),
   requestPermission: jest.fn(),
 }));
-jest.mock('@/features/setup/utils/push', () => ({ syncPushToken: jest.fn(async () => undefined) }));
+jest.mock('@/features/notifications/utils/push', () => ({
+  ...jest.requireActual('@/features/notifications/utils/push'),
+  syncPushToken: jest.fn(async () => undefined),
+}));
+jest.mock('@/features/auth/api/auth.api', () => ({
+  ...jest.requireActual('@/features/auth/api/auth.api'),
+  authApi: { ...jest.requireActual('@/features/auth/api/auth.api').authApi, getUser: jest.fn() },
+}));
 jest.mock('@/features/profile/api/profile.api', () => ({
   ...jest.requireActual('@/features/profile/api/profile.api'),
   profileApi: { getStats: jest.fn() },
 }));
+
+// Boot loads the signed-in user; the push token is sent for that account.
+const LoadUser = () => {
+  const { loadUser } = useAuth();
+  useEffect(() => {
+    void loadUser();
+  }, [loadUser]);
+  return null;
+};
 
 const check = jest.mocked(checkPermission);
 const request = jest.mocked(requestPermission);
@@ -57,7 +78,26 @@ describe('Settings & preferences', () => {
   it('Notifications off: the switch asks, then registers the push token', async () => {
     check.mockResolvedValue('denied');
     request.mockResolvedValue('granted');
-    await renderWithApp(<ProfileScreen />);
+    jest.mocked(authApi.getUser).mockResolvedValue({
+      id: '42',
+      userId: 'EV42',
+      firstName: 'Test',
+      lastName: 'User',
+      email: null,
+      phone: '9876543210',
+      isFirstLogin: false,
+      walletBalancePaise: 0,
+      isEmailVerified: false,
+      isPhoneVerified: true,
+      gst: null,
+    });
+    await sessionStore.getState().signIn('consumer', { accessToken: 'a', refreshToken: 'r' });
+    await renderWithApp(
+      <>
+        <LoadUser />
+        <ProfileScreen />
+      </>,
+    );
 
     const toggle = await screen.findByRole('switch', { name: 'Notifications' });
     await waitFor(() => expect(screen.getByText('Off · tap to turn on')).toBeTruthy());
@@ -65,7 +105,7 @@ describe('Settings & preferences', () => {
 
     await act(async () => fireEvent(toggle, 'valueChange', true));
     expect(request).toHaveBeenCalledWith('notifications');
-    expect(syncPushToken).toHaveBeenCalled();
+    await waitFor(() => expect(syncPushToken).toHaveBeenCalledWith('42'));
     expect(screen.getByRole('switch', { name: 'Notifications' })).toHaveProp('value', true);
   });
 

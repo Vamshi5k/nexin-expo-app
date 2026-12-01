@@ -15,6 +15,7 @@ import { AuthProvider, BootErrorScreen, useBoot } from '@/features/auth';
 import { RunningSessionsProvider, SocketProvider } from '@/features/charging';
 import { ClientConfigProvider } from '@/features/client-config';
 import { FleetProvider } from '@/features/fleet';
+import { configureForegroundDisplay, PushListener } from '@/features/notifications';
 
 import { ThemeProvider, useTheme } from '@/shared/theme';
 import { useBrandFonts } from '@/shared/theme/fonts';
@@ -25,6 +26,7 @@ import { AppToaster } from '@/shared/utils/toast';
 
 void SplashScreen.preventAutoHideAsync();
 configureReachability();
+configureForegroundDisplay();
 
 export default function RootLayout() {
   const fonts = useBrandFonts();
@@ -82,6 +84,7 @@ function AppShell() {
         />
       )}
       {loading ? null : <AppUpdatePrompt />}
+      {loading ? null : <PushListener />}
       <AppOfflineScreen />
       <AppPermissionDialog />
       <AppToaster />

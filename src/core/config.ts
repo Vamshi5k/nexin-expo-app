@@ -64,4 +64,10 @@ const mapsExtra = MapsExtraSchema.parse(readExtra().maps);
 export const googleMapsOnIos = mapsExtra.googleOnIos;
 export const googleMapsOnAndroid = mapsExtra.googleOnAndroid;
 
+// Push needs Firebase files for this build's app id (app.config.ts); without them it is off.
+export const pushEnabled = z
+  .object({ enabled: z.boolean() })
+  .catch({ enabled: false })
+  .parse(readExtra().push).enabled;
+
 export type { BrandConfig, ConnectorStatus } from '@brand/schema';
