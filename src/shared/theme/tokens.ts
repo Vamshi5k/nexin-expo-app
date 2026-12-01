@@ -110,8 +110,12 @@ export const motion = {
   sheetSpring: { damping: 80, stiffness: 500, overshootClamping: true },
   durationFast: 200,
   duration: 260,
-  durationSlow: 520,
-  stagger: 70,
+  durationSlow: 300,
+  stagger: 40,
+  // Entrances past this step start together, so a long screen settles quickly.
+  maxStaggerSteps: 5,
+  // Only the first screenful of a list rises in; rows mounted later by scrolling just appear.
+  listAnimatedRows: 6,
   pressedScale: 0.97,
   pressedOpacity: 0.7,
 } as const;

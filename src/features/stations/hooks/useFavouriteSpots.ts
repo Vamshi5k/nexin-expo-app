@@ -18,6 +18,7 @@ import {
 import type { FavouriteStation } from '../types/stations.types';
 import { distanceKm } from '../utils/geo';
 import { hasMorePages } from '../utils/list';
+import { prefetchStation, toStationSeed } from '../utils/stationCache';
 
 type Extra = { key: string; items: FavouriteStation[]; page: number; hasMore: boolean };
 
@@ -134,8 +135,10 @@ export const useFavouriteSpots = () => {
     refresh: () => void refresh(),
     retry: () => void refetch(),
     remove: (station: FavouriteStation) => void remove(station),
-    open: (station: FavouriteStation) =>
-      router.push({ pathname: '/(app)/station/[stationId]', params: { stationId: station.id } }),
+    open: (station: FavouriteStation) => {
+      prefetchStation(station.id, toStationSeed(station));
+      router.push({ pathname: '/(app)/station/[stationId]', params: { stationId: station.id } });
+    },
     directions: (station: FavouriteStation) => {
       if (station.coordinates) openStationDirections(station.coordinates);
     },

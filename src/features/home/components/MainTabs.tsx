@@ -12,7 +12,12 @@ const MainTabs = () => {
   return (
     <Tabs
       tabBar={props => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: t.colors.bg } }}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: t.colors.bg },
+        // Hidden tabs (the map above all) stop re-rendering on live updates.
+        freezeOnBlur: true,
+      }}
     >
       <Tabs.Screen name="home" options={{ title: TAB_LABELS.map }} />
       <Tabs.Screen name="stations" options={{ title: TAB_LABELS.stations }} />

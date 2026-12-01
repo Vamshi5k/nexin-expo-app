@@ -31,7 +31,11 @@ jest.mock('expo-location', () => ({
 }));
 jest.mock('@/features/stations/api/stations.api', () => ({
   ...jest.requireActual('@/features/stations/api/stations.api'),
-  stationsApi: { getFavourites: jest.fn(), setFavourite: jest.fn(async () => undefined) },
+  stationsApi: {
+    getFavourites: jest.fn(),
+    setFavourite: jest.fn(async () => undefined),
+    getDetails: jest.fn(() => new Promise(() => undefined)),
+  },
 }));
 
 const api = jest.mocked(stationsApi);

@@ -17,7 +17,7 @@ import FavouriteCard from '../components/FavouriteCard';
 
 import { useTheme } from '@/shared/theme';
 
-import { riseIn } from '@/shared/utils/motion';
+import { listRiseIn } from '@/shared/utils/motion';
 
 import {
   FAVOURITES_COPY,
@@ -89,7 +89,7 @@ const FavouriteSpotsScreen = () => {
         data={spots.stations}
         keyExtractor={station => station.id}
         renderItem={({ item, index }) => (
-          <Animated.View entering={riseIn(Math.min(index, 6) + 1)}>
+          <Animated.View entering={listRiseIn(index + 1)}>
             <FavouriteCard
               station={item}
               onPress={() => spots.open(item)}
