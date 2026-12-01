@@ -20,7 +20,9 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
   useFocusEffect: (effect: () => void | (() => void)) =>
     jest.requireActual('react').useEffect(effect, [effect]),
+  useNavigation: () => mockNavigation,
 }));
+const mockNavigation = { setOptions: jest.fn() };
 jest.mock('expo-linking', () => ({ createURL: (path: string) => `cruzeev://${path}` }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 // A plain view that keeps onError, so a test can make one photo fail to load.

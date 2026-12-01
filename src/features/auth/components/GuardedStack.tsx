@@ -25,6 +25,7 @@ const GuardedStack = ({ group }: GuardedStackProps) => {
         animation: group === 'auth' || Platform.OS === 'android' ? 'ios_from_right' : 'default',
         // Screens under the top one stop re-rendering until they come back.
         freezeOnBlur: true,
+        statusBarStyle: t.scheme === 'dark' ? 'light' : 'dark',
         contentStyle: group === 'auth' ? { backgroundColor: t.colors.bg } : undefined,
       }}
     />

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import type { BarcodeScanningResult } from 'expo-camera';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 
 import { useTheme } from '@/shared/theme';
@@ -24,6 +24,13 @@ export const useQrScanner = () => {
   const page = t.scheme === 'dark' ? 'light' : 'dark';
 
   // The camera and torch stop whenever the screen is covered or closed.
+  const navigation = useNavigation();
+
+  // Light on the camera: iOS reads it from the screen's options.
+  useEffect(() => {
+    navigation.setOptions({ statusBarStyle: 'light' });
+  }, [navigation]);
+
   useFocusEffect(
     useCallback(() => {
       setFocused(true);

@@ -26,8 +26,10 @@ jest.mock('expo-router', () => {
         mockFocus.blur = () => cleanup?.();
         return cleanup;
       }, [effect]),
+    useNavigation: () => mockNavigation,
   };
 });
+const mockNavigation = { setOptions: jest.fn() };
 jest.mock('expo-camera', () => {
   const { View } = jest.requireActual('react-native');
   return {
