@@ -175,6 +175,7 @@ export const chargerIdLabel = (id: string) => `Charger ID ${id}`;
 export const connectorBusy = (status: string) => `Connector is currently ${status}`;
 
 export const pageLabel = (page: number, total: number) => `Photo ${page} of ${total}`;
+export const moreCells = (count: number) => `+${count}`;
 export const pad2 = (value: number) => String(value).padStart(2, '0');
 export const routeLabel = (distance: string, eta: string | null) =>
   eta ? `${distance} · ${eta} drive` : distance;
