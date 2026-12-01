@@ -38,8 +38,8 @@ const brandConfig = {
     Unknown: '#9E9E9E',
   },
 
-  // Follows the phone until the driver picks Light or Dark in Profile.
-  appearance: 'system',
+  // Light until the driver picks System or Dark in Profile.
+  appearance: 'light',
   mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#FFFFFF' },
   // darkBackgroundColor is the dark theme's bg (src/shared/theme/palette.ts) for primary #00C8D0.
