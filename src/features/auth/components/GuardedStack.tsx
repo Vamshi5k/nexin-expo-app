@@ -4,6 +4,8 @@ import { Redirect, Stack } from 'expo-router';
 
 import { useTheme } from '@/shared/theme';
 
+import { screenStatusBar } from '@/shared/utils/statusBar';
+
 import { useRouteGuard } from '../hooks/useRouteGuard';
 import type { RouteGroup } from '../types/auth.types';
 
@@ -25,7 +27,7 @@ const GuardedStack = ({ group }: GuardedStackProps) => {
         animation: group === 'auth' || Platform.OS === 'android' ? 'ios_from_right' : 'default',
         // Screens under the top one stop re-rendering until they come back.
         freezeOnBlur: true,
-        statusBarStyle: t.scheme === 'dark' ? 'light' : 'dark',
+        ...screenStatusBar(t.scheme === 'dark' ? 'light' : 'dark'),
         contentStyle: group === 'auth' ? { backgroundColor: t.colors.bg } : undefined,
       }}
     />

@@ -8,6 +8,7 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useTheme } from '@/shared/theme';
 
 import { haptics } from '@/shared/utils/haptics';
+import { screenStatusBar } from '@/shared/utils/statusBar';
 
 import { CHARGING_HREF, SCAN_SOURCE } from '../constants/charging.constants';
 import { parseChargerQr } from '../utils/qr';
@@ -28,7 +29,7 @@ export const useQrScanner = () => {
 
   // Light on the camera: iOS reads it from the screen's options.
   useEffect(() => {
-    navigation.setOptions({ statusBarStyle: 'light' });
+    navigation.setOptions(screenStatusBar('light'));
   }, [navigation]);
 
   useFocusEffect(

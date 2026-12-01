@@ -22,6 +22,7 @@ import { useBrandFonts } from '@/shared/theme/fonts';
 
 import { log } from '@/core/log';
 import { configureReachability } from '@/core/network';
+import { screenStatusBar } from '@/shared/utils/statusBar';
 import { AppToaster } from '@/shared/utils/toast';
 
 void SplashScreen.preventAutoHideAsync();
@@ -79,7 +80,7 @@ function AppShell() {
             contentStyle: { backgroundColor: t.colors.bg },
             // iOS lets each screen own the status bar; without this it follows the phone's
             // dark mode, white on a light app.
-            statusBarStyle: t.scheme === 'dark' ? 'light' : 'dark',
+            ...screenStatusBar(t.scheme === 'dark' ? 'light' : 'dark'),
           }}
         />
       )}

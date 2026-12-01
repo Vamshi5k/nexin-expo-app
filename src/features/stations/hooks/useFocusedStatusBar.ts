@@ -5,6 +5,8 @@ import { setStatusBarStyle } from 'expo-status-bar';
 
 import { useTheme } from '@/shared/theme';
 
+import { screenStatusBar } from '@/shared/utils/statusBar';
+
 // A <StatusBar> here stayed in force under the screens pushed on top, so it is set on focus.
 // iOS takes it from the screen's options, Android from the status bar module.
 export const useFocusedStatusBar = (overPhoto: boolean) => {
@@ -14,7 +16,7 @@ export const useFocusedStatusBar = (overPhoto: boolean) => {
   const style = overPhoto ? 'light' : page;
 
   useEffect(() => {
-    navigation.setOptions({ statusBarStyle: style });
+    navigation.setOptions(screenStatusBar(style));
   }, [navigation, style]);
 
   useFocusEffect(
