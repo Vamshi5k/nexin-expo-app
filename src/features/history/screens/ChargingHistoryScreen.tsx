@@ -19,7 +19,7 @@ import SessionCard from '../components/SessionCard';
 import { useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
-import { riseIn } from '@/shared/utils/motion';
+import { listRiseIn } from '@/shared/utils/motion';
 
 import { HISTORY_COPY, HISTORY_HREF, HISTORY_TABS } from '../constants/history.constants';
 import { useChargingHistory } from '../hooks/useChargingHistory';
@@ -72,7 +72,8 @@ const ChargingHistoryScreen = ({ initialTab = 'all' }: ChargingHistoryScreenProp
         />
       );
     }
-    return history.groups.map((group, groupIndex) => (
+    let row = 0;
+    return history.groups.map(group => (
       <View key={group.key} style={{ gap: t.space[2] }}>
         {group.date ? (
           <AppText
@@ -84,8 +85,8 @@ const ChargingHistoryScreen = ({ initialTab = 'all' }: ChargingHistoryScreenProp
             {formatMonth(group.date, brand.locale)}
           </AppText>
         ) : null}
-        {group.sessions.map((session, index) => (
-          <Animated.View key={session.id} entering={riseIn(groupIndex + index + 1)}>
+        {group.sessions.map(session => (
+          <Animated.View key={session.id} entering={listRiseIn(++row)}>
             <SessionCard session={session} onPress={() => history.open(session)} />
           </Animated.View>
         ))}

@@ -9,7 +9,7 @@ import TransactionRow from './TransactionRow';
 
 import { useTheme } from '@/shared/theme';
 
-import { riseIn } from '@/shared/utils/motion';
+import { listRiseIn } from '@/shared/utils/motion';
 
 import type { WalletTransaction } from '../types/wallet.types';
 
@@ -41,7 +41,7 @@ const TransactionList = ({ transactions, stagger = 0 }: TransactionListProps) =>
           {index > 0 ? (
             <View style={{ height: t.layout.hairline, backgroundColor: t.colors.border }} />
           ) : null}
-          <Animated.View entering={riseIn(stagger + Math.min(index, 6))}>
+          <Animated.View entering={listRiseIn(stagger + index)}>
             <TransactionRow transaction={tx} />
           </Animated.View>
         </Fragment>

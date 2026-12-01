@@ -21,13 +21,9 @@ import StationsHeaderArt from '../components/StationsHeaderArt';
 import { useTheme } from '@/shared/theme';
 
 import { getErrorMessage } from '@/core/api';
-import { dropIn, riseIn } from '@/shared/utils/motion';
+import { dropIn, listRiseIn, riseIn } from '@/shared/utils/motion';
 
-import {
-  LIST_COPY,
-  LOAD_MORE_THRESHOLD,
-  STATIONS_PAGE_SIZE,
-} from '../constants/stations.constants';
+import { LIST_COPY, LOAD_MORE_THRESHOLD } from '../constants/stations.constants';
 import { useStationList } from '../hooks/useStationList';
 
 type StationsScreenProps = {
@@ -142,7 +138,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
         data={list.state === 'ready' ? list.stations : []}
         keyExtractor={station => station.id}
         renderItem={({ item, index }) => (
-          <Animated.View entering={riseIn(index % STATIONS_PAGE_SIZE)}>
+          <Animated.View entering={listRiseIn(index)}>
             <StationListCard
               station={item}
               favourite={list.isFavourite(item.id)}

@@ -57,6 +57,7 @@ jest.mock('@/features/stations/api/stations.api', () => ({
     getNearby: jest.fn(),
     getFavouriteIds: jest.fn(async () => []),
     setFavourite: jest.fn(async () => undefined),
+    getDetails: jest.fn(() => new Promise(() => undefined)),
   },
 }));
 

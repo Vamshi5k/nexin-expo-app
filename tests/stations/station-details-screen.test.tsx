@@ -6,6 +6,11 @@ import { Linking } from 'react-native';
 import { StationDetailsScreen } from '@/features/stations';
 import { stationsApi, toStationDetails } from '@/features/stations/api/stations.api';
 import type { StationDetails } from '@/features/stations/types/stations.types';
+import {
+  clearStationCache,
+  prefetchStation,
+  toStationSeed,
+} from '@/features/stations/utils/stationCache';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
@@ -89,6 +94,7 @@ const renderStation = async (station: StationDetails = STATION) => {
 describe('StationDetailsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clearStationCache();
     getFavouriteIds.mockResolvedValue([]);
     setFavourite.mockResolvedValue(undefined);
   });
@@ -256,5 +262,67 @@ describe('StationDetailsScreen', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Retry' })));
     expect(await screen.findByRole('header', { name: 'Hub One' })).toBeTruthy();
     expect(getDetails).toHaveBeenCalledTimes(2);
+  });
+
+  describe('opening fast', () => {
+    const CARD = {
+      id: '9',
+      name: 'Hub One',
+      address: 'MG Road',
+      latitude: 17.4,
+      longitude: 78.3,
+      distanceKm: 2,
+      availableConnectors: 1,
+      totalConnectors: 2,
+      connectorTypes: ['CCS2'],
+      maxPowerKw: 60,
+      pricePerKwhPaise: 1800,
+      status: 'available' as const,
+    };
+
+    it("shows the tapped card's name at once and the chargers when they land", async () => {
+      let land: (station: StationDetails) => void = () => undefined;
+      getDetails.mockReturnValue(new Promise(resolve => (land = resolve)));
+
+      prefetchStation('9', toStationSeed(CARD));
+      await renderWithApp(<StationDetailsScreen stationId="9" />);
+
+      expect(screen.getByRole('header', { name: 'Hub One' })).toBeTruthy();
+      expect(screen.getByTestId('station-details-partial')).toBeTruthy();
+      expect(screen.queryByTestId('station-details-loading')).toBeNull();
+      // The press started the request; the screen joined it instead of sending another.
+      expect(getDetails).toHaveBeenCalledTimes(1);
+
+      await act(async () => land(STATION));
+      expect(await screen.findByText('CRZ_01')).toBeTruthy();
+      expect(screen.queryByTestId('station-details-partial')).toBeNull();
+    });
+
+    it('a station seen before reopens at once and refreshes behind', async () => {
+      await renderStation();
+      await screen.unmount();
+
+      let land: (station: StationDetails) => void = () => undefined;
+      getDetails.mockReturnValue(new Promise(resolve => (land = resolve)));
+      await renderWithApp(<StationDetailsScreen stationId="9" />);
+
+      expect(screen.getByText('CRZ_01')).toBeTruthy();
+      expect(getDetails).toHaveBeenCalledTimes(2);
+      await act(async () => land(STATION));
+    });
+
+    it('the card stays up when the rest fails, with Retry below it', async () => {
+      getDetails
+        .mockRejectedValueOnce(new Error('down'))
+        .mockRejectedValueOnce(new Error('down'))
+        .mockResolvedValue(STATION);
+      prefetchStation('9', toStationSeed(CARD));
+      await renderWithApp(<StationDetailsScreen stationId="9" />);
+
+      expect(await screen.findByText("Couldn't load this station")).toBeTruthy();
+      expect(screen.getByRole('header', { name: 'Hub One' })).toBeTruthy();
+      await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Retry' })));
+      expect(await screen.findByText('CRZ_01')).toBeTruthy();
+    });
   });
 });

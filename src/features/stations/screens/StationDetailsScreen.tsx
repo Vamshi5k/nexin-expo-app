@@ -212,7 +212,19 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
           }}
         >
           <Animated.View key={tab} entering={riseIn(0)} style={{ gap: t.space[2] }}>
-            {tab === 'chargers' ? (
+            {details.partialError ? (
+              <AppErrorState
+                title={DETAILS_COPY.loadError}
+                message={getErrorMessage(details.partialError)}
+                onRetry={details.retry}
+                retryLabel={DETAILS_COPY.retry}
+              />
+            ) : details.partial ? (
+              <View testID="station-details-partial" style={{ gap: t.space[2] }}>
+                <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
+                <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
+              </View>
+            ) : tab === 'chargers' ? (
               details.chargers.length ? (
                 <>
                   {details.chargers.some(charger => freeConnectors(charger) > 0) ? (

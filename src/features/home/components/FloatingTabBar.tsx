@@ -1,9 +1,15 @@
-import { useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { router } from 'expo-router';
 import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/tabs';
 import { EvCharger, Map, ScanLine, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppGlass, AppPressable, AppText } from '@/shared/components';
@@ -27,6 +33,31 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
   const reportHeight = useContext(BottomTabBarHeightCallbackContext);
   // Tab: nav icon + caption label + breathing room; the scan circle uses the large button height.
   const barHeight = t.space[12] + t.space[5];
+  const reduceMotion = useReducedMotion();
+  // Every slot is the same width, so the highlight sits at index x slot; it slides there on the
+  // UI thread, smooth even while the new tab is still mounting.
+  const [slot, setSlot] = useState(0);
+  const x = useSharedValue(0);
+  const placed = useSharedValue(false);
+
+  useEffect(() => {
+    if (!slot) return;
+
+    const target = state.index * slot;
+    if (!placed.value || reduceMotion) {
+      x.set(target);
+      placed.set(true);
+      return;
+    }
+    x.set(withSpring(target, t.motion.tabSpring));
+  }, [slot, state.index, reduceMotion, x, placed, t.motion.tabSpring]);
+
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
+  const onBarLayout = (event: LayoutChangeEvent) => {
+    const inner = event.nativeEvent.layout.width - t.space[1] * 2;
+    setSlot(inner / state.routes.length);
+  };
 
   return (
     <View
@@ -42,6 +73,25 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
         radius={t.radius.pill}
         style={[styles.bar, { height: barHeight, padding: t.space[1] }]}
       >
+        <View onLayout={onBarLayout} style={StyleSheet.absoluteFill} pointerEvents="none">
+          {slot ? (
+            <Animated.View
+              testID="tab-highlight"
+              style={[
+                styles.pill,
+                {
+                  top: t.space[1],
+                  bottom: t.space[1],
+                  left: t.space[1],
+                  width: slot,
+                  borderRadius: t.radius.pill,
+                  backgroundColor: t.colors.accentSoft,
+                },
+                pill,
+              ]}
+            />
+          ) : null}
+        </View>
         {state.routes.map((route, index) => {
           if (route.name === SCAN_ROUTE) {
             return (
@@ -93,13 +143,7 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
-              style={[
-                styles.item,
-                {
-                  borderRadius: t.radius.pill,
-                  backgroundColor: focused ? t.colors.accentSoft : 'transparent',
-                },
-              ]}
+              style={[styles.item, { borderRadius: t.radius.pill }]}
             >
               <Icon color={color} size={t.icon.nav} strokeWidth={t.icon.stroke} />
               <AppText
@@ -136,6 +180,9 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pill: {
+    position: 'absolute',
   },
   scan: {
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { Redirect, Stack } from 'expo-router';
 
@@ -20,7 +20,11 @@ const GuardedStack = ({ group }: GuardedStackProps) => {
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: group === 'auth' ? 'ios_from_right' : 'default',
+        // One native slide everywhere; Android's own default (fade and scale) stutters on
+        // mid-range phones.
+        animation: group === 'auth' || Platform.OS === 'android' ? 'ios_from_right' : 'default',
+        // Screens under the top one stop re-rendering until they come back.
+        freezeOnBlur: true,
         contentStyle: group === 'auth' ? { backgroundColor: t.colors.bg } : undefined,
       }}
     />

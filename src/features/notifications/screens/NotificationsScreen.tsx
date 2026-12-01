@@ -20,7 +20,7 @@ import NotificationCard from '../components/NotificationCard';
 import { useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
-import { riseIn } from '@/shared/utils/motion';
+import { listRiseIn } from '@/shared/utils/motion';
 
 import {
   KIND_LABEL,
@@ -109,6 +109,7 @@ const NotificationsScreen = () => {
         />
       );
     }
+    let row = 0;
     return list.groups.map((group, groupIndex) => (
       <View key={group.key} style={{ gap: t.space[2] }}>
         {dayLabel(group) ? (
@@ -121,8 +122,8 @@ const NotificationsScreen = () => {
             {dayLabel(group)}
           </AppText>
         ) : null}
-        {group.items.map((item, index) => (
-          <Animated.View key={item.id} entering={riseIn(Math.min(groupIndex + index, 6) + 1)}>
+        {group.items.map(item => (
+          <Animated.View key={item.id} entering={listRiseIn(++row)}>
             <NotificationCard
               item={item}
               when={formatWhen(item.createdAt, now, brand.locale, NOTIFICATIONS_COPY)}

@@ -16,6 +16,7 @@ import { stationsApi } from '../api/stations.api';
 import { LIST_COPY, SEARCH_DEBOUNCE_MS, STATIONS_PAGE_SIZE } from '../constants/stations.constants';
 import type { Coordinates, NearbyStation } from '../types/stations.types';
 import { appendPage, hasMorePages } from '../utils/list';
+import { prefetchStation, toStationSeed } from '../utils/stationCache';
 
 // Pages after the first, kept per search so a new search starts clean.
 type MorePages = {
@@ -148,7 +149,10 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     isFavourite: favourites.isFavourite,
     toggleFavourite: favourites.toggleFavourite,
     openDirections: openStationDirections,
-    openStation: (stationId: string) =>
-      router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } }),
+    openStation: (stationId: string) => {
+      const card = stations.find(station => station.id === stationId);
+      prefetchStation(stationId, card ? toStationSeed(card) : null);
+      router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } });
+    },
   };
 };

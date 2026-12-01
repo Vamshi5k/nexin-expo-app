@@ -106,12 +106,18 @@ export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
 export const motion = {
   spring: { damping: 20, stiffness: 220, mass: 1 },
   springSnappy: { damping: 16, stiffness: 320, mass: 0.8 },
+  // The tab bar highlight: quick, no overshoot past the next tab.
+  tabSpring: { damping: 26, stiffness: 340, mass: 0.7, overshootClamping: true },
   // Bottom sheets: critically damped, settles cleanly with no overshoot.
   sheetSpring: { damping: 80, stiffness: 500, overshootClamping: true },
   durationFast: 200,
   duration: 260,
-  durationSlow: 520,
-  stagger: 70,
+  durationSlow: 300,
+  stagger: 40,
+  // Entrances past this step start together, so a long screen settles quickly.
+  maxStaggerSteps: 5,
+  // Only the first screenful of a list rises in; rows mounted later by scrolling just appear.
+  listAnimatedRows: 6,
   pressedScale: 0.97,
   pressedOpacity: 0.7,
 } as const;
