@@ -21,6 +21,16 @@ const GLOW = 0.14;
 // Busy connectors keep their status colour, quieter than the free and charging ones.
 const BUSY = 0.45;
 
+type Grid = { size: number; gap: number; columns: number };
+
+// Squares shrink and pack tighter as connectors grow, so even a big station stays a few rows.
+function squareGrid(count: number, space: { 1: number; 2: number; 3: number }): Grid {
+  const s1 = space[1];
+  if (count <= 8) return { size: space[3], gap: s1, columns: 4 };
+  if (count <= 24) return { size: space[2], gap: s1 / 2, columns: 8 };
+  return { size: s1 + s1 / 2, gap: s1 / 2, columns: 12 };
+}
+
 type StationSummaryProps = {
   station: StationDetails;
   distance: number | null;
@@ -80,7 +90,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
     charger.pricePerKwhPaise !== null ? [charger.pricePerKwhPaise] : [],
   );
   const glow = free ? t.colors.success : t.colors.danger;
-  const square = t.space[3];
+  const grid = squareGrid(connectors.length, t.space);
 
   return (
     <View style={{ gap: t.space[2] }}>
@@ -141,7 +151,12 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
               </AppText>
             </View>
           </View>
-          <View style={[styles.wrap, { gap: t.space[1], maxWidth: (square + t.space[1]) * 4 }]}>
+          <View
+            style={[
+              styles.wrap,
+              { gap: grid.gap, maxWidth: (grid.size + grid.gap) * grid.columns },
+            ]}
+          >
             {connectors.map(connector => {
               const color = t.colors.status.connector[connector.state].main;
               const lit = canStartCharging(connector.state) || connector.state === 'charging';
@@ -151,12 +166,12 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                   accessible={false}
                   style={[
                     {
-                      width: square,
-                      height: square,
-                      borderRadius: t.space[1],
+                      width: grid.size,
+                      height: grid.size,
+                      borderRadius: grid.size / 3,
                       backgroundColor: lit ? color : withAlpha(color, BUSY),
                     },
-                    lit ? { boxShadow: `0 0 6px ${withAlpha(color, 0.6)}` } : null,
+                    lit ? { boxShadow: `0 0 ${grid.size / 2}px ${withAlpha(color, 0.6)}` } : null,
                   ]}
                 />
               );

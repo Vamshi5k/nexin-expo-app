@@ -146,7 +146,7 @@ export const DETAILS_COPY = {
   connectorCount: 'Connectors',
   connectorType: 'Connector type',
   connectorsFree: 'Connectors free',
-  price: 'Price',
+  price: 'Starting Price',
   route: 'Route',
   mapPreview: 'Map preview, opens directions',
   copy: 'Copy',
