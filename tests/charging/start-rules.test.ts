@@ -70,8 +70,8 @@ describe('toStartedSessionId', () => {
 describe('START_CHARGING_ENABLED', () => {
   it.each([
     ['development', true],
-    ['staging', false],
-    ['production', false],
+    ['staging', true],
+    ['production', true],
   ])('%s -> %s', (appEnv, enabled) => {
     jest.isolateModules(() => {
       jest.doMock('@/core/config', () => ({ APP_ENV: appEnv }));
