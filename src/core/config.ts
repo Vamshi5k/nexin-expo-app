@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { z } from 'zod';
 
+import { isExpoGo } from '@/core/storage';
 import { APP_ENVS, type AppEnv } from '@brand/env';
 import brandMapStyle from '@brand/map-style.json';
 import { parseBrand, type BrandConfig } from '@brand/schema';
@@ -61,7 +62,8 @@ const MapsExtraSchema = z
 const mapsExtra = MapsExtraSchema.parse(readExtra().maps);
 
 // Google Maps on iOS needs its own key; without it iOS uses Apple Maps (no custom style).
-export const googleMapsOnIos = mapsExtra.googleOnIos;
+// Expo Go on iOS ships without the Google Maps SDK, so it falls back to Apple Maps too.
+export const googleMapsOnIos = mapsExtra.googleOnIos && !isExpoGo;
 export const googleMapsOnAndroid = mapsExtra.googleOnAndroid;
 
 // Push needs Firebase files for this build's app id (app.config.ts); without them it is off.
