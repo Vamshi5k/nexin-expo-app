@@ -1,51 +1,64 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowDownLeft, PlugZap } from 'lucide-react-native';
+import { ArrowDownLeft, Zap } from 'lucide-react-native';
 
 import { AppText } from '@/shared/components';
 
 import { useTheme } from '@/shared/theme';
 
 import type { WalletTransaction } from '../types/wallet.types';
-import { signedAmount, transactionDate, transactionTitle } from '../utils/transactions';
+import {
+  recentStamp,
+  signedAmount,
+  transactionDate,
+  transactionTitle,
+} from '../utils/transactions';
 
 type TransactionRowProps = {
   transaction: WalletTransaction;
+  // "Today, 4:05 pm" on the Wallet tab; History, grouped by month, shows the full date.
+  recent?: boolean;
 };
 
-// One wallet movement: a tinted icon tile (money in, or a charge), title and date, and the
-// signed amount in green or red.
-const TransactionRow = ({ transaction }: TransactionRowProps) => {
+// One wallet movement: a round icon (money in, or a charge), title over the date, and the
+// signed amount: money in green, money out red.
+const TransactionRow = ({ transaction, recent = false }: TransactionRowProps) => {
   const t = useTheme();
   const credit = transaction.type === 'credit';
-  const Icon = credit ? ArrowDownLeft : PlugZap;
+  const Icon = credit ? ArrowDownLeft : Zap;
   const title = transactionTitle(transaction);
   const amount = signedAmount(transaction);
   const date = transactionDate(transaction.createdAt);
+  const shownDate = recent ? recentStamp(transaction.createdAt) : date;
 
   return (
     <View
       accessible
       accessibilityLabel={`${title}, ${amount}${date ? `, ${date}` : ''}`}
-      style={[styles.row, { gap: t.space[3], paddingVertical: t.space[3] }]}
+      style={[
+        styles.row,
+        { gap: t.space[2] + t.space[1] / 2, paddingVertical: t.space[2] + t.space[1] / 2 },
+      ]}
     >
       <View
         style={[
           styles.center,
           {
-            width: t.space[10],
-            height: t.space[10],
-            borderRadius: t.radius.control,
+            width: t.space[8],
+            height: t.space[8],
+            borderRadius: t.radius.pill,
             backgroundColor: credit ? t.colors.successSoft : t.colors.dangerSoft,
           },
         ]}
       >
         <Icon
           color={credit ? t.colors.successText : t.colors.dangerText}
-          size={t.icon.meta}
+          fill={credit ? 'none' : t.colors.dangerText}
+          size={t.icon.meta - 2}
           strokeWidth={t.icon.stroke}
         />
       </View>
+
       <View style={styles.grow}>
         <AppText
           variant="subhead"
@@ -54,12 +67,13 @@ const TransactionRow = ({ transaction }: TransactionRowProps) => {
         >
           {title}
         </AppText>
-        {date ? (
-          <AppText variant="caption" tone="secondary" numberOfLines={1}>
-            {date}
+        {shownDate ? (
+          <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
+            {shownDate}
           </AppText>
         ) : null}
       </View>
+
       <AppText
         variant="subhead"
         tabular

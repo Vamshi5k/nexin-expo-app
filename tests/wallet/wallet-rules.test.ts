@@ -11,8 +11,10 @@ import {
   totalCreditsPaise,
 } from '@/features/wallet/utils/amount';
 import {
+  dayLabel,
   filterTransactions,
   groupByMonth,
+  recentStamp,
   signedAmount,
   transactionTitle,
 } from '@/features/wallet/utils/transactions';
@@ -122,5 +124,16 @@ describe('transaction display', () => {
     const sections = groupByMonth(list);
     expect(sections).toHaveLength(2);
     expect(sections[0]!.data.map(t => t.id)).toEqual(['a', 'b']);
+  });
+
+  it('recent rows say Today or Yesterday, then the date (with the year only if older)', () => {
+    const now = new Date(2026, 11, 2, 15, 0).getTime();
+    const at = (y: number, m: number, d: number) => new Date(y, m, d, 9, 5).toISOString();
+    expect(dayLabel(at(2026, 11, 2), now)).toBe('Today');
+    expect(dayLabel(at(2026, 11, 1), now)).toBe('Yesterday');
+    expect(dayLabel(at(2026, 10, 28), now)).not.toMatch(/2026/);
+    expect(dayLabel(at(2025, 10, 28), now)).toMatch(/2025/);
+    expect(recentStamp(at(2026, 11, 2), now)).toMatch(/^Today, 9:05/);
+    expect(recentStamp(null, now)).toBe('');
   });
 });

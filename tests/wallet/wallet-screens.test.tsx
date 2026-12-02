@@ -93,7 +93,7 @@ describe('WalletScreen', () => {
     expect(await screen.findByLabelText(/^Wallet Recharge, \+ ₹500, 12 Nov 2026, /)).toBeTruthy();
     expect(screen.getByText('Charging - Hub')).toBeTruthy();
     await waitFor(() => expect(screen.getByLabelText('Available Balance ₹1,250.50')).toBeTruthy());
-    expect(getTransactions).toHaveBeenCalledWith(1, 10);
+    expect(getTransactions).toHaveBeenCalledWith(1, 5);
 
     await fireEvent.press(screen.getByRole('link', { name: 'See All' }));
     expect(router.push).toHaveBeenCalledWith('/(app)/wallet/history');

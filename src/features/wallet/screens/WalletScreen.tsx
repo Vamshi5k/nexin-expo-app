@@ -18,7 +18,7 @@ import { riseIn } from '@/shared/utils/motion';
 import { WALLET_COPY } from '../constants/wallet.constants';
 import { useWallet } from '../hooks/useWallet';
 
-const SKELETON_ROWS = 4;
+const SKELETON_ROWS = 5;
 
 // Wallet tab (BLUEPRINT D1): title, the balance card with Add Money, then recent transactions.
 const WalletScreen = () => {

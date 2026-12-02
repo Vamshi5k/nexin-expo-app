@@ -33,6 +33,29 @@ export function transactionDate(iso: string | null): string {
   return `${day}, ${time}`;
 }
 
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+const DAY_MS = 86_400_000;
+
+// "Today", "Yesterday", "28 Nov", or "28 Nov 2025" for another year.
+export function dayLabel(iso: string | null, now: number = Date.now()): string {
+  const date = validDate(iso);
+  if (!date) return '';
+
+  const today = new Date(now);
+  const days = Math.round((startOfDay(today) - startOfDay(date)) / DAY_MS);
+  if (days === 0) return WALLET_COPY.today;
+  if (days === 1) return WALLET_COPY.yesterday;
+
+  const sameYear = date.getFullYear() === today.getFullYear();
+  return date.toLocaleDateString(brand.locale, {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+}
+
 // "November 2026": the history list's section headers.
 export function monthLabel(iso: string | null): string {
   const date = validDate(iso);
@@ -44,19 +67,34 @@ export function monthLabel(iso: string | null): string {
 export const filterTransactions = (list: WalletTransaction[], filter: TransactionFilter) =>
   filter === 'all' ? list : list.filter(tx => tx.type === filter);
 
-export type MonthSection = { title: string; data: WalletTransaction[] };
+export type TransactionSection = { title: string; data: WalletTransaction[] };
 
-// Groups newest-first transactions into month sections, keeping their order.
-export function groupByMonth(list: WalletTransaction[]): MonthSection[] {
-  const sections: MonthSection[] = [];
+// "Today, 4:05 pm", "Yesterday, 1:12 pm", "28 Nov, 9:00 am": the Wallet tab's recent rows.
+export function recentStamp(iso: string | null, now: number = Date.now()): string {
+  const date = validDate(iso);
+  if (!date) return '';
+
+  const time = date.toLocaleTimeString(brand.locale, { hour: 'numeric', minute: '2-digit' });
+  return `${dayLabel(iso, now)}, ${time}`;
+}
+
+// Groups newest-first transactions under a label, keeping their order.
+function groupBy(
+  list: WalletTransaction[],
+  label: (tx: WalletTransaction) => string,
+): TransactionSection[] {
+  const sections: TransactionSection[] = [];
   for (const tx of list) {
-    const title = monthLabel(tx.createdAt);
+    const title = label(tx);
     const last = sections.at(-1);
     if (last && last.title === title) last.data.push(tx);
     else sections.push({ title, data: [tx] });
   }
   return sections;
 }
+
+export const groupByMonth = (list: WalletTransaction[]) =>
+  groupBy(list, tx => monthLabel(tx.createdAt));
 
 // Appends the next page, skipping rows already shown.
 export function appendTransactions(current: WalletTransaction[], next: WalletTransaction[]) {

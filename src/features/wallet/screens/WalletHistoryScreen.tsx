@@ -98,7 +98,7 @@ const WalletHistoryScreen = () => {
           <View
             style={[
               {
-                paddingHorizontal: t.space[4],
+                paddingHorizontal: t.space[3],
                 backgroundColor: t.colors.surfaceRaised,
                 borderColor: t.colors.border,
                 borderLeftWidth: t.layout.hairline,
@@ -112,7 +112,13 @@ const WalletHistoryScreen = () => {
             ]}
           >
             {index > 0 ? (
-              <View style={{ height: t.layout.hairline, backgroundColor: t.colors.border }} />
+              <View
+                style={{
+                  height: t.layout.hairline,
+                  marginLeft: t.space[8] + t.space[2] + t.space[1] / 2,
+                  backgroundColor: t.colors.border,
+                }}
+              />
             ) : null}
             <TransactionRow transaction={item} />
           </View>

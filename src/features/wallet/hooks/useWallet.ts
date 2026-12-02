@@ -38,7 +38,7 @@ export const useWallet = () => {
     }
   };
 
-  const transactions = recent.data?.items ?? [];
+  const transactions = (recent.data?.items ?? []).slice(0, TRANSACTIONS_PREVIEW);
   const state = (() => {
     if (recent.data === undefined && !recent.error) return 'loading' as const;
     if (recent.error && !recent.data) return 'error' as const;

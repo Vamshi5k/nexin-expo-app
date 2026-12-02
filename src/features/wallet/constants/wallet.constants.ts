@@ -1,4 +1,4 @@
-export const TRANSACTIONS_PREVIEW = 10;
+export const TRANSACTIONS_PREVIEW = 5;
 export const HISTORY_PAGE_SIZE = 10;
 export const LOAD_MORE_THRESHOLD = 0.5;
 
@@ -21,6 +21,8 @@ export const WALLET_COPY = {
   recharge: 'Wallet Recharge',
   charging: (station: string) => `Charging - ${station}`,
   unknownStation: 'Unknown Station',
+  today: 'Today',
+  yesterday: 'Yesterday',
   emptyTitle: 'No Transactions Yet',
   emptyBody: 'Your wallet transactions will appear here once you start using it.',
   loadError: "Couldn't load transactions. Pull down to retry.",
