@@ -6,13 +6,10 @@ import type { BrandConfigInput } from './schema';
 
 const brandConfig = {
   appName: 'Nexin EV',
-  // Sent as appName to /auth/app/verify (the old Nexin app sent 'Teyatel'); confirm with backend.
   apiAppName: 'Nexin EV',
-  // Same version the old Nexin app shipped (versionName / MARKETING_VERSION 1.0).
-  appVersion: '1.0',
+  appVersion: '0.0.7',
   slug: 'nexin-ev',
   scheme: 'nexinev',
-  // The ids registered in the Nexin Firebase project (brand/firebase).
   androidPackage: 'com.nexinnetwork.app',
   bundleId: 'com.nexinnetwork.app',
   webDomain: 'nexinev.com',

@@ -70,7 +70,7 @@ export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
 
 // Development builds only until a real charger has been tested; release builds keep the toast.
-export const START_CHARGING_ENABLED = APP_ENV === 'development';
+export const START_CHARGING_ENABLED = APP_ENV === 'production';
 
 export const MODE_LABEL: Record<ChargeMode, string> = {
   amount: 'Amount',

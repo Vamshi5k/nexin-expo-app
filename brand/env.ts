@@ -30,7 +30,7 @@ const ENVIRONMENTS: Record<AppEnv, EnvConfig> = {
   production: {
     apiHost: 'https://api.nexinev.com',
     socketUrl: 'https://api.nexinev.com',
-    clientToken: 'c7ba30bc-d35c-4596-a9bc-deddf96cd68d',
+    clientToken: '2a3a11a1-cf5a-43f7-8dfb-c5f79bd4a331',
   },
 };
 

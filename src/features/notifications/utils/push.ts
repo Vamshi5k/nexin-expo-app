@@ -63,9 +63,13 @@ export async function ensureChannels(): Promise<void> {
 // `notification` part; everything else is shown here, on the channel for its type.
 export async function presentPush(message: RemoteMessage): Promise<void> {
   const data = (message.data ?? {}) as Record<string, unknown>;
+  log.info('[push] received', { type: data.type, hasNotification: !!message.notification });
   const title = message.notification?.title ?? (typeof data.title === 'string' ? data.title : '');
   const body = message.notification?.body ?? (typeof data.body === 'string' ? data.body : '');
-  if (!title && !body) return;
+  if (!title && !body) {
+    log.warn('[push] dropped: no title or body', { keys: Object.keys(data) });
+    return;
+  }
 
   await Notifications.scheduleNotificationAsync({
     content: { title, body, data },
@@ -113,6 +117,7 @@ export function registerBackgroundPush() {
   if (!fb) return;
 
   fb.lib.setBackgroundMessageHandler(fb.messaging, async message => {
+    log.info('[push] received in background', { type: message.data?.type });
     if (!message.notification) await presentPush(message);
   });
 }
