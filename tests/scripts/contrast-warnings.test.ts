@@ -1,4 +1,4 @@
-import brandConfig from '@brand/brand.config';
+import brandConfig from '../fixtures/brand.config';
 import { parseBrand } from '@brand/schema';
 import { contrastWarnings } from '../../scripts/lib/contrast-warnings';
 

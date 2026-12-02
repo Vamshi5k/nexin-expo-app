@@ -1,10 +1,12 @@
-import brandConfig from '@brand/brand.config';
+import clientBrandConfig from '@brand/brand.config';
 import { resolveAppEnv, resolveEnv } from '@brand/env';
 import { BrandSchema, findPlaceholders, parseBrand } from '@brand/schema';
 
+import brandConfig from '../fixtures/brand.config';
+
 describe('brand schema', () => {
   it('accepts the committed brand config', () => {
-    expect(BrandSchema.safeParse(brandConfig).success).toBe(true);
+    expect(BrandSchema.safeParse(clientBrandConfig).success).toBe(true);
   });
 
   it('applies defaults for omitted optional values', () => {

@@ -25,7 +25,7 @@ const ENVIRONMENTS: Record<AppEnv, EnvConfig> = {
   staging: {
     apiHost: 'https://testapi.evechos.com',
     socketUrl: 'https://testapi.evechos.com',
-    clientToken: 'c10204ae-4300-4c58-a3a6-b9cfbdde10fc',
+    clientToken: '2a3a11a1-cf5a-43f7-8dfb-c5f79bd4a331',
   },
   production: {
     apiHost: 'https://api.nexinev.com',

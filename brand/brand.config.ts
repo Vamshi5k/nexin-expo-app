@@ -5,45 +5,64 @@
 import type { BrandConfigInput } from './schema';
 
 const brandConfig = {
-  appName: 'Cruze EV',
-  // What the old app sends to /auth/app/verify; the backend already accepts it.
-  apiAppName: 'CruzeEV',
-  slug: 'cruze-ev',
-  scheme: 'cruzeev',
-  bundleId: 'com.cruzeev.app',
-  androidPackage: 'com.cruzeev.app',
-  webDomain: 'cruzeev.com',
-  deepLinkDomains: ['cruzeev.com'],
-  deleteAccountUrl: 'https://www.cruzeev.in/delete-account',
+  appName: 'Nexin EV',
+  // Sent as appName to /auth/app/verify (the old Nexin app sent 'Teyatel'); confirm with backend.
+  apiAppName: 'Nexin EV',
+  // Same version the old Nexin app shipped (versionName / MARKETING_VERSION 1.0).
+  appVersion: '1.0',
+  slug: 'nexin-ev',
+  scheme: 'nexinev',
+  // The ids registered in the Nexin Firebase project (brand/firebase).
+  androidPackage: 'com.nexinnetwork.app',
+  bundleId: 'com.nexinnetwork.app',
+  webDomain: 'nexinev.com',
+  owner: 'vamshispack',
+  easProjectId: 'f5a159cf-0cac-4138-ade5-6abb57a73c7a',
+  deepLinkDomains: [],
 
   colors: {
-    primary: '#00C8D0',
-    primaryLight: '#E6F8FA',
-    primaryDark: '#1A8F99',
-    textPrimary: '#0E2E31',
-    textSecondary: '#4A6A6E',
-    textTertiary: '#7D9B9F',
-    borderLight: '#E6F8FA',
-    success: '#22C55E',
-    warning: '#F59E0B',
-    error: '#D32F2F',
-    accentText: '#117A83',
+    primary: '#0B5A82',
+    primaryLight: '#E8F4F9',
+    primaryDark: '#083F5C',
+    background: '#F3F8FA',
+    surface: '#FFFFFF',
+    textPrimary: '#0B2735',
+    textSecondary: '#526D79',
+    textTertiary: '#78909B',
+    border: '#D3E1E7',
+    borderLight: '#EAF2F5',
+    success: '#159A67',
+    warning: '#C98208',
+    error: '#D63F3F',
   },
   connectorColors: {
-    Available: '#16A34A',
-    Charging: '#0DD5E3',
-    Unavailable: '#EF4444',
-    Faulted: '#FFC107',
-    Reserved: '#F59E0B',
-    Unknown: '#9E9E9E',
+    Available: '#159A67',
+    Charging: '#287FBE',
+    Unavailable: '#D63F3F',
+    Faulted: '#D63F3F',
+    Reserved: '#C98208',
+    Unknown: '#78909B',
+  },
+  connectorStatusColors: {
+    available: { main: '#159A67', tint: '#159A67' },
+    preparing: { main: '#C98208', tint: '#C98208' },
+    charging: { main: '#287FBE', tint: '#287FBE' },
+    suspendedEv: { main: '#C98208', tint: '#C98208' },
+    suspendedEvse: { main: '#C98208', tint: '#C98208' },
+    finishing: { main: '#C98208', tint: '#C98208' },
+    reserved: { main: '#C98208', tint: '#C98208' },
+    engaged: { main: '#287FBE', tint: '#287FBE' },
+    unavailable: { main: '#D63F3F', tint: '#D63F3F' },
+    faulted: { main: '#D63F3F', tint: '#D63F3F' },
+    offline: { main: '#D63F3F', tint: '#D63F3F' },
+    unknown: { main: '#78909B', tint: '#78909B' },
   },
 
-  // Light until the driver picks System or Dark in Profile.
   appearance: 'light',
   mapStyle: 'grayscale',
-  adaptiveIcon: { backgroundColor: '#FFFFFF' },
-  // darkBackgroundColor is the dark theme's bg (src/shared/theme/palette.ts) for primary #00C8D0.
-  splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0F0F' },
+  adaptiveIcon: { backgroundColor: '#0B5A82' },
+  // darkBackgroundColor is the dark theme's bg (src/shared/theme/palette.ts) for primary #0B5A82.
+  splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0E0F' },
 
   fontFamily: 'Inter',
   locale: 'en-IN',
@@ -56,11 +75,11 @@ const brandConfig = {
 
   minTopUpRupees: 100,
   minChargeRupees: 100,
-  quickTopUpRupees: [100, 200, 500, 1000],
+  quickTopUpRupees: [500, 1000, 2000, 5000],
   quickChargeRupees: [100, 200, 500, 1000],
   quickChargeKwh: [5, 10, 20, 30],
 
-  defaultRegion: { lat: 17.4239, lng: 78.3772, latDelta: 0.05, lngDelta: 0.05 },
+  defaultRegion: { lat: 17.4326, lng: 78.4071, latDelta: 0.075, lngDelta: 0.075 },
 
   features: { fleet: false, coupons: false },
 } satisfies BrandConfigInput;

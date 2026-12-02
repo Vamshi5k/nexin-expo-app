@@ -7,7 +7,7 @@ jest.mock('expo-constants', () => ({
     expoConfig: {
       extra: {
         // config.ts also parses the brand at import time
-        brand: jest.requireActual('@brand/brand.config').default,
+        brand: jest.requireActual('../fixtures/brand.config').default,
         appEnv: 'staging',
         env: {
           apiHost: 'https://api.example.com/',

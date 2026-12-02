@@ -1,6 +1,6 @@
 import type { MapStyleElement } from 'react-native-maps';
 
-import brandConfig from '@brand/brand.config';
+import brandConfig from '../fixtures/brand.config';
 import baseStyle from '@brand/map-style.json';
 import { parseBrand } from '@brand/schema';
 

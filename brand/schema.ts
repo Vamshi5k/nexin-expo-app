@@ -75,13 +75,13 @@ const DEFAULT_CONNECTOR_STATUS_COLORS: Record<ConnectorState, { main: string; ti
 };
 
 const BrandObjectSchema = z.object({
-  /** Display name. "(Dev)" / "(Stg)" is appended for non-production builds. */
   appName: z.string().min(1),
-  /**
-   * App identifier the backend expects in POST /auth/app/verify `appName`. Not the display
-   * name. If omitted, appName with whitespace removed (e.g. "Cruze EV" -> "CruzeEV").
-   */
   apiAppName: z.string().min(1).optional(),
+  /** Store version shown to users (versionName / CFBundleShortVersionString). */
+  appVersion: z
+    .string()
+    .regex(/^\d+(\.\d+){0,2}$/, 'Expected e.g. 1.0 or 1.0.0')
+    .default('1.0.0'),
   /** Expo slug (must match the EAS project). */
   slug: z.string().regex(/^[a-z0-9-]+$/),
   /** Custom URL scheme for deep links. Non-production builds get a "-dev"/"-staging" suffix. */

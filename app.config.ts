@@ -107,7 +107,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: brand.slug,
   owner: brand.owner,
   scheme,
-  version: '1.0.0',
+  version: brand.appVersion,
   platforms: ['ios', 'android'],
   orientation: 'portrait',
   userInterfaceStyle: USER_INTERFACE_STYLE.system,
@@ -152,7 +152,8 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
       'expo-build-properties',
       {
         android: { extraProguardRules: ANDROID_KEEP_RULES },
-        ...(pushEnabled ? { ios: { useFrameworks: 'static' } } : {}),
+        // React Native Firebase is autolinked even with push off, and its SPM mode needs dynamic.
+        ios: { useFrameworks: 'dynamic' },
       },
     ],
     ...(pushEnabled ? ['@react-native-firebase/app', '@react-native-firebase/messaging'] : []),
