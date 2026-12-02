@@ -8,11 +8,11 @@ import { AppCard, AppFade, AppPressable, AppText } from '@/shared/components';
 import { useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
-import { formatPaise } from '@/shared/utils/money';
+import { formatPaise, taxLines } from '@/shared/utils/money';
 
 import { CHARGING_COPY } from '../constants/charging.constants';
 import type { Estimate } from '../types/charging.types';
-import { batteryAfter, formatGain, formatKwh, minutesFor, taxLines } from '../utils/pricing';
+import { batteryAfter, formatGain, formatKwh, minutesFor } from '../utils/pricing';
 
 type EstimateCardProps = {
   estimate: Estimate;

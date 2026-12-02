@@ -3,10 +3,9 @@ export { default as ChargingSummaryScreen } from './screens/ChargingSummaryScree
 export { default as QrScannerScreen } from './screens/QrScannerScreen';
 export { SocketProvider, useSocket } from './hooks/useSocket';
 export { useSocketEvent } from './hooks/useSocketEvent';
-export { SESSION_STATUS, SOCKET_EVENTS } from './constants/protocol.constants';
+export { SOCKET_EVENTS } from './constants/protocol.constants';
 export { default as ResumeChargingBar } from './components/ResumeChargingBar';
 export { default as ResumeChargingOverlay } from './components/ResumeChargingOverlay';
 export { RunningSessionsProvider, useRunningSessions } from './hooks/useRunningSessions';
-export { taxLines, type TaxLine } from './utils/pricing';
 export { default as SessionSummaryScreen } from './screens/SessionSummaryScreen';
 export { default as AutoChargeVehicleScreen } from './screens/AutoChargeVehicleScreen';

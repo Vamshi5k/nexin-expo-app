@@ -1,15 +1,13 @@
 import { formatPaise } from '@/shared/utils/money';
+import { sessionStatusOf } from '@/shared/utils/sessionStatus';
 
 import type { SessionLimit } from './sessionLimit';
 import { SESSION_COPY } from '../constants/charging.constants';
-import { SESSION_STATUS } from '../constants/protocol.constants';
 import type { ActiveSession, SessionState } from '../types/charging.types';
 
 export function toSessionState(code: number | null): SessionState {
   if (code === null) return 'unknown';
-  if ((SESSION_STATUS.completed as readonly number[]).includes(code)) return 'completed';
-  if ((SESSION_STATUS.active as readonly number[]).includes(code)) return 'active';
-  return 'failed';
+  return sessionStatusOf(code);
 }
 
 // kWh x rate, plus GST, in paise (the old app's sum, without its float drift).

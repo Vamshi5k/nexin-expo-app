@@ -16,9 +16,9 @@ import {
   snapRange,
   stepAmount,
   stepValue,
-  taxLines,
   topUpFor,
 } from '@/features/charging/utils/pricing';
+import { taxLines } from '@/shared/utils/money';
 
 const inputs = (over: Partial<ChargeInputs> = {}): ChargeInputs => ({
   amount: '',

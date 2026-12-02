@@ -1,9 +1,8 @@
 import { File, Paths } from 'expo-file-system';
 
-import { SESSION_STATUS } from '@/features/charging';
-
 import { api, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
+import { sessionStatusOf } from '@/shared/utils/sessionStatus';
 
 import type {
   ChargingSession,
@@ -30,13 +29,9 @@ const paise = (v: number | string | null | undefined): number | null => {
   return n === null ? null : Math.round(n * 100);
 };
 
-// Codes live with the charging protocol (OPEN_QUESTIONS #27).
 export const toStatus = (code: number | string | null | undefined): SessionStatus | null => {
   const n = num(code);
-  if (n === null) return null;
-  if ((SESSION_STATUS.completed as readonly number[]).includes(n)) return 'completed';
-  if ((SESSION_STATUS.active as readonly number[]).includes(n)) return 'active';
-  return 'failed';
+  return n === null ? null : sessionStatusOf(n);
 };
 
 export const toSession = (dto: SessionDto): ChargingSession => {

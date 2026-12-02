@@ -14,12 +14,11 @@ import {
 } from '@/shared/components';
 
 import InvoiceSection, { type InvoiceLine } from '../components/InvoiceSection';
-import { taxLines, type TaxLine } from '@/features/charging';
 
 import { useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
-import { formatPaise, formatRate } from '@/shared/utils/money';
+import { formatPaise, formatRate, taxLines, type TaxLine } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
 import {
