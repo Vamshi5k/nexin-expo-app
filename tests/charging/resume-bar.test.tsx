@@ -110,14 +110,17 @@ describe('Charging in progress bar', () => {
     expect(screen.getByRole('button', { name: 'Charging in progress' })).toBeTruthy();
   });
 
-  it('with several sessions it opens History on In progress', async () => {
+  it('with several sessions shows a card for each, and each opens its own session', async () => {
     getRunning.mockResolvedValue([{ sessionId: 'S-1' }, { sessionId: 'S-2' }]);
     await mount(<ResumeChargingBar placement="tabs" />);
 
-    await fireEvent.press(await screen.findByRole('button', { name: '2 sessions charging' }));
+    expect(
+      await screen.findByRole('button', { name: 'Charging in progress, 1 of 2' }),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Charging in progress, 2 of 2' }));
     expect(router.push).toHaveBeenCalledWith({
-      pathname: '/(app)/charging/history',
-      params: { filter: 'active' },
+      pathname: '/(app)/charging/[sessionId]',
+      params: { sessionId: 'S-2' },
     });
   });
 

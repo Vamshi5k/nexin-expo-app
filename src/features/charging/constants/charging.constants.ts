@@ -16,11 +16,9 @@ export const CHARGING_HREF = {
 export const RESUME_COPY = {
   one: 'Charging in progress',
   live: (time: string) => `Charging · ${time}`,
-  manyBody: 'Tap to see your sessions',
-  many: (n: number) => `${n} sessions charging`,
+  page: (index: number, total: number) => `Charging in progress, ${index} of ${total}`,
   view: 'View',
   hint: 'Opens the live charging screen',
-  hintMany: 'Opens your sessions in progress',
 } as const;
 
 // Re-check running sessions on navigation at most this often.
@@ -226,7 +224,8 @@ export const SUMMARY_COPY = {
   subtitle: (station: string, charger: string, type: string | null) =>
     `${[station, charger].filter(Boolean).join(' · ')}${type ? ` (${type})` : ''}`,
   totalPaid: 'Total Paid',
-  details: 'Session Details',
+  rate: (rate: string) => `${rate} per kWh`,
+  gst: (gst: string) => `incl. ${gst}% GST`,
   duration: 'Duration',
   energyUsed: 'Energy Used',
   battery: 'Battery',

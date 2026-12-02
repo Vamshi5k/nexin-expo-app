@@ -95,7 +95,7 @@ describe('Charging Session Summary', () => {
     expect(screen.getByText('Demo Charging Station · Kalpa_60KW_01 (DC)')).toBeTruthy();
     expect(screen.getByLabelText('Total Paid, ₹277.86')).toBeTruthy();
     expect(screen.getByText('42m 10s')).toBeTruthy();
-    expect(screen.getByText('12.40 kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Energy Used, 12.40 kWh')).toBeTruthy();
     expect(screen.getByText('35% → 80%')).toBeTruthy();
     expect(screen.getByText('CCS2')).toBeTruthy();
     expect(screen.getByText('+919000000000')).toBeTruthy();
