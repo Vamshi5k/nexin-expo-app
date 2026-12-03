@@ -85,6 +85,11 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "brand:check": "tsx scripts/brand-check.ts",
+    "release:android:check": "APP_ENV=production tsx scripts/release-check.ts",
+    "release:android:prebuild": "npm run release:android:check && APP_ENV=production expo prebuild --platform android --clean --no-install",
+    "release:android:signing": "npm run release:android:check && cd android && APP_ENV=production ./gradlew :app:verifyReleaseSigning :app:signingReport",
+    "release:android:apk": "npm run release:android:check && cd android && APP_ENV=production ./gradlew :app:assembleRelease",
+    "release:android:aab": "npm run release:android:check && cd android && APP_ENV=production ./gradlew :app:bundleRelease",
     "format": "prettier --write ."
   },
   "private": true,

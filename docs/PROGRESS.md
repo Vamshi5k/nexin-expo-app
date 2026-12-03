@@ -1002,3 +1002,23 @@ installed from Google Play).
 **Verified**: tsc, expo lint, jest (736 tests); production Android release build. Not yet: a
 real push on a device (needs a production build on a phone and a push from the backend or the
 Firebase console).
+
+## Phase 1: local Android release config (2026-12-03, on `main`, uncommitted)
+
+- `brand.androidVersionCode` (required, no default) → `android.versionCode`. Nexin: 6.
+- `plugins/withReleaseSigning.ts`: release signs with the `MYAPP_UPLOAD_*` upload key, debug
+  untouched, idempotent, throws on an unexpected Gradle template. `verifyReleaseSigning` runs
+  before every release APK/AAB task (task-graph dependency, not the typed task name) and fails
+  on missing properties, a missing keystore or a mismatched `APP_ENV`.
+- `release:android:{check,prebuild,signing,apk,aab}` scripts, all with `APP_ENV=production`;
+  `scripts/release-check.ts` preflight via `expo config`, printing no tokens or keys.
+
+**Deviations**: the plugin is applied in `app.config.ts`'s default export (like
+`withPushColour`) because `ExpoConfig.plugins` only types string entries.
+
+**Verified**: tsc, expo lint, jest (86 suites, 761 tests), brand:check,
+release:android:check (com.nexinnetwork.app, versionCode 6, api.nexinev.com, push on, Maps
+key set). Patch applied to the SDK 58 template from `node_modules/expo/template.tgz`; the
+generated guard run under Gradle 9.4.1 against stub release/debug tasks (pass with the real
+properties; fails on an empty property, missing keystore, unset or wrong APP_ENV; debug
+unaffected). Not yet: prebuild, a real AGP release build, signingReport, APK/AAB, iOS.

@@ -82,6 +82,11 @@ const BrandObjectSchema = z.object({
     .string()
     .regex(/^\d+(\.\d+){0,2}$/, 'Expected e.g. 1.0 or 1.0.0')
     .default('1.0.0'),
+  /**
+   * Android versionCode. Required, with no default: a fallback of 1 would build an update the
+   * Play Store rejects. Raise it above every code on every Play track for each upload.
+   */
+  androidVersionCode: z.number().int().positive().max(2_100_000_000),
   /** Expo slug (must match the EAS project). */
   slug: z.string().regex(/^[a-z0-9-]+$/),
   /** Custom URL scheme for deep links. Non-production builds get a "-dev"/"-staging" suffix. */

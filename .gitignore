@@ -47,3 +47,6 @@ brand/firebase/
 *.keystore
 .env*
 !.env.example
+
+# Release signing credentials
+/credentials/

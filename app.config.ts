@@ -14,6 +14,7 @@ import 'tsx/cjs';
 import brandConfig from './brand/brand.config';
 import { resolveAppEnv, resolveEnv, type AppEnv } from './brand/env';
 import { parseBrand } from './brand/schema';
+import withReleaseSigning from './plugins/withReleaseSigning';
 
 const APP_ENV = resolveAppEnv(process.env.APP_ENV);
 const brand = parseBrand(brandConfig);
@@ -127,6 +128,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
 
   android: {
     package: androidPackage,
+    versionCode: brand.androidVersionCode,
     adaptiveIcon: {
       foregroundImage: './brand/assets/adaptive-icon.png',
       backgroundColor: brand.adaptiveIcon.backgroundColor,
@@ -219,5 +221,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   },
 });
 
+// React Native Firebase is autolinked even when push is off, so every build needs the fix.
+// Release builds must then run with the APP_ENV this project was generated for.
 export default (context: ConfigContext): ExpoConfig =>
-  pushEnabled ? withPushColour(buildConfig(context)) : buildConfig(context);
+  withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV });

@@ -8,6 +8,7 @@ const brandConfig = {
   appName: 'Nexin EV',
   apiAppName: 'Nexin EV',
   appVersion: '0.0.7',
+  androidVersionCode: 6,
   slug: 'nexin-ev',
   scheme: 'nexinev',
   androidPackage: 'com.nexinnetwork.app',

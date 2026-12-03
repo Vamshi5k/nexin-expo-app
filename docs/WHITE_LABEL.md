@@ -62,6 +62,32 @@ installed side by side:
 Firebase apps, Google Maps key restrictions and store listings must be registered for each id
 you ship.
 
+## Local Android release (no EAS)
+
+`.env` stays on `development`. Every release script sets `APP_ENV=production` itself and first
+runs `release:android:check`, which resolves the config through Expo CLI and stops unless the
+package, `androidVersionCode`, version, backend hosts, push and Maps key are production ones.
+
+```bash
+npm run release:android:check     # preflight only
+npm run release:android:prebuild  # expo prebuild --platform android --clean --no-install
+npm run release:android:signing   # verifyReleaseSigning + signingReport
+npm run release:android:apk       # signed app-release.apk
+npm run release:android:aab       # signed app-release.aab for Play
+```
+
+- `androidVersionCode` in `brand.config.ts` is required. Raise it above every code on every
+  Play track before each upload.
+- Signing comes from `plugins/withReleaseSigning.ts`, applied on every prebuild. Release uses
+  the upload key from the `MYAPP_UPLOAD_STORE_FILE`, `MYAPP_UPLOAD_STORE_PASSWORD`,
+  `MYAPP_UPLOAD_KEY_ALIAS` and `MYAPP_UPLOAD_KEY_PASSWORD` properties in
+  `~/.gradle/gradle.properties`; debug keeps the debug key and needs none of them.
+- Every release APK/AAB task depends on `verifyReleaseSigning`, which fails when a property is
+  missing, the keystore file is missing, or `APP_ENV` differs from the env the project was
+  prebuilt for (Android Studio builds without it fail too). Release never falls back to debug.
+- The plugin throws if the Expo Gradle template changes shape; `tests/config` reads the
+  template from the installed `expo` package, so an SDK upgrade shows it in CI.
+
 ## EAS environment variables
 
 See `.env.example` for the full list. In short:

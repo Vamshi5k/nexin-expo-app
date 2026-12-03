@@ -43,6 +43,18 @@ describe('brand schema', () => {
     );
   });
 
+  it('requires a positive whole androidVersionCode, with no default', () => {
+    const { androidVersionCode, ...rest } = brandConfig;
+    void androidVersionCode;
+    expect(() => parseBrand(rest)).toThrow(/androidVersionCode/);
+    for (const bad of [0, -1, 6.5, '6']) {
+      expect(() => parseBrand({ ...brandConfig, androidVersionCode: bad })).toThrow(
+        /androidVersionCode/,
+      );
+    }
+    expect(parseBrand({ ...brandConfig, androidVersionCode: 6 }).androidVersionCode).toBe(6);
+  });
+
   it('rejects a bad hex colour', () => {
     const bad = { ...brandConfig, colors: { ...brandConfig.colors, primary: 'teal' } };
     expect(() => parseBrand(bad)).toThrow(/colors\.primary/);
