@@ -101,6 +101,8 @@ export const useMapScreen = () => {
   };
 
   const onLocate = async () => {
+    // The tap moves the map itself; two moves at once make it jolt.
+    if (mapReady) centeredOnUser.current = true;
     const position = await locate();
     if (position) panTo(position, MY_LOCATION_ZOOM_DELTA);
   };

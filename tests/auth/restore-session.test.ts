@@ -13,9 +13,13 @@ jest.mock('@/core/storage', () => ({
     calls.push('migrate');
     return { status: 'migrated', moved: [] };
   }),
+  clearOtherBackendData: jest.fn(async () => {
+    calls.push('backend');
+  }),
 }));
 jest.mock('@/core/session', () => ({
   sessionStore: {
+    setState: () => calls.push('signed out'),
     getState: () => ({
       hydrate: async () => {
         calls.push('hydrate');
@@ -27,9 +31,9 @@ jest.mock('@/core/session', () => ({
 describe('restoreSession', () => {
   beforeEach(() => (calls.length = 0));
 
-  it('loads storage, migrates legacy storage, then hydrates the session', async () => {
+  it('loads storage, migrates legacy storage, checks the backend, then hydrates', async () => {
     await restoreSession();
-    expect(calls).toEqual(['storage', 'migrate', 'hydrate']);
+    expect(calls).toEqual(['storage', 'migrate', 'backend', 'hydrate']);
   });
 
   it('still hydrates if the migration throws', async () => {
@@ -38,6 +42,13 @@ describe('restoreSession', () => {
       throw new Error('boom');
     });
     await restoreSession();
-    expect(calls).toEqual(['storage', 'hydrate']);
+    expect(calls).toEqual(['storage', 'backend', 'hydrate']);
+  });
+
+  it('starts signed out if the backend check fails', async () => {
+    const { clearOtherBackendData } = jest.requireMock('@/core/storage');
+    clearOtherBackendData.mockRejectedValueOnce(new Error('keychain'));
+    await restoreSession();
+    expect(calls).toEqual(['storage', 'migrate', 'signed out']);
   });
 });

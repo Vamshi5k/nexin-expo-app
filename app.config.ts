@@ -14,6 +14,7 @@ import 'tsx/cjs';
 import brandConfig from './brand/brand.config';
 import { resolveAppEnv, resolveEnv, type AppEnv } from './brand/env';
 import { parseBrand } from './brand/schema';
+import withIosReleaseEnv from './plugins/withIosReleaseEnv';
 import withReleaseSigning from './plugins/withReleaseSigning';
 
 const APP_ENV = resolveAppEnv(process.env.APP_ENV);
@@ -38,11 +39,11 @@ function firebaseFile(envVar: string | undefined, localName: string): string | u
 }
 
 const androidPackage = `${brand.androidPackage}${variant.id}`;
-const iosBundleId = `${brand.bundleId}${variant.id}`;
+// iOS keeps one id for every APP_ENV, so any backend can go to TestFlight with the same Firebase.
+const iosBundleId = brand.bundleId;
 
-// Firebase files list the app ids they serve. A file for another id (the production one on a
-// .dev build) would fail the Android build and give iOS no push token, so it is left out and
-// push stays off for that build.
+// Firebase files list the app ids they serve. A file for another id (the production one on an
+// Android .dev build) would fail the build, so it is left out and push stays off there.
 function servesAndroid(path: string | undefined): path is string {
   if (!path) return false;
   const json = JSON.parse(readFileSync(resolve(__dirname, path), 'utf8')) as {
@@ -61,7 +62,8 @@ function servesIos(path: string | undefined): path is string {
 
 const androidFirebase = firebaseFile(process.env.GOOGLE_SERVICES_JSON, 'google-services.json');
 const iosFirebase = firebaseFile(process.env.GOOGLE_SERVICE_INFO_PLIST, 'GoogleService-Info.plist');
-const pushEnabled = servesAndroid(androidFirebase) && servesIos(iosFirebase);
+const iosPush = servesIos(iosFirebase);
+const androidPush = iosPush && servesAndroid(androidFirebase);
 
 // "en-IN" -> "in"; a locale without a region keeps the App Store default.
 function storeCountry(locale: string): string | undefined {
@@ -116,11 +118,19 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
 
   ios: {
     bundleIdentifier: iosBundleId,
+    version: brand.iosVersion ?? brand.appVersion,
+    buildNumber: String(brand.iosBuildNumber),
+    appleTeamId: brand.appleTeamId,
     supportsTablet: false,
-    googleServicesFile: pushEnabled ? iosFirebase : undefined,
-    associatedDomains: brand.deepLinkDomains.map(d => `applinks:${d}`),
+    googleServicesFile: iosPush ? iosFirebase : undefined,
+    // Even an empty list adds the entitlement, which the provisioning profile must then allow.
+    associatedDomains: brand.deepLinkDomains.length
+      ? brand.deepLinkDomains.map(d => `applinks:${d}`)
+      : undefined,
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      // Never shown: expo-image and Firebase contain photo code, so Apple requires the text.
+      NSPhotoLibraryUsageDescription: `${brand.appName} does not read your photo library. A component it includes requires this message.`,
       AppStoreCountry: storeCountry(brand.locale),
       ...(brand.iosAppStoreId ? { AppStoreID: brand.iosAppStoreId } : {}),
     },
@@ -134,7 +144,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: brand.adaptiveIcon.backgroundColor,
     },
     predictiveBackGestureEnabled: false,
-    googleServicesFile: pushEnabled ? androidFirebase : undefined,
+    googleServicesFile: androidPush ? androidFirebase : undefined,
     intentFilters: brand.deepLinkDomains.length
       ? [
           {
@@ -158,7 +168,8 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
         ios: { useFrameworks: 'dynamic' },
       },
     ],
-    ...(pushEnabled ? ['@react-native-firebase/app', '@react-native-firebase/messaging'] : []),
+    ...(androidPush ? ['@react-native-firebase/app', '@react-native-firebase/messaging'] : []),
+    ...(iosPush && !androidPush ? ['./plugins/withFirebaseIosOnly.ts'] : []),
     [
       'expo-splash-screen',
       {
@@ -199,7 +210,12 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ],
     [
       'expo-notifications',
-      { icon: './brand/assets/notification-icon.png', color: brand.colors.primary },
+      {
+        icon: './brand/assets/notification-icon.png',
+        color: brand.colors.primary,
+        // iOS only wakes the app for data-only pushes with this background mode.
+        enableBackgroundRemoteNotifications: iosPush,
+      },
     ],
   ],
 
@@ -212,7 +228,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
     appEnv: APP_ENV,
     env,
     brand,
-    push: { enabled: pushEnabled },
+    push: { enabled: androidPush, ios: iosPush },
     maps: {
       googleOnIos: Boolean(process.env.GOOGLE_MAPS_IOS_KEY),
       googleOnAndroid: Boolean(process.env.GOOGLE_MAPS_ANDROID_KEY),
@@ -224,4 +240,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
 // React Native Firebase is autolinked even when push is off, so every build needs the fix.
 // Release builds must then run with the APP_ENV this project was generated for.
 export default (context: ConfigContext): ExpoConfig =>
-  withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV });
+  withIosReleaseEnv(withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }), {
+    appEnv: APP_ENV,
+    bundleId: iosBundleId,
+  });

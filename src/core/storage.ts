@@ -10,6 +10,7 @@ export const SECURE_KEYS = {
   refreshToken: 'refresh_token',
   fleetToken: 'fleetToken',
   fleetRefreshToken: 'fleetRefreshToken',
+  appEnv: 'app_env',
 } as const;
 export type SecureKey = (typeof SECURE_KEYS)[keyof typeof SECURE_KEYS];
 
@@ -147,7 +148,7 @@ export type MigrationResult =
   | { status: 'migrated'; moved: string[] }
   | { status: 'failed'; error: string };
 
-const TOKEN_KEYS = Object.values(SECURE_KEYS) as SecureKey[];
+const TOKEN_KEYS = Object.values(SECURE_KEYS).filter(key => key !== SECURE_KEYS.appEnv);
 const KV_LEGACY_KEYS: KvKey[] = [KV_KEYS.clientConfig, KV_KEYS.firstLogin, KV_KEYS.fcmToken];
 
 export async function migrateLegacyStorage(
@@ -179,4 +180,29 @@ export async function migrateLegacyStorage(
     log.warn('legacy storage migration failed; will retry next launch', { error: String(error) });
     return { status: 'failed', error: String(error) };
   }
+}
+
+// Account and server data; appearance and onboarding belong to the phone and stay.
+const BACKEND_KV_KEYS: KvKey[] = [
+  KV_KEYS.clientConfig,
+  KV_KEYS.pushTokenSent,
+  KV_KEYS.setupDoneFor,
+  KV_KEYS.setupProgress,
+  KV_KEYS.sessionLimits,
+];
+
+// iOS builds for every backend share one app id, so a build can find another backend's login.
+// The last APP_ENV is kept with the tokens, which outlive an uninstall; none means production.
+export async function clearOtherBackendData(
+  appEnv: string,
+  deps: Pick<MigrationDeps, 'secure' | 'kv'> = { secure, kv },
+): Promise<void> {
+  const previous = (await deps.secure.get(SECURE_KEYS.appEnv)) ?? 'production';
+  if (previous === appEnv) return;
+
+  for (const key of TOKEN_KEYS) await deps.secure.remove(key);
+  for (const key of BACKEND_KV_KEYS) deps.kv.remove(key);
+  // Last, so a failed clear runs again on the next launch.
+  await deps.secure.set(SECURE_KEYS.appEnv, appEnv);
+  log.info('cleared data from another backend', { previous, appEnv });
 }

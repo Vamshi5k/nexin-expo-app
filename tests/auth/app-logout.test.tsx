@@ -5,7 +5,7 @@ import { authApi } from '@/features/auth/api/auth.api';
 import { markOnboardingDone } from '@/features/auth/utils/authFlow';
 
 // The real src/app tree: guards, groups and the root "/" StartRedirect together.
-const mockSecureMap = new Map<string, string>();
+const mockSecureMap = new Map([['app_env', 'development']]);
 jest.mock('expo-secure-store', () => ({
   getItemAsync: async (k: string) => mockSecureMap.get(k) ?? null,
   setItemAsync: async (k: string, v: string) => void mockSecureMap.set(k, v),

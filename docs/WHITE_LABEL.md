@@ -50,15 +50,17 @@ build-time fallbacks:
 ## Environments
 
 `APP_ENV` (`development` | `staging` | `production`) is set by the `eas.json` profile and
-defaults to `development` locally. Non-production builds get a suffix so all three can be
-installed side by side:
+defaults to `development` locally. iOS keeps one bundle id, so every build uses the same Firebase
+app and TestFlight, and replaces the others on a phone. Android ids get a suffix, so all three can
+be installed side by side:
 
-| APP_ENV     | Bundle id / package | Scheme             | Name suffix |
-| ----------- | ------------------- | ------------------ | ----------- |
-| development | `<id>.dev`          | `<scheme>-dev`     | (Dev)       |
-| staging     | `<id>.staging`      | `<scheme>-staging` | (Stg)       |
-| production  | `<id>`              | `<scheme>`         | none        |
+| APP_ENV     | iOS bundle id | Android package | Scheme             | Name suffix |
+| ----------- | ------------- | --------------- | ------------------ | ----------- |
+| development | `<id>`        | `<id>.dev`      | `<scheme>-dev`     | (Dev)       |
+| staging     | `<id>`        | `<id>.staging`  | `<scheme>-staging` | (Stg)       |
+| production  | `<id>`        | `<id>`          | `<scheme>`         | none        |
 
+On iOS, opening a build for another `APP_ENV` signs the user out and clears cached server data.
 Firebase apps, Google Maps key restrictions and store listings must be registered for each id
 you ship.
 
@@ -87,6 +89,41 @@ npm run release:android:aab       # signed app-release.aab for Play
   prebuilt for (Android Studio builds without it fail too). Release never falls back to debug.
 - The plugin throws if the Expo Gradle template changes shape; `tests/config` reads the
   template from the installed `expo` package, so an SDK upgrade shows it in CI.
+
+## Local iOS release (Xcode, no EAS)
+
+`.env` stays on `development`, as for Android.
+
+```bash
+npm run release:ios:check     # preflight only
+npm run release:ios:prebuild  # expo prebuild --platform ios --clean --no-install
+npm run release:ios:pods      # pod install, once ios/ is the production project
+open ios/*.xcworkspace        # Product > Archive, then Distribute App
+```
+
+- `iosBuildNumber` in `brand.config.ts` is required. Raise it for each App Store Connect upload
+  of a version. `iosVersion` overrides `appVersion` on iOS only; `appleTeamId` signs the project.
+  Change them in `brand.config.ts`, not in Xcode, then run `release:ios:prebuild` again.
+- `plugins/withIosReleaseEnv.ts` runs on every prebuild. Release builds bundle with the `APP_ENV`
+  the project was generated for, and a "Check release config" build phase stops a Release
+  build that has the wrong backend, version or push setup.
+- The push entitlement is generated as `development`; exporting with the App Store profile turns
+  it into `production`. Check the exported app with `codesign -d --entitlements - <App>.app`.
+- `release:ios:prebuild` replaces `ios/`. For development again, run
+  `npx expo prebuild --platform ios --clean`.
+
+## iOS TestFlight builds with the test backend
+
+```bash
+npm run testflight:ios:prebuild
+npm run testflight:ios:pods
+npm run testflight:ios:archive
+npm run testflight:ios:upload   # TestFlight, internal testers only
+```
+
+- `testflight:ios:upload` sets Apple's internal-only option, so the build can't go to external
+  testers or the App Store. From Xcode's Organizer, choose **TestFlight Internal Only** yourself.
+- Test and production uploads share build numbers: raise `iosBuildNumber` before every upload.
 
 ## EAS environment variables
 

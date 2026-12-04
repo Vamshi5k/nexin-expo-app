@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import Constants from 'expo-constants';
 import { z } from 'zod';
 
@@ -67,9 +69,10 @@ export const googleMapsOnIos = mapsExtra.googleOnIos && !isExpoGo;
 export const googleMapsOnAndroid = mapsExtra.googleOnAndroid;
 
 // Push needs Firebase files for this build's app id (app.config.ts); without them it is off.
-export const pushEnabled = z
-  .object({ enabled: z.boolean() })
-  .catch({ enabled: false })
-  .parse(readExtra().push).enabled;
+const pushExtra = z
+  .object({ enabled: z.boolean(), ios: z.boolean() })
+  .catch({ enabled: false, ios: false })
+  .parse(readExtra().push);
+export const pushEnabled = Platform.OS === 'ios' ? pushExtra.ios : pushExtra.enabled;
 
 export type { BrandConfig, ConnectorStatus } from '@brand/schema';

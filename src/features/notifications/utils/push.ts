@@ -80,6 +80,8 @@ export async function presentPush(message: RemoteMessage): Promise<void> {
 // Sends this device's FCM token for the signed-in account, once per account and token. A
 // failed send isn't recorded, so the next launch or return to the app tries again.
 export async function sendPushToken(accountId: string, token: string): Promise<void> {
+  // Debug builds print it, to send a test push from the Firebase console.
+  log.info(`[push] FCM token: ${token}`);
   const key = sentKey(accountId, token);
   if (kv.getString(KV_KEYS.pushTokenSent) === key) return;
 
@@ -103,8 +105,6 @@ export async function syncPushToken(accountId: string): Promise<void> {
 
     await ensureChannels();
     const token = await fb.lib.getToken(fb.messaging);
-    // Development builds print it, to send a test push from the Firebase console.
-    log.info(`[push] FCM token: ${token}`);
     if (token) await sendPushToken(accountId, token);
   } catch (error) {
     log.warn('push token sync failed', { error: String(error) });

@@ -13,6 +13,7 @@ const hex = z
   .string()
   .regex(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, 'Expected a #RRGGBB or #RRGGBBAA colour');
 
+const version = z.string().regex(/^\d+(\.\d+){0,2}$/, 'Expected e.g. 1.0 or 1.0.0');
 const reverseDomain = z
   .string()
   .regex(
@@ -77,16 +78,22 @@ const DEFAULT_CONNECTOR_STATUS_COLORS: Record<ConnectorState, { main: string; ti
 const BrandObjectSchema = z.object({
   appName: z.string().min(1),
   apiAppName: z.string().min(1).optional(),
-  /** Store version shown to users (versionName / CFBundleShortVersionString). */
-  appVersion: z
-    .string()
-    .regex(/^\d+(\.\d+){0,2}$/, 'Expected e.g. 1.0 or 1.0.0')
-    .default('1.0.0'),
+  /** Store version shown to users: Android versionName, and iOS unless iosVersion is set. */
+  appVersion: version.default('1.0.0'),
   /**
    * Android versionCode. Required, with no default: a fallback of 1 would build an update the
    * Play Store rejects. Raise it above every code on every Play track for each upload.
    */
   androidVersionCode: z.number().int().positive().max(2_100_000_000),
+  /** App Store version (CFBundleShortVersionString) when it differs from appVersion. */
+  iosVersion: version.optional(),
+  /** CFBundleVersion. Required; raise it for each App Store Connect upload of a version. */
+  iosBuildNumber: z.number().int().positive(),
+  /** Apple Developer team that signs local Xcode builds. */
+  appleTeamId: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/, 'Expected a 10-character Apple Team ID')
+    .optional(),
   /** Expo slug (must match the EAS project). */
   slug: z.string().regex(/^[a-z0-9-]+$/),
   /** Custom URL scheme for deep links. Non-production builds get a "-dev"/"-staging" suffix. */

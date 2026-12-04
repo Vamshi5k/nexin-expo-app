@@ -1,13 +1,22 @@
+import { Platform } from 'react-native';
+
 import { z } from 'zod';
 import type { StoreApi } from 'zustand';
 
 import { fleetApi } from '@/features/fleet';
 
 import { statusOf } from '@/core/api';
+import { APP_ENV } from '@/core/config';
 import { log } from '@/core/log';
 import { checkPermission } from '@/core/permissions';
 import { sessionStore, type SessionMode, type SessionState } from '@/core/session';
-import { hydrateStorage, KV_KEYS, kv, migrateLegacyStorage } from '@/core/storage';
+import {
+  clearOtherBackendData,
+  hydrateStorage,
+  KV_KEYS,
+  kv,
+  migrateLegacyStorage,
+} from '@/core/storage';
 
 import { authApi } from '../api/auth.api';
 import {
@@ -122,6 +131,16 @@ export async function restoreSession(): Promise<void> {
     await migrateLegacyStorage();
   } catch (error) {
     log.warn('legacy migration threw', { error: String(error) });
+  }
+  if (Platform.OS === 'ios') {
+    try {
+      await clearOtherBackendData(APP_ENV);
+    } catch (error) {
+      // The stored login may be another backend's, so don't use it this time.
+      log.warn('backend check failed; starting signed out', { error: String(error) });
+      sessionStore.setState({ status: 'ready', mode: 'none', tokens: null });
+      return;
+    }
   }
   await sessionStore.getState().hydrate();
 }

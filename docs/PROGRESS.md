@@ -1022,3 +1022,31 @@ key set). Patch applied to the SDK 58 template from `node_modules/expo/template.
 generated guard run under Gradle 9.4.1 against stub release/debug tasks (pass with the real
 properties; fails on an empty property, missing keystore, unset or wrong APP_ENV; debug
 unaffected). Not yet: prebuild, a real AGP release build, signingReport, APK/AAB, iOS.
+
+## Phase 2: local iOS release config (2026-12-04, on `main`, uncommitted)
+
+- `brand.iosVersion` (optional, falls back to `appVersion`), `brand.iosBuildNumber` (required),
+  `brand.appleTeamId` and `brand.iosAppStoreId`. Nexin: 1.1.3 (2). Android stays 0.0.7 (6).
+- `remote-notification` background mode when push is on, for data-only pushes on iOS.
+- `plugins/withIosReleaseEnv.ts`: Release builds keep the `APP_ENV` of the prebuild, and a build
+  phase checks the production app first.
+- `release:ios:{check,prebuild,pods}` scripts; the preflight also reads this Mac's certificates
+  and provisioning profiles.
+
+**Verified**: tsc, expo lint, jest, brand:check, release:ios:check, release:android:check. The
+build phase and `.xcode.env` were generated from the SDK 58 template and run outside Xcode. Not
+yet: production prebuild, pod install, an Xcode archive, a real push on an iPhone.
+
+**Open**: the published React Native CLI app's exact source is not known. The copy we have keeps
+its session in AsyncStorage as `NEXIN_AUTH_SESSION`, which `migrateLegacyStorage` does not read,
+and supports iPad, which this app does not.
+
+## One iOS bundle id for every backend (2026-12-04, on `main`, uncommitted)
+
+- iOS uses `brand.bundleId` for every `APP_ENV`, with push on from the same Firebase file. Android
+  ids, push and signing are unchanged.
+- `clearOtherBackendData` (iOS) removes the login and cached server data when `APP_ENV` changes.
+- `testflight:ios:{check,prebuild,pods,archive,upload}` for internal-only test builds; the
+  `release:ios:*` checks reject a project generated for another `APP_ENV`.
+
+**Not yet**: prebuild, an archive, an upload, a real push on an iPhone.

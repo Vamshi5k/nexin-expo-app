@@ -1,10 +1,14 @@
+import { useEffect } from 'react';
+
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
+import type MapView from 'react-native-maps';
 
 import { usePermissionBlocked } from '@/core/permissions';
 import { MapScreen, useStationFilters } from '@/features/stations';
 import { stationsApi } from '@/features/stations/api/stations.api';
+import { useMapScreen } from '@/features/stations/hooks/useMapScreen';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
@@ -244,6 +248,33 @@ describe('MapScreen', () => {
     await waitFor(() => expect(usePermissionBlocked.getState().kind).toBe('location'));
     await act(async () => usePermissionBlocked.getState().close(false));
     expect(screen.getByRole('button', { name: 'Go to my location' })).not.toBeDisabled();
+  });
+
+  it('my-location moves the map once, even for the first fix', async () => {
+    const permission = { granted: true, canAskAgain: true } as Awaited<
+      ReturnType<typeof Location.requestForegroundPermissionsAsync>
+    >;
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce(permission);
+    jest.mocked(Location.getCurrentPositionAsync).mockResolvedValueOnce({
+      coords: { latitude: 12.97, longitude: 77.59 },
+    } as Awaited<ReturnType<typeof Location.getCurrentPositionAsync>>);
+
+    const animateToRegion = jest.fn();
+    let map: ReturnType<typeof useMapScreen> | undefined;
+    const Probe = () => {
+      const current = useMapScreen();
+      useEffect(() => {
+        current.mapRef.current = { animateToRegion } as unknown as MapView;
+        map = current;
+      });
+      return null;
+    };
+    await renderWithApp(<Probe />);
+    await waitFor(() => expect(map?.located).toBe(true));
+    await act(async () => map?.onMapReady());
+
+    await act(async () => map?.onLocate());
+    expect(animateToRegion).toHaveBeenCalledTimes(1);
   });
 
   it('applied filters reload the map and show a count on the filter button', async () => {

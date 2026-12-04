@@ -75,8 +75,29 @@ describe('app.config.ts production Android', () => {
   });
 });
 
+describe('app.config.ts production iOS', () => {
+  const config = resolveConfig('production');
+
+  it('takes its own version, build number and team from the brand', () => {
+    expect(config.ios).toMatchObject({
+      bundleIdentifier: brand.bundleId,
+      version: brand.iosVersion ?? brand.appVersion,
+      buildNumber: String(brand.iosBuildNumber),
+      appleTeamId: brand.appleTeamId,
+    });
+  });
+
+  it('leaves the Android version alone', () => {
+    expect(config.android?.version ?? config.version).toBe(brand.appVersion);
+  });
+});
+
 describe('app.config.ts development', () => {
   const config = resolveConfig('development');
+
+  it('keeps the production iOS bundle id', () => {
+    expect(config.ios?.bundleIdentifier).toBe(brand.bundleId);
+  });
 
   it('keeps its own package and backend, which the release check rejects', () => {
     expect(config.android?.package).toBe(`${brand.androidPackage}.dev`);

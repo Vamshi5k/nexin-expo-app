@@ -7,6 +7,7 @@ const brandConfig = {
   // What the old app sends to /auth/app/verify; the backend already accepts it.
   apiAppName: 'CruzeEV',
   androidVersionCode: 1,
+  iosBuildNumber: 1,
   slug: 'cruze-ev',
   scheme: 'cruzeev',
   bundleId: 'com.cruzeev.app',
