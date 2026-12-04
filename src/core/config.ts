@@ -54,6 +54,7 @@ export const { APP_ENV, API_URL, SOCKET_URL, CLIENT_TOKEN } = env;
 export const brand: BrandConfig = parseBrand(readExtra().brand);
 
 export const phonePattern = new RegExp(brand.phoneRegex);
+export const regNoPattern = new RegExp(brand.regNoRegex);
 
 export const mapBaseStyle = brandMapStyle;
 

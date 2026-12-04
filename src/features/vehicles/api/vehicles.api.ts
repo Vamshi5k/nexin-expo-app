@@ -1,5 +1,6 @@
 import { api, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
+import { cleanRegNo } from '@/shared/utils/regNo';
 
 import type {
   AddVehicleBody,
@@ -41,7 +42,7 @@ export const toAddVehicleBody = ({ model, capacity, details }: NewVehicle): AddV
 
   return {
     modelId: apiId(model.id),
-    regNo: details.regNo.trim().toUpperCase(),
+    regNo: cleanRegNo(details.regNo),
     ...(capacity.kind === 'preset'
       ? { capacityId: apiId(capacity.capacity.id) }
       : { capacity: capacity.kwh }),

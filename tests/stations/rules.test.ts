@@ -15,10 +15,23 @@ import {
 } from '@/features/stations/utils/geo';
 import {
   availabilityOf,
+  liveStationStatus,
   pinColorKey,
   toStationStatus,
   withNearbyStatus,
 } from '@/features/stations/utils/status';
+
+describe('liveStationStatus', () => {
+  it.each([
+    ['Not Available', 3, 'available'],
+    ['Not Available', 0, 'unavailable'],
+    ['Not Available', null, 'unavailable'],
+    ['Under Maintenance', 3, 'maintenance'],
+    ['Up-Coming', 3, 'upcoming'],
+  ])('%s with %s free connectors is %s', (raw, free, expected) => {
+    expect(liveStationStatus(raw, free)).toBe(expected);
+  });
+});
 
 describe('toStationStatus', () => {
   it.each([

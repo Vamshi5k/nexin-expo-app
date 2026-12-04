@@ -6,6 +6,7 @@ import { log } from '@/core/log';
 import { checkPermission, requestPermission, showPermissionBlocked } from '@/core/permissions';
 import { toast } from '@/shared/utils/toast';
 
+import { useRefocus } from './useRefocus';
 import { MAP_COPY } from '../constants/stations.constants';
 import type { Coordinates } from '../types/stations.types';
 
@@ -28,6 +29,7 @@ export const useUserLocation = () => {
   const [permission, setPermission] = useState<LocationPermission>('checking');
   // Allowed but no fix (e.g. GPS off): callers fall back to the brand's default region.
   const [readFailed, setReadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -49,7 +51,12 @@ export const useUserLocation = () => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
+
+  // Location may have been allowed on another screen meanwhile.
+  useRefocus(() => {
+    if (!location) setAttempt(n => n + 1);
+  });
 
   const locate = useCallback(async (): Promise<Coordinates | null> => {
     if (locating) return null;

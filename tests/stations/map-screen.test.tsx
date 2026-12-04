@@ -13,11 +13,22 @@ import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
 
+// Lets a test switch back to the tab, which stays mounted.
+const mockFocus = new Set<() => void | (() => void)>();
+const refocus = () => act(async () => mockFocus.forEach(effect => effect()));
+
 jest.mock('@/core/log');
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() },
   useFocusEffect: (effect: () => void | (() => void)) =>
-    jest.requireActual('react').useEffect(effect, [effect]),
+    jest.requireActual('react').useEffect(() => {
+      mockFocus.add(effect);
+      const blur = effect();
+      return () => {
+        mockFocus.delete(effect);
+        blur?.();
+      };
+    }, [effect]),
 }));
 jest.mock('@gorhom/bottom-sheet', () => ({
   __esModule: true,
@@ -92,7 +103,10 @@ describe('MapScreen', () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available');
 
+    expect(screen.getByText('2 charging stations near you')).toBeTruthy();
+
     await fireEvent.press(screen.getByRole('button', { name: 'AC' }));
+    expect(screen.getByText('1 charging station near you')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Directions to Hub One' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
 
@@ -144,6 +158,7 @@ describe('MapScreen', () => {
       latitude: 12.97,
       longitude: 77.59,
     });
+    expect(screen.getByTestId('station-map').props.minZoomLevel).toBeGreaterThan(10);
     expect(getNearby).toHaveBeenCalledTimes(1);
     expect(getNearby).toHaveBeenCalledWith(
       { latitude: 12.97, longitude: 77.59 },
@@ -173,6 +188,23 @@ describe('MapScreen', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('switching back to the map reloads it, keeping the stations on screen meanwhile', async () => {
+    await renderWithApp(<MapScreen />);
+    await screen.findByLabelText('Hub One, 2/4 Free');
+    expect(getLocations).toHaveBeenCalledTimes(1);
+    expect(getNearby).toHaveBeenCalledTimes(1);
+
+    let answer: (value: typeof NEARBY) => void = () => undefined;
+    getNearby.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)));
+    await refocus();
+    expect(getLocations).toHaveBeenCalledTimes(2);
+    expect(getNearby).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText('Hub One, 2/4 Free')).toBeTruthy();
+
+    await act(async () => answer([{ ...NEARBY[0]!, availableConnectors: 1 }, NEARBY[1]!]));
+    expect(screen.getByLabelText('Hub One, 1/4 Free')).toBeTruthy();
   });
 
   it('the search pill opens the Stations tab with the search field focused', async () => {

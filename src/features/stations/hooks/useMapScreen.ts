@@ -59,7 +59,7 @@ export const useMapScreen = () => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
-  const initialRegion = location ? regionAround(location, MY_LOCATION_ZOOM_DELTA) : DEFAULT_REGION;
+  const initialRegion = { ...DEFAULT_REGION, ...location };
 
   const panTo = useCallback((point: Coordinates, delta?: number) => {
     const { latitudeDelta, longitudeDelta } = latestRegion.current;
@@ -73,7 +73,7 @@ export const useMapScreen = () => {
   useEffect(() => {
     if (!mapReady || !location || centeredOnUser.current) return;
     centeredOnUser.current = true;
-    panTo(location, MY_LOCATION_ZOOM_DELTA);
+    panTo(location);
   }, [mapReady, location, panTo]);
 
   const onRegionChangeComplete = (region: MapRegion) => {

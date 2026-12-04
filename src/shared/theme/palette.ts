@@ -10,6 +10,8 @@ export type NeutralStep = (typeof NEUTRAL_STEPS)[number];
 export type Palette = {
   scheme: ColorScheme;
   bg: string;
+  // Behind the cards of a sheet: a step darker than the page, so white cards stand out.
+  sheet: string;
   surface: string;
   surfaceRaised: string;
   surfaceSunken: string;
@@ -156,6 +158,7 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
   return {
     scheme,
     bg,
+    sheet: light ? mix(bg, c.textPrimary, 0.035) : bg,
     surface,
     surfaceRaised,
     surfaceSunken,

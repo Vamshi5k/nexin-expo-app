@@ -6,6 +6,7 @@ import { api, isApiError, statusOf, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
 import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
+import { cleanRegNo } from '@/shared/utils/regNo';
 
 import { AUTO_CHARGE_METHOD, AUTO_CHARGE_TYPE } from '../constants/charging.constants';
 import { CHARGING_LOG } from '../constants/protocol.constants';
@@ -137,7 +138,7 @@ export const toAutoChargeBody = (link: AutoChargeLink): AutoChargeBody => {
 
   return {
     modelId: /^\d+$/.test(link.modelId) ? Number(link.modelId) : link.modelId,
-    regNo: link.regNo.trim().toUpperCase(),
+    regNo: cleanRegNo(link.regNo),
     vinNumber: link.macId.trim().toUpperCase(),
     ...(amount !== null ? { maxAmount: amount } : {}),
   };

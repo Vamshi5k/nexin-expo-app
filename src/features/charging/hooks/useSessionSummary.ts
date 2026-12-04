@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from 'react';
-import { Linking } from 'react-native';
 
 import { router } from 'expo-router';
 
@@ -7,11 +6,10 @@ import { useInvoiceDownload } from '@/features/history';
 
 import { getErrorMessage } from '@/core/api';
 import { useRequest } from '@/core/request';
-import { toast } from '@/shared/utils/toast';
 
 import { useRunningSessions } from './useRunningSessions';
 import { chargingApi } from '../api/charging.api';
-import { CHARGING_HREF, SUMMARY_COPY } from '../constants/charging.constants';
+import { CHARGING_HREF } from '../constants/charging.constants';
 import { removeSessionLimit } from '../utils/sessionLimit';
 
 export const useSessionSummary = (sessionId: string) => {
@@ -40,10 +38,6 @@ export const useSessionSummary = (sessionId: string) => {
     downloading: pdf.downloading,
     download: () => {
       if (session?.id) pdf.download(session.id, session.transactionId);
-    },
-    call: () => {
-      if (!session?.helpNumber) return;
-      Linking.openURL(`tel:${session.helpNumber}`).catch(() => toast.error(SUMMARY_COPY.callError));
     },
     viewLive: () => router.replace({ pathname: CHARGING_HREF.session, params: { sessionId } }),
     // Home, never back: the screen under this one is the one that started the charge.

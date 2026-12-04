@@ -4,8 +4,8 @@ export const WIZARD_STEPS: WizardStep[] = ['brand', 'model', 'capacity', 'detail
 // Edit's "Change": only the picks, the details stay on the edit form.
 export const PICK_STEPS: WizardStep[] = ['brand', 'model', 'capacity'];
 
-export const REG_NO_MIN_LENGTH = 6;
-export const REG_NO_MAX_LENGTH = 15;
+// Room for the spaces or dashes people type between the parts.
+export const REG_NO_MAX_LENGTH = 20;
 export const MAC_ID_MIN_LENGTH = 6;
 // "AA:BB:CC:DD:EE:FF" is 17 characters; the old app capped the input at 12 (screen-audit 2.6).
 export const MAC_ID_MAX_LENGTH = 17;

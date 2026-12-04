@@ -18,7 +18,7 @@ export function redact(value: unknown, depth = 0): unknown {
 function write(level: Level, message: string, data?: unknown) {
   if (!__DEV__ && (level === 'debug' || level === 'info')) return;
   const args = data === undefined ? [message] : [message, redact(data)];
-  console[level](...args);
+  // console[level](...args);
 }
 
 export const log = {

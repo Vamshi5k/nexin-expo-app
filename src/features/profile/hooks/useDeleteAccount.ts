@@ -73,6 +73,6 @@ export const useDeleteAccount = () => {
     confirm: () => void confirm(),
     deleting: remove.isPending,
     message: path.kind === 'support' ? DELETE_COPY.support : DELETE_COPY.web,
-    confirmLabel: path.kind === 'support' ? DELETE_COPY.contactSupport : DELETE_COPY.continue,
+    confirmLabel: path.kind === 'support' ? DELETE_COPY.contactSupport : DELETE_COPY.confirm,
   };
 };

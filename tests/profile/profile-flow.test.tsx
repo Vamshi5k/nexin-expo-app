@@ -139,7 +139,7 @@ describe('Profile tab', () => {
 
     await fireEvent.press(screen.getByText('Delete Account'));
     expect(screen.getByText('Delete your account?')).toBeTruthy();
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Continue' })));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Confirm' })));
 
     expect(openBrowser).toHaveBeenCalledWith(brand.deleteAccountUrl);
   });

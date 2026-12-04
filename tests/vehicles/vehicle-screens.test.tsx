@@ -203,6 +203,15 @@ describe('Edit Vehicle', () => {
     await waitFor(() => expect(router.back).toHaveBeenCalled());
   });
 
+  it('a number saved earlier in a wrong format shows its error at once', async () => {
+    api.getVehicles.mockResolvedValue([{ ...NEXON, regNo: 'TEST123' }]);
+    await renderWithApp(<EditVehicleScreen vehicleId="1" />);
+
+    expect(
+      await screen.findByText('Invalid registration number. Example: KA01AB1234'),
+    ).toBeTruthy();
+  });
+
   it('Change swaps brand, model and battery through the pickers', async () => {
     await renderWithApp(<EditVehicleScreen vehicleId="1" />);
     await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Change' })));

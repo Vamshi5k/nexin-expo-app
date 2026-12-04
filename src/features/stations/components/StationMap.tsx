@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
 import MapView, { PROVIDER_GOOGLE, type EdgePadding, type MapPressEvent } from 'react-native-maps';
 
@@ -12,6 +12,7 @@ import { brand, googleMapsOnIos, mapBaseStyle } from '@/core/config';
 
 import type { Coordinates, MapRegion, StationPin } from '../types/stations.types';
 import type { MapItem } from '../utils/clusters';
+import { zoomForWidth } from '../utils/geo';
 import { mapStyleFor } from '../utils/mapStyle';
 
 export type StationMapProps = {
@@ -46,6 +47,7 @@ const StationMap = ({
   onClusterPress,
 }: StationMapProps) => {
   const t = useTheme();
+  const { width } = useWindowDimensions();
   const dark = t.scheme === 'dark';
   const style = mapStyleFor(brand.mapStyle, mapBaseStyle, t.colors);
 
@@ -59,6 +61,8 @@ const StationMap = ({
       mapType={USE_GOOGLE ? 'standard' : APPLE_MAP_TYPE}
       userInterfaceStyle={dark ? 'dark' : 'light'}
       initialRegion={initialRegion}
+      // The map opens at its widest: people can zoom in from there, never further out.
+      minZoomLevel={zoomForWidth(brand.defaultRegion.lngDelta, width)}
       mapPadding={padding}
       showsUserLocation={showUserDot}
       showsMyLocationButton={false}

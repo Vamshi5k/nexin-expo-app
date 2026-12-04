@@ -7,8 +7,8 @@ import type { BrandConfigInput } from './schema';
 const brandConfig = {
   appName: 'Nexin EV',
   apiAppName: 'Nexin EV',
-  appVersion: '0.0.7',
-  androidVersionCode: 6,
+  appVersion: '0.0.8',
+  androidVersionCode: 7,
   iosVersion: '1.1.3',
   iosBuildNumber: 3,
   appleTeamId: 'DK3Q8U57NW',
@@ -21,6 +21,7 @@ const brandConfig = {
   owner: 'vamshispack',
   easProjectId: 'f5a159cf-0cac-4138-ade5-6abb57a73c7a',
   deepLinkDomains: [],
+  deleteAccountUrl: 'https://web.nexinev.com/delete-account',
 
   colors: {
     primary: '#0B5A82',

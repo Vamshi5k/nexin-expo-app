@@ -55,6 +55,11 @@ export function regionToZoom(region: MapRegion): number {
   return Math.max(0, Math.min(20, Math.round(zoom)));
 }
 
+// The map's own zoom level when `longitudeDelta` fills a map this many points wide.
+export function zoomForWidth(longitudeDelta: number, width: number): number {
+  return Math.log2((width * 360) / (256 * longitudeDelta));
+}
+
 export function zoomToDelta(zoom: number): number {
   return 360 / 2 ** zoom;
 }

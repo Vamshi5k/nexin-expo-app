@@ -5,7 +5,6 @@ import {
   CircleCheck,
   Clock,
   Download,
-  Phone,
   Plug,
   Zap,
   type LucideIcon,
@@ -17,8 +16,6 @@ import {
   AppButton,
   AppEmptyState,
   AppErrorState,
-  AppListGroup,
-  AppListRow,
   AppPageHeader,
   AppScreen,
   AppSkeleton,
@@ -257,26 +254,6 @@ const SessionSummaryScreen = ({ sessionId }: SessionSummaryScreenProps) => {
           {row.length === 1 ? <View style={styles.grow} /> : null}
         </Animated.View>
       ))}
-
-      <Animated.View entering={riseIn(3 + rows.length)}>
-        <AppListGroup>
-          {session.helpNumber ? (
-            <AppListRow
-              icon={Phone}
-              title={SUMMARY_COPY.support}
-              value={session.helpNumber}
-              onPress={screen.call}
-              chevron
-            />
-          ) : (
-            <AppListRow
-              icon={Phone}
-              title={SUMMARY_COPY.support}
-              value={SUMMARY_COPY.notAvailable}
-            />
-          )}
-        </AppListGroup>
-      </Animated.View>
     </AppScreen>
   );
 };

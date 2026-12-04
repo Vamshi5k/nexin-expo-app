@@ -70,7 +70,7 @@ const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
           borderRadius: t.radius.sheet,
           borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
-          backgroundColor: t.colors.bg,
+          backgroundColor: t.colors.sheet,
         },
       ]}
     />
@@ -205,7 +205,7 @@ const NearbySheet = ({
             numberOfLines={1}
             style={styles.grow}
           >
-            {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading(stations.length)}
+            {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading(chips.shown.length)}
           </AppText>
           <AppPressable
             onPress={onViewAll}

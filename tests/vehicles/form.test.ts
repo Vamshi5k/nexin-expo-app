@@ -17,7 +17,7 @@ describe('detailsSchema (screen-audit 2.6)', () => {
 
   it.each([
     ['', 'Registration number is required'],
-    ['KA01', 'Invalid registration number'],
+    ['KA01', 'Invalid registration number. Example: KA01AB1234'],
   ])('regNo %p -> "%s"', (regNo, message) => {
     expect(firstError(detailsSchema.safeParse({ ...valid, regNo }))).toBe(message);
   });

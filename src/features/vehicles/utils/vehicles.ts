@@ -1,3 +1,5 @@
+import { cleanRegNo } from '@/shared/utils/regNo';
+
 import type { CapacityChoice, Model, Vehicle, VehicleDetails } from '../types/vehicles.types';
 
 // "Tata Nexon EV", or just the model, or nothing when both are missing.
@@ -49,7 +51,7 @@ export function editDraft(vehicle: Vehicle): {
 }
 
 export const sameDetails = (a: VehicleDetails, b: VehicleDetails) =>
-  a.regNo.trim().toUpperCase() === b.regNo.trim().toUpperCase() &&
+  cleanRegNo(a.regNo) === cleanRegNo(b.regNo) &&
   a.macId.trim().toUpperCase() === b.macId.trim().toUpperCase() &&
   a.maxAmount.trim() === b.maxAmount.trim();
 

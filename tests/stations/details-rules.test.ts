@@ -187,6 +187,21 @@ describe('toStationDetails', () => {
     expect(station.status).toBe('upcoming');
   });
 
+  it('free connectors win over a "Not Available" station', () => {
+    const withConnector = (status: string) =>
+      toStationDetails({
+        id: 11,
+        status: 'Not Available',
+        chargers: [{ id: 36, connectors: [{ id: 89, connectorId: '1', status }] }],
+      });
+
+    expect(withConnector('Available')).toMatchObject({ status: 'available', rawStatus: '' });
+    expect(withConnector('Unavailable')).toMatchObject({
+      status: 'unavailable',
+      rawStatus: 'Not Available',
+    });
+  });
+
   it('favourite ids are strings and skip rows without one', () => {
     expect(toFavouriteIds([{ stationId: 9 }, { stationId: null }, { stationId: '12' }])).toEqual([
       '9',

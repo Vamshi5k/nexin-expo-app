@@ -10,11 +10,22 @@ import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
 
+// Lets a test switch back to the tab, which stays mounted.
+const mockFocus = new Set<() => void | (() => void)>();
+const refocus = () => act(async () => mockFocus.forEach(effect => effect()));
+
 jest.mock('@/core/log');
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), setParams: jest.fn() },
   useFocusEffect: (effect: () => void | (() => void)) =>
-    jest.requireActual('react').useEffect(effect, [effect]),
+    jest.requireActual('react').useEffect(() => {
+      mockFocus.add(effect);
+      const blur = effect();
+      return () => {
+        mockFocus.delete(effect);
+        blur?.();
+      };
+    }, [effect]),
 }));
 jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
@@ -120,6 +131,38 @@ describe('StationsScreen', () => {
     // A short page was the last one: no more requests.
     await act(async () => fireEvent(screen.getByTestId('stations-list'), 'endReached'));
     expect(searchStations).toHaveBeenCalledTimes(2);
+  });
+
+  it('switching back to the tab reloads every page on screen', async () => {
+    searchStations.mockImplementation(async query =>
+      query.page === 1 ? page(1, 10) : page(11, 3),
+    );
+    await renderWithApp(<StationsScreen />);
+    await screen.findByLabelText('Hub 1, 2/4 Free');
+    await act(async () => fireEvent(screen.getByTestId('stations-list'), 'endReached'));
+    await waitFor(() => expect(screen.getByTestId('stations-list').props.data).toHaveLength(13));
+
+    searchStations.mockClear();
+    searchStations.mockImplementation(async query =>
+      (query.page === 1 ? page(1, 10) : page(11, 3)).map(s => ({ ...s, availableConnectors: 1 })),
+    );
+    await refocus();
+
+    expect(searchStations.mock.calls.map(([query]) => query.page)).toEqual([1, 2]);
+    const shown: NearbyStation[] = screen.getByTestId('stations-list').props.data;
+    expect(shown).toHaveLength(13);
+    expect(shown.every(s => s.availableConnectors === 1)).toBe(true);
+  });
+
+  it('location allowed on another screen loads the list on return', async () => {
+    getPermission.mockResolvedValue({ granted: false, canAskAgain: true } as never);
+    searchStations.mockResolvedValue([station('1')]);
+    await renderWithApp(<StationsScreen />);
+    await screen.findByText('Location is off');
+
+    getPermission.mockResolvedValue({ granted: true, canAskAgain: true } as never);
+    await refocus();
+    expect(await screen.findByLabelText('Hub 1, 2/4 Free')).toBeTruthy();
   });
 
   it('no match for a search offers Clear Search, which shows everything again', async () => {

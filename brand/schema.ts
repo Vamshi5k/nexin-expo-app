@@ -25,6 +25,21 @@ const domain = z
   .string()
   .regex(/^(\*\.)?([a-z0-9-]+\.)+[a-z]{2,}$/, 'Expected a bare domain, e.g. acme.com');
 
+const regexSource = z.string().refine(s => {
+  try {
+    new RegExp(s);
+    return true;
+  } catch {
+    return false;
+  }
+}, 'Invalid regular expression');
+
+const INDIAN_STATES =
+  'AN|AP|AR|AS|BR|CG|CH|DD|DL|DN|GA|GJ|HP|HR|JH|JK|KA|KL|LA|LD|MH|ML|MN|MP|MZ|NL|OD|OR|PB|PY|RJ|SK|TG|TN|TR|TS|UA|UK|UP|WB';
+
+// State plates (KA01AB1234, DL3CAB1234), Bharat series (22BH1234AA), temporary (T0126KA1234AB).
+const INDIAN_REG_NO = `^(?:(?:${INDIAN_STATES})\\d{1,2}[A-Z]{0,3}\\d{4}|\\d{2}BH\\d{4}[A-Z]{1,2}|T\\d{4}(?:${INDIAN_STATES})\\d{4}[A-Z]{1,2})$`;
+
 const positiveInts = z.array(z.number().int().positive()).min(1);
 
 export const CONNECTOR_STATUSES = [
@@ -201,17 +216,7 @@ const BrandObjectSchema = z.object({
     .default({ code: 'INR', symbol: '₹' }),
 
   /** Phone number pattern as a string (it must survive JSON in `extra`); compiled in src. */
-  phoneRegex: z
-    .string()
-    .refine(s => {
-      try {
-        new RegExp(s);
-        return true;
-      } catch {
-        return false;
-      }
-    }, 'Invalid regular expression')
-    .default('^[6-9]\\d{9}$'),
+  phoneRegex: regexSource.default('^[6-9]\\d{9}$'),
   phoneLength: z.number().int().positive().default(10),
   /** Dialling code shown as a fixed prefix in the phone input. Display only; not sent. */
   phoneCountryCode: z
@@ -222,6 +227,8 @@ const BrandObjectSchema = z.object({
   phonePlaceholder: z.string().min(1).default('9876543210'),
   /** Example vehicle registration number shown in vehicle forms. */
   regNoPlaceholder: z.string().min(1).default('KA01AB1234'),
+  /** Registration number pattern, matched in capitals without spaces or dashes. */
+  regNoRegex: regexSource.default(INDIAN_REG_NO),
   /** GST_SPLIT = CGST + SGST shown separately; SINGLE = one tax line. */
   taxModel: z.enum(['GST_SPLIT', 'SINGLE']).default('GST_SPLIT'),
 

@@ -922,7 +922,7 @@ the iOS simulator with a live session. Not yet: the full simulator checklist.
 - Charging Session Summary (C4), `/charging/[sessionId]/summary`: "Charging Complete", station ·
   charger (AC/DC), Total Paid (`price`, else the computed amount), Duration
   (`updatedAt − startDate`), Energy Used, Battery start → end (DC only, both readings real),
-  Connector, Support (tap to call, or "Not Available"), Go Back and Download Receipt (the
+  Connector (the Support row was removed on 2026-12-04), Go Back and Download Receipt (the
   invoice PDF through history's `useInvoiceDownload`).
 - Fixes from screen-audit 4.9: a failed load shows Retry instead of "₹0.00"; back, Android back
   and Go Back all go home (swipe back is off), so the pre-charge screen can't start the charge

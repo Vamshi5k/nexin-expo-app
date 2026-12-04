@@ -5,11 +5,13 @@ import type { TextInput } from 'react-native';
 import { router } from 'expo-router';
 
 import { brand } from '@/core/config';
+import { log } from '@/core/log';
 import { useRequest } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
 import { openStationDirections } from './useDirections';
+import { useRefocus } from './useRefocus';
 import { useUserLocation } from './useUserLocation';
 import { stationsApi } from '../api/stations.api';
 import { LIST_COPY, SEARCH_DEBOUNCE_MS, STATIONS_PAGE_SIZE } from '../constants/stations.constants';
@@ -116,6 +118,29 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
       setLoadingMore(false);
     }
   };
+
+  // Reloads every page already on screen, so the list keeps its length and scroll position.
+  const reloadQuietly = async () => {
+    if (!center || !key) return;
+
+    void first.refetch();
+    if (!extra) return;
+
+    try {
+      const pages = await Promise.all(
+        Array.from({ length: extra.page - 1 }, (_, i) =>
+          stationsApi.searchStations({ center, search, page: i + 2, limit: STATIONS_PAGE_SIZE }),
+        ),
+      );
+      const items = pages.reduce(appendPage, []);
+      const hasMoreNow = hasMorePages(pages.at(-1)?.length ?? 0, STATIONS_PAGE_SIZE);
+      setMore(prev => (prev === extra ? { ...extra, items, hasMore: hasMoreNow } : prev));
+    } catch (error) {
+      log.warn('station list reload failed', { error: String(error) });
+    }
+  };
+
+  useRefocus(() => void reloadQuietly());
 
   const refresh = async () => {
     if (refreshing || !key) return;

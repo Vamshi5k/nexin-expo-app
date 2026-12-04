@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import type { Vehicle } from '@/features/vehicles';
 
+import { cleanRegNo, regNoSchema } from '@/shared/utils/regNo';
+
 import { AUTO_CHARGE_COPY } from '../constants/charging.constants';
 import type { ActiveSession } from '../types/charging.types';
 
@@ -19,15 +21,15 @@ export function matchVehicle(
   if (!modelId) return null;
 
   const sameModel = vehicles.filter(v => v.modelId === modelId);
-  const reg = regNo.trim().toUpperCase();
-  return sameModel.find(v => v.regNo === reg) ?? sameModel[0] ?? null;
+  const reg = cleanRegNo(regNo);
+  return sameModel.find(v => cleanRegNo(v.regNo) === reg) ?? sameModel[0] ?? null;
 }
 
 export const autoChargeSchema = z.object({
   brandId: z.string().min(1, AUTO_CHARGE_COPY.brandRequired),
   modelId: z.string().min(1, AUTO_CHARGE_COPY.modelRequired),
   macId: z.string().trim().min(1, AUTO_CHARGE_COPY.macIdRequired),
-  regNo: z.string().trim().min(1, AUTO_CHARGE_COPY.regNoRequired),
+  regNo: regNoSchema,
   maxAmount: z
     .string()
     .trim()

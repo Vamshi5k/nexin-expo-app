@@ -72,10 +72,10 @@ export const COUNT_COPY = {
 
 export const DELETE_COPY = {
   title: 'Delete your account?',
-  web: 'This opens the page where you can request deletion. Your account, wallet balance and history will be removed.',
+  web: 'Confirm to continue on our website, or cancel to keep your account.',
   support:
     'Contact support to delete your account. Your account, wallet balance and history will be removed.',
-  continue: 'Continue',
+  confirm: 'Confirm',
   contactSupport: 'Contact support',
   cancel: 'Cancel',
   unavailable: 'Account deletion is not available right now. Please contact support.',

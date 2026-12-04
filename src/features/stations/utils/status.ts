@@ -42,6 +42,15 @@ export function toStationStatus(raw: string | null | undefined): StationStatus {
   return STATUS_BY_KEY[key] ?? 'unknown';
 }
 
+// A station can be marked "Not Available" while its connectors are free; the connectors win.
+export function liveStationStatus(
+  raw: string | null | undefined,
+  freeConnectors: number | null,
+): StationStatus {
+  const status = toStationStatus(raw);
+  return status === 'unavailable' && (freeConnectors ?? 0) > 0 ? 'available' : status;
+}
+
 export function pinColorKey(status: StationStatus): ConnectorStatus {
   return PIN_COLOR_KEY[status];
 }

@@ -95,8 +95,8 @@ the driver find, start, watch or pay for a charge.
   soft surface-to-clear diagonal gradient, a surface ring, a filled bolt and a short pointer,
   all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
   33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
-- Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the page grey on
-  Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
+- Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the `sheet` colour, a step
+  darker than the page, on Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
   quick filters (Available, AC, DC; they narrow the loaded list only). Stations use the
   Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
   station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)

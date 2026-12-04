@@ -53,6 +53,8 @@ export const useEditVehicle = (vehicleId: string) => {
     if (!draft || prefilled.current) return;
     prefilled.current = true;
     form.reset(draft.details);
+    // Says why Save stays off when a number saved earlier doesn't fit the format.
+    if (draft.details.regNo) void form.trigger('regNo');
   }, [draft, form]);
 
   const watched = useWatch({ control: form.control });

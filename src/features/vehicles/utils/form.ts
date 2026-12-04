@@ -1,19 +1,16 @@
 import { z } from 'zod';
 
+import { regNoSchema } from '@/shared/utils/regNo';
+
 import {
   CUSTOM_CAPACITY_MAX_KWH,
   CUSTOM_CAPACITY_MIN_KWH,
   MAC_ID_MAX_LENGTH,
   MAC_ID_MIN_LENGTH,
-  REG_NO_MIN_LENGTH,
 } from '../constants/vehicles.constants';
 
 export const detailsSchema = z.object({
-  regNo: z
-    .string()
-    .trim()
-    .min(1, 'Registration number is required')
-    .min(REG_NO_MIN_LENGTH, 'Invalid registration number'),
+  regNo: regNoSchema,
   macId: z
     .string()
     .trim()

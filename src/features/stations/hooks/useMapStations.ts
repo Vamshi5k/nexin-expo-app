@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
+import { useRefocus } from './useRefocus';
 import { stationsApi } from '../api/stations.api';
 import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/stations.constants';
 import type { Coordinates, StationFilters } from '../types/stations.types';
@@ -41,6 +42,11 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
     await Promise.all([refetchPins(), refetchNearby()]);
   }, [refetchPins, refetchNearby]);
 
+  useRefocus(() => {
+    void refetchPins();
+    if (enabled) void refetchNearby();
+  });
+
   const nearbyList = useMemo(() => nearby.data ?? [], [nearby.data]);
   const pinList = useMemo(
     () => withNearbyStatus(pins.data ?? [], nearbyList),
@@ -50,7 +56,8 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
   return {
     pins: pinList,
     nearby: nearbyList,
-    loadingNearby: !enabled || nearby.loading,
+    // A reload keeps the stations on screen.
+    loadingNearby: !enabled || (nearby.loading && !nearby.data),
     failed,
     retry,
   };

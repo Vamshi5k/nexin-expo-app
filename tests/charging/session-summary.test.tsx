@@ -1,5 +1,4 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Linking } from 'react-native';
 import { router } from 'expo-router';
 
 import { apiError } from '@/core/api';
@@ -45,9 +44,7 @@ jest.mock('@/features/history/api/history.api', () => ({
 const getSession = jest.mocked(chargingApi.getSession);
 const downloadPdf = jest.mocked(historyApi.downloadInvoicePdf);
 
-const session = (
-  over: { status?: number; powerType?: string; helpNumber?: string | null; price?: string } = {},
-) =>
+const session = (over: { status?: number; powerType?: string; price?: string } = {}) =>
   toActiveSession(
     {
       transaction: {
@@ -68,7 +65,7 @@ const session = (
           chargerId: 'Kalpa_60KW_01',
           station: {
             name: 'Demo Charging Station',
-            helpNumber: over.helpNumber === undefined ? '+919000000000' : over.helpNumber,
+            helpNumber: '+919000000000',
           },
         },
       },
@@ -98,7 +95,7 @@ describe('Charging Session Summary', () => {
     expect(screen.getByLabelText('Energy Used, 12.40 kWh')).toBeTruthy();
     expect(screen.getByText('35% → 80%')).toBeTruthy();
     expect(screen.getByText('CCS2')).toBeTruthy();
-    expect(screen.getByText('+919000000000')).toBeTruthy();
+    expect(screen.queryByText('+919000000000')).toBeNull();
   });
 
   it('forgets the saved limit once the session has ended', async () => {
@@ -109,21 +106,12 @@ describe('Charging Session Summary', () => {
     expect(readSessionLimit('S-77')).toBeNull();
   });
 
-  it('AC hides the battery row; no help number says Not Available', async () => {
-    getSession.mockResolvedValue(session({ powerType: 'AC', helpNumber: null }));
+  it('AC hides the battery row', async () => {
+    getSession.mockResolvedValue(session({ powerType: 'AC' }));
     await open();
 
     expect(await screen.findByText('Charging Complete')).toBeTruthy();
     expect(screen.queryByText('35% → 80%')).toBeNull();
-    expect(screen.getByText('Not Available')).toBeTruthy();
-  });
-
-  it('calls support', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await open();
-
-    await fireEvent.press(await screen.findByText('+919000000000'));
-    expect(openURL).toHaveBeenCalledWith('tel:+919000000000');
   });
 
   it('a failed load offers Retry instead of showing ₹0.00', async () => {

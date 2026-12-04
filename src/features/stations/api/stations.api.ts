@@ -1,5 +1,6 @@
 import { api, toPage, unwrap, type Envelope, type Page } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
+import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import type {
@@ -17,9 +18,9 @@ import type {
   StationPinDto,
   StationSearchQuery,
 } from '../types/stations.types';
-import { toConnectorStatus } from '../utils/connector';
+import { freeConnectors, toConnectorStatus } from '../utils/connector';
 import { toFilterParams } from '../utils/filters';
-import { toStationStatus } from '../utils/status';
+import { liveStationStatus, toStationStatus } from '../utils/status';
 
 type NumberLike = number | string | null | undefined;
 
@@ -62,6 +63,7 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
   if (latitude === null || longitude === null) return null;
 
   const price = toNumber(dto.minStartingPrice);
+  const availableConnectors = toNumber(dto.availableConnectors);
 
   return {
     id: String(dto.id),
@@ -70,12 +72,12 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     latitude,
     longitude,
     distanceKm: toNumber(dto.distance),
-    availableConnectors: toNumber(dto.availableConnectors),
+    availableConnectors,
     totalConnectors: toNumber(dto.totalConnectors),
     connectorTypes: splitList(dto.connectorTypes),
     maxPowerKw: toNumber(dto.maxPowerOutput),
     pricePerKwhPaise: price === null ? null : rupeesToPaise(price),
-    status: toStationStatus(dto.status ?? dto.stationStatus),
+    status: liveStationStatus(dto.status ?? dto.stationStatus, availableConnectors),
   };
 };
 
@@ -115,6 +117,10 @@ const toCharger = (dto: ChargerDto, index: number): Charger => {
 
 export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
   const location = dto.stationLocation;
+  const chargers = (dto.chargers ?? []).map(toCharger);
+  const free = chargers.reduce((sum, charger) => sum + freeConnectors(charger), 0);
+  const rawStatus = text(dto.status ?? dto.stationStatus) ?? '';
+  const status = liveStationStatus(rawStatus, free);
 
   return {
     id: String(dto.id),
@@ -122,13 +128,14 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
     address: joinAddress(location?.address, location?.city),
     latitude: toNumber(location?.latitude) ?? 0,
     longitude: toNumber(location?.longitude) ?? 0,
-    status: toStationStatus(dto.status ?? dto.stationStatus),
-    rawStatus: text(dto.status ?? dto.stationStatus) ?? '',
+    status,
+    // Blank shows the status's own label instead of the server's outdated text.
+    rawStatus: status === toStationStatus(rawStatus) ? rawStatus : '',
     phone: text(dto.helpNumber),
     accessType: text(dto.stationType),
     amenities: (dto.amenities ?? []).map(item => text(item.name)).filter(isPresent),
     imageUrls: (dto.stationMedia ?? []).map(media => webUrl(media.url)).filter(isPresent),
-    chargers: (dto.chargers ?? []).map(toCharger),
+    chargers,
   };
 };
 
@@ -223,6 +230,7 @@ export const stationsApi = {
       },
       signal,
     });
+    log.info(`station search raw response\n${JSON.stringify(res.data, null, 2)}`);
     return (unwrap(res) ?? []).map(toNearbyStation).filter(isPresent);
   },
 
